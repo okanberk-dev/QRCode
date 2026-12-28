@@ -106,7 +106,7 @@ const COPY = {
         },
         {
           title: 'Son söz sizde',
-          body: 'Pulse AI yanıt taslağı hazırlar; hiçbir yanıt siz onaylamadan gönderilmez.',
+          body: 'Pulse AI geri bildirime yanıt taslağı hazırlar; taslak siz göndermeden gitmez. Google yorumlarına otomatik yanıt yalnız siz açarsanız çalışır.',
         },
         {
           title: 'Veriyi açıkça işleriz',
@@ -199,7 +199,7 @@ const COPY = {
         },
         {
           title: 'You have the final say',
-          body: 'Pulse AI drafts replies; nothing is sent until you approve it.',
+          body: 'Pulse AI drafts replies to feedback, and a draft goes nowhere until you send it. Automatic replies to Google reviews only run if you turn them on.',
         },
         {
           title: 'We are open about data',

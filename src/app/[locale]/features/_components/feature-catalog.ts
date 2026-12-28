@@ -104,8 +104,8 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
       en: 'Drafts a 2–4 sentence reply to low-rated feedback in a warm, formal or apologetic tone. Drafts are in Turkish or English; you edit them, approve them and send them yourself.',
     },
     short: {
-      tr: 'Düşük puanlı geri bildirime seçtiğiniz tonda yanıt taslağı; onayınız olmadan gönderilmez.',
-      en: 'Reply drafts for low-rated feedback in the tone you choose; nothing goes out without your approval.',
+      tr: 'Düşük puanlı geri bildirime seçtiğiniz tonda yanıt taslağı; siz göndermeden gitmez.',
+      en: 'Reply drafts for low-rated feedback in the tone you choose; they go nowhere until you send them.',
     },
     linkLabel: { tr: 'Pulse AI’ı inceleyin', en: 'Explore Pulse AI' },
   },

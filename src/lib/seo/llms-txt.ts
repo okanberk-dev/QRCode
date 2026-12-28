@@ -245,8 +245,9 @@ Customers scan the code and rate their visit. They are then sent to the business
 public review page, or they leave private feedback for the business. The business handles
 all feedback in one panel, which includes:
 - e-mail alerts for low ratings
-- Pulse AI reply drafts (Turkish or English, three tones, always reviewed and approved by
-  a person before anything is sent)
+- Pulse AI reply drafts for feedback (Turkish or English, three tones); a person reads and
+  sends each one. Automatic replies to Google reviews are a separate setting: off until the
+  business turns it on, and subject to Google's access approval
 - analytics, a customer list and a printable branch report for businesses with several locations
 - a Google Business Profile page: rating, review count, a 6-item profile checklist, a ready
   Google review link and a "Google profile health" score; an optional AI analysis turns the

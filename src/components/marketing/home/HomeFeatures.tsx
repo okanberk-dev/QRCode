@@ -36,7 +36,7 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
       },
       {
         title: 'Pulse AI',
-        text: tr ? 'Siz onaylayınca gönderilen yanıt taslakları.' : 'Reply drafts sent only after you approve.',
+        text: tr ? 'Geri bildirime yanıt taslağı yazar, göndermek size kalır.' : 'Drafts a reply to feedback; sending it is up to you.',
         photo: 'pulse-ai-taslak',
         href: `${b}/features/pulse-ai`,
       },

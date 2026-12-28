@@ -74,8 +74,8 @@ export default async function LoginPage({
       alt: business.alt,
       title: isTr ? 'Yorumlar, uyarılar ve yanıt taslakları tek panelde' : 'Reviews, alerts and reply drafts in one panel',
       text: isTr
-        ? 'Düşük puan geldiğinde e-postayla haber alırsınız. Pulse AI taslağı siz onaylamadan gönderilmez.'
-        : 'You hear about a low rating by e-mail. A Pulse AI draft is never sent without your approval.',
+        ? 'Düşük puan geldiğinde e-postayla haber alırsınız. Pulse AI yanıt taslağını yazar, siz gönderirsiniz.'
+        : 'You hear about a low rating by e-mail. Pulse AI drafts the reply and you send it.',
     },
     customer: customerAuthPhoto(lang),
   };

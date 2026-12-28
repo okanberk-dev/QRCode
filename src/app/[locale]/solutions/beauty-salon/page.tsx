@@ -84,7 +84,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Yanıt taslağını Pulse AI hazırlar',
           body:
-            'Pulse AI 2–4 cümlelik bir yanıt taslağı hazırlar. Sıcak, resmi veya özür dileyen tonu siz seçer, taslağı salonunuzun üslubuna göre düzenlersiniz. Siz onaylamadan hiçbir yanıt gönderilmez.',
+            'Pulse AI 2–4 cümlelik bir yanıt taslağı hazırlar. Sıcak, resmi veya özür dileyen tonu siz seçer, taslağı salonunuzun üslubuna göre düzenlersiniz. Taslak siz göndermeden gitmez.',
         },
         {
           title: 'Google profilinizin eksiklerini görün',
@@ -241,7 +241,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Pulse AI drafts the reply',
           body:
-            'Pulse AI prepares a 2–4 sentence reply draft; you choose a warm, formal or apologetic tone and edit the draft to sound like you. No reply is sent without your approval.',
+            'Pulse AI prepares a 2–4 sentence reply draft; you choose a warm, formal or apologetic tone and edit the draft to sound like you. The draft goes nowhere until you send it.',
         },
         {
           title: 'See what your Google profile is missing',

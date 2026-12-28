@@ -50,7 +50,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Pulse AI yanıtları kendiliğinden gönderir mi?',
-      a: `Hayır. Pulse AI yalnızca 2–4 cümlelik bir yanıt taslağı hazırlar; sıcak, resmi veya özür dileyen tonu seçersiniz, taslak Türkçe ya da İngilizce olur. Taslağı düzenler, gönderip göndermeyeceğinize siz karar verirsiniz. Taslağı hazırlamak için ${DATA_COPY.aiSent.tr}.`,
+      a: `Geri bildirimlere kendiliğinden yanıt gitmez; Pulse AI 2–4 cümlelik bir taslak hazırlar. Sıcak, resmi veya özür dileyen tonu seçersiniz, taslak Türkçe ya da İngilizce olur. Taslağı düzenler, gönderip göndermeyeceğinize siz karar verirsiniz. Google yorumlarına otomatik yanıt ise yalnız siz açarsanız çalışır ve Google’ın erişim onayına bağlıdır. Taslağı hazırlamak için ${DATA_COPY.aiSent.tr}.`,
     },
     {
       q: 'Sadakat kartı yorumlarla bağlantılı mı?',
@@ -76,7 +76,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Does Pulse AI ever send a reply without me?',
-      a: `No. Pulse AI only prepares a 2–4 sentence reply draft; you choose a warm, formal or apologetic tone, and the draft is written in Turkish or English. You edit it and decide whether to send it. To write the draft, ${DATA_COPY.aiSent.en}.`,
+      a: `Not to feedback; it prepares a 2–4 sentence reply draft. You choose a warm, formal or apologetic tone, and the draft is written in Turkish or English. You edit it and decide whether to send it. Automatic replies to Google reviews only run if you turn them on, and they need Google’s access approval. To write the draft, ${DATA_COPY.aiSent.en}.`,
     },
     {
       q: 'Is the loyalty card linked to reviews?',

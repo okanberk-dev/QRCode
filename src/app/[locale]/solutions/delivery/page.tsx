@@ -89,7 +89,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Gecikme şikâyetine yanıt taslağı',
           body:
-            'Pulse AI şikâyete 2–4 cümlelik bir yanıt taslağı yazar; özür dileyen tonu seçip taslağı kendi sözlerinizle düzenlersiniz. Siz onaylamadan hiçbir yanıt gönderilmez.',
+            'Pulse AI şikâyete 2–4 cümlelik bir yanıt taslağı yazar; özür dileyen tonu seçip taslağı kendi sözlerinizle düzenlersiniz. Taslak siz göndermeden gitmez.',
         },
       ],
     },
@@ -236,7 +236,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Reply drafts for late-delivery complaints',
           body:
-            'Pulse AI writes a 2–4 sentence reply draft for the complaint; you choose the apologetic tone and edit the draft in your own words. No reply is sent without your approval.',
+            'Pulse AI writes a 2–4 sentence reply draft for the complaint; you choose the apologetic tone and edit the draft in your own words. The draft goes nowhere until you send it.',
         },
       ],
     },

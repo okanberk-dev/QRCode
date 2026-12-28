@@ -127,7 +127,7 @@ function buildPrompt({ data, locale }: InsightInput): string {
       'Ürün bilgileri:',
       '- Müşteri QR kodu okutur ve puan verir. İşletmenin belirlediği eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçilen platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce işletmeye özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
       '- 1-3 yıldızlı geri bildirimde işletmeye anında e-posta gider.',
-      '- Pulse AI, geri bildirimlere sıcak, resmi ya da özür dileyen tonda yanıt taslağı hazırlar. Taslak, işletme onaylamadan gönderilmez.',
+      '- Pulse AI, geri bildirimlere sıcak, resmi ya da özür dileyen tonda yanıt taslağı hazırlar. Geri bildirim taslağı, işletme göndermeden gitmez.',
       '- 10 yorum platformunun bağlantısı eklenebilir: Google, Yandex, Foursquare, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yelp. Bağlantılar her gün kontrol edilir.',
       '- Her pazartesi haftalık özet e-postası gönderilir.',
       'Bu işletme için 2-3 cümlelik özet, 1 cümlelik öne çıkan nokta ve ilk 30 gün için 3 öneri yazın.',
@@ -154,7 +154,7 @@ function buildPrompt({ data, locale }: InsightInput): string {
     'Product facts:',
     '- The customer scans the QR code and gives a rating. At or above the threshold the business sets (5 stars by default), the chosen platform’s review page opens. Below it, the customer can first send private feedback to the business; the public review link is shown on the same screen.',
     '- Feedback rated 1-3 stars triggers an instant e-mail to the business.',
-    '- Pulse AI drafts replies to feedback in a warm, formal or apologetic tone. A draft is never sent until the business approves it.',
+    '- Pulse AI drafts replies to feedback in a warm, formal or apologetic tone. A feedback draft goes nowhere until the business sends it.',
     '- Links can be added for 10 review platforms: Google, Yandex, Foursquare, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yelp. Links are checked every day.',
     '- A weekly summary e-mail is sent every Monday.',
     'Write a 2-3 sentence summary, a 1-sentence key point and 3 suggestions for the first 30 days for this business.',
@@ -221,15 +221,15 @@ export function buildRoiTemplateInsight({ data, locale }: InsightInput): RoiInsi
       result.coverageSameTimePct > result.coverageNowPct
         ? `Bugün yanıta ayırdığınız sürede, taslaklarla puanların ${pct(result.coverageNowPct)} yerine yaklaşık ${pct(result.coverageSameTimePct)} kadarına yanıt verebilirsiniz.`
         : minutesPerReply > 0
-          ? `Pulse AI taslağı her yanıtta yaklaşık ${minutesPerReply} dakika kazandırır; taslağı siz onaylamadan hiçbir yanıt gönderilmez.`
-          : 'Pulse AI taslakları siz onaylamadan gönderilmez; düzenleyip kendi dilinize uygun hale getirebilirsiniz.';
+          ? `Pulse AI taslağı her yanıtta yaklaşık ${minutesPerReply} dakika kazandırır; taslak siz göndermeden gitmez.`
+          : 'Pulse AI taslağı siz göndermeden gitmez; düzenleyip kendi dilinize uygun hale getirebilirsiniz.';
     return {
       summary,
       highlight,
       nextSteps: [
         'QR kodu tüm müşterilerin görebileceği yerlere koyun (masa, kasa, paket) ve ilk hafta kaç puan geldiğini izleyin.',
         'Kullandığınız yorum platformlarının bağlantılarını ekleyin; Buaze bağlantıları her gün kontrol eder.',
-        'Pulse AI taslaklarını işletmenizin diline göre düzenleyip onaylayın; hiçbir yanıt siz onaylamadan gönderilmez.',
+        'Pulse AI taslaklarını işletmenizin diline göre düzenleyip gönderin; taslak siz göndermeden gitmez.',
       ],
       source: 'template',
     };
@@ -250,15 +250,15 @@ export function buildRoiTemplateInsight({ data, locale }: InsightInput): RoiInsi
     result.coverageSameTimePct > result.coverageNowPct
       ? `In the time you spend on replies today, drafts would let you answer about ${pct(result.coverageSameTimePct)} of ratings instead of ${pct(result.coverageNowPct)}.`
       : minutesPerReply > 0
-        ? `A Pulse AI draft saves about ${minutesPerReply} minutes per reply, and nothing is sent until you approve it.`
-        : 'Pulse AI drafts are never sent until you approve them, and you can edit them to sound like you.';
+        ? `A Pulse AI draft saves about ${minutesPerReply} minutes per reply, and the draft goes nowhere until you send it.`
+        : 'A Pulse AI draft goes nowhere until you send it, and you can edit it to sound like you.';
   return {
     summary,
     highlight,
     nextSteps: [
       'Put the QR code where every customer can see it (tables, till, packaging) and watch how many ratings arrive in the first week.',
       'Add links for the review platforms you use; Buaze checks the links every day.',
-      'Edit and approve the Pulse AI drafts to match how you speak; no reply is sent until you approve it.',
+      'Edit the Pulse AI drafts to match how you speak, then send them; a draft goes nowhere until you do.',
     ],
     source: 'template',
   };

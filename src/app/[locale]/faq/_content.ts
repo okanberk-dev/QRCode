@@ -88,7 +88,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Pulse AI yanıtları kendisi gönderir mi?',
-            a: 'Hayır. Pulse AI, siz istediğinizde geri bildirim için 2–4 cümlelik bir yanıt taslağı hazırlar; sıcak, resmi veya özür dileyen tonu siz seçersiniz. Taslağı düzenler ve onaylarsınız; hiçbir yanıt siz onaylamadan gönderilmez. Taslak hazırlamak için geri bildirim metni yapay zekâ sağlayıcısına (Anthropic, yedek olarak OpenAI) gönderilir.',
+            a: 'Geri bildirimlere kendiliğinden yanıt gitmez. Pulse AI, siz istediğinizde geri bildirim için 2–4 cümlelik bir yanıt taslağı hazırlar; sıcak, resmi veya özür dileyen tonu siz seçersiniz. Taslağı düzenler ve kendiniz gönderirsiniz. Google yorumlarına otomatik yanıt ise yalnız siz açarsanız çalışır ve Google’ın erişim onayına bağlıdır. Taslak hazırlamak için geri bildirim metni yapay zekâ sağlayıcısına (Anthropic, yedek olarak OpenAI) gönderilir.',
             links: [{ href: p('/features/pulse-ai'), label: 'Pulse AI' }],
           },
           {
@@ -226,7 +226,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'Does Pulse AI send replies on its own?',
-          a: 'No. When you ask, Pulse AI drafts a 2–4 sentence reply to a piece of feedback, in the warm, formal or apologetic tone you choose. You edit and approve the draft; nothing is sent without your approval. To create a draft, the feedback text is sent to an AI provider (Anthropic, with OpenAI as a backup).',
+          a: 'Not to feedback. When you ask, Pulse AI drafts a 2–4 sentence reply to a piece of feedback, in the warm, formal or apologetic tone you choose. You edit the draft and send it yourself. Automatic replies to Google reviews only run if you turn them on, and they need Google’s access approval. To create a draft, the feedback text is sent to an AI provider (Anthropic, with OpenAI as a backup).',
           links: [{ href: p('/features/pulse-ai'), label: 'Pulse AI' }],
         },
         {

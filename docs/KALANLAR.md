@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-28
 ## Karar bekleyen öneriler (2026-12-28, CLAUDE.md §38.319)
 
 - [ ] **İki adımlı doğrulama ve oturum süresi.** 2FA'nın sunucu tarafı hazır (`/api/account/2fa/*`), ekranı yok. Öneri: Güvenlik bölümünde aç / kapat + yedek kodlar; 30 gün kullanılmayan oturumu kendiliğinden kapat, listede yalnız son 90 günün cihazlarını göster.
-- [ ] **"Siz onaylamadan hiçbir yanıt gönderilmez" cümlesi.** Google'da işletmenin açtığı otomatik yanıt bunun istisnası. Öneri: "Pulse AI taslağı siz göndermeden gitmez. Google yorumlarında otomatik yanıtı isterseniz siz açarsınız." Yerler: ana sayfa Pulse AI, /features/pulse-ai, SSS, nasıl çalışır, Google uyumu, sektör sayfaları, giriş ekranı.
+- [ ] **Gizlilik Politikası ve blogdaki aynı cümle.** Yayımlı Gizlilik Politikası §11 "Yanıt, siz gönder düğmesine basmadan Google'a gönderilmez" diyor; Google otomatik yanıtı açık işletmede doğru değil. Metin veritabanında olduğu için göç ister; göç hazır, çalıştırmak için onay bekliyor (`claude/clever-keller-hxbt0x` dalı).
 - [ ] **Puana göre yönlendirme ve Google'ın seçici yorum isteme kuralı.** Öneri: her puandan sonra aynı ekran (herkese açık yorum bağlantısı + işletmeye özel not), yüksek puanda kendiliğinden yönlendirme yerine düğme. Dönüşüm düşebilir; önce bir işletmede ölçülmeli. Küçük düzeltme: eşik 5 iken 4 yıldızın altındaki "Google'da paylaşır mısın?" ipucu yanlış.
 
 ## Süren iş: owner sayfalarının ikinci turu (2026-12-24)

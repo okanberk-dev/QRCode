@@ -11,8 +11,8 @@ export const MODULE_ADDON_COPY: Record<PlanModuleKey, { name: Record<Locale, str
   pulseAi: {
     name: { tr: 'Pulse AI yanıt taslakları', en: 'Pulse AI reply drafts' },
     body: {
-      tr: 'İstediğinizde geri bildirimlere yapay zekâyla yanıt taslağı hazırlar; siz onaylamadan hiçbir şey gönderilmez.',
-      en: 'Drafts replies to feedback with AI when you ask; nothing is sent without your approval.',
+      tr: 'İstediğinizde geri bildirimlere yapay zekâyla yanıt taslağı hazırlar; taslak siz göndermeden gitmez.',
+      en: 'Drafts replies to feedback with AI when you ask; a draft goes nowhere until you send it.',
     },
   },
   aiAnalytics: {

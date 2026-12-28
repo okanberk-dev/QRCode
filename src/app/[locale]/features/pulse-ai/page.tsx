@@ -18,12 +18,12 @@ const META = {
   tr: {
     title: 'Pulse AI: yapay zekâ ile yorum yanıtı taslağı',
     description:
-      'Pulse AI, düşük puanlı geri bildirimlere sıcak, resmi veya özür dileyen tonda 2–4 cümlelik yanıt taslağı hazırlar. Onayınız olmadan hiçbir yanıt gönderilmez.',
+      'Pulse AI, düşük puanlı geri bildirimlere sıcak, resmi veya özür dileyen tonda 2–4 cümlelik yanıt taslağı hazırlar. Taslak siz göndermeden gitmez.',
   },
   en: {
     title: 'Pulse AI: AI reply drafts for customer feedback',
     description:
-      'Pulse AI drafts 2–4 sentence replies to low-rated feedback in a warm, formal or apologetic tone, in Turkish or English. Nothing is sent without your approval.',
+      'Pulse AI drafts 2–4 sentence replies to low-rated feedback in a warm, formal or apologetic tone, in Turkish or English. The draft waits until you send it.',
   },
 } as const;
 
@@ -45,14 +45,14 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   if (locale === 'tr') {
     return {
       title: 'Yapay zekâ ile yorum yanıtı taslağı',
-      lead: 'Pulse AI, düşük puanlı geri bildirimi okuyup seçtiğiniz tonda 2–4 cümlelik bir yanıt taslağı hazırlar; taslağı siz düzenler, siz onaylarsınız.',
+      lead: 'Pulse AI, düşük puanlı geri bildirimi okuyup seçtiğiniz tonda 2–4 cümlelik bir yanıt taslağı hazırlar; taslağı siz düzenler, siz gönderirsiniz.',
       secondary: { href: `${base}/features/review-management`, label: 'Yorum yönetimini inceleyin' },
       definition: {
         title: 'Pulse AI nedir?',
         paragraphs: [
           'Pulse AI, Buaze gelen kutusundaki yanıt yardımcısıdır. 1–3 yıldızlık bir geri bildirim için işletmenizin adını, müşterinin puanını ve yorumunu okur ve size bir yanıt taslağı önerir.',
           'Taslaklar 2–4 cümle ve en fazla 80 kelimedir; emoji içermez, olumsuz yorumlarda ikram, indirim ya da hediye vaat etmez. Tonu sıcak, resmi veya özür dileyen olarak siz seçersiniz; taslaklar Türkçe ya da İngilizce hazırlanır.',
-          'Pulse AI yanıtı sizin yerinize göndermez. Taslağı olduğu gibi kullanabilir, düzenleyebilir ya da silip kendi yanıtınızı yazabilirsiniz; gönder düğmesine basan her zaman sizsiniz.',
+          'Geri bildirime yanıtı siz gönderirsiniz: taslağı olduğu gibi kullanabilir, düzenleyebilir ya da silip kendi yanıtınızı yazabilirsiniz. Google yorumlarında otomatik yanıtı isterseniz siz açarsınız; bu, Google’ın erişim onayı verdiği işletmelerde kullanılabilir.',
         ],
         note: `Taslak ve özet hazırlamak için ${DATA_COPY.aiSent.tr}.`,
         noteLink: { href: `${base}/veri-isleyici-sozlesmesi`, label: 'Alt işleyicileri görün' },
@@ -102,7 +102,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Taslağı yanıt kutusuna aktarın ve işletmenize özgü ayrıntıları ekleyin.',
           },
           {
-            title: 'Onaylayıp gönderin',
+            title: 'Gönderin',
             body: 'İçerikten sorumlu olduğunuzu onaylayın ve gönderin. Müşteri e-posta bıraktıysa yanıt ona e-postayla gider.',
           },
         ],
@@ -113,7 +113,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           { value: '3', label: 'Ton seçeneği: sıcak, resmi, özür dileyen' },
           { value: '2–4', label: 'Cümlelik taslak, en fazla 80 kelime' },
           { value: 'TR + EN', label: 'Taslak dilleri' },
-          { value: '0', label: 'Onayınız olmadan gönderilen yanıt' },
+          { value: '0', label: 'Siz göndermeden giden geri bildirim yanıtı' },
         ],
       },
       sectors: {
@@ -131,7 +131,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             q: 'Taslak onayım olmadan gönderilebilir mi?',
-            a: 'Hayır. Pulse AI yalnızca taslak hazırlar. Yanıtı okuyan, gerekirse düzenleyen ve gönderen sizsiniz; göndermeden önce içerikten sorumlu olduğunuzu da onaylarsınız. Siz istemeden taslak da hazırlanmaz.',
+            a: 'Geri bildirimlerde hayır: yanıtı okuyan, gerekirse düzenleyen ve gönderen sizsiniz; göndermeden önce içerikten sorumlu olduğunuzu da onaylarsınız. Google yorumlarında otomatik yanıtı isterseniz siz açarsınız. Açtıktan sonra yazılan 4–5 yıldızlı yorumlara yanıt kendiliğinden gider; 1–3 yıldızlı yorumların taslağı, siz ayrıca “Tüm puanlar”ı seçmedikçe sizi bekler. Bu özellik Google’ın erişim onayına bağlıdır ve istediğiniz an kapatılır.',
           },
           {
             q: 'Pulse AI hangi dillerde taslak hazırlar?',
@@ -166,14 +166,14 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
 
   return {
     title: 'AI drafts for your review replies',
-    lead: 'Pulse AI reads low-rated feedback and prepares a 2–4 sentence reply draft in the tone you choose; you edit it and you approve it.',
+    lead: 'Pulse AI reads low-rated feedback and prepares a 2–4 sentence reply draft in the tone you choose; you edit it and you send it.',
     secondary: { href: `${base}/features/review-management`, label: 'Explore review management' },
     definition: {
       title: 'What is Pulse AI?',
       paragraphs: [
         'Pulse AI is the reply assistant in the Buaze inbox. For a piece of 1–3★ feedback, it reads your business name, the customer’s rating and their comment and suggests a reply draft.',
         'Drafts are 2–4 sentences and at most 80 words; they contain no emoji and never promise free items, discounts or gifts in reply to a negative review. You choose a warm, formal or apologetic tone, and drafts are written in Turkish or English.',
-        'Pulse AI never sends a reply for you. You can use the draft as it is, edit it, or delete it and write your own; you are always the one who presses send.',
+        'You send the reply to feedback yourself: use the draft as it is, edit it, or delete it and write your own. For Google reviews you can turn on automatic replies if you want them; they are available to businesses whose access Google has approved.',
       ],
       note: `To prepare drafts and summaries, ${DATA_COPY.aiSent.en}.`,
       noteLink: { href: `${base}/veri-isleyici-sozlesmesi`, label: 'See our sub-processors' },
@@ -223,7 +223,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           body: 'Copy the draft into the reply box and add the details that are specific to your business.',
         },
         {
-          title: 'Approve and send',
+          title: 'Send',
           body: 'Confirm that you are responsible for the content and send. If the customer left an e-mail address, the reply goes to them by e-mail.',
         },
       ],
@@ -234,7 +234,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         { value: '3', label: 'Tone options: warm, formal, apologetic' },
         { value: '2–4', label: 'Sentences per draft, 80 words at most' },
         { value: 'TR + EN', label: 'Draft languages' },
-        { value: '0', label: 'Replies sent without your approval' },
+        { value: '0', label: 'Feedback replies sent without you' },
       ],
     },
     sectors: {
@@ -252,7 +252,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           q: 'Can a draft be sent without my approval?',
-          a: 'No. Pulse AI only prepares drafts. You read the reply, edit it if needed and send it; before sending you also confirm that you are responsible for its content. No draft is written unless you ask for one either.',
+          a: 'Not for feedback: you read the reply, edit it if needed and send it, and before sending you also confirm that you are responsible for its content. For Google reviews you can turn on automatic replies if you want them. From then on, new 4–5 star reviews are answered on their own, while drafts for 1–3 star reviews wait for you unless you also choose “All ratings”. This depends on Google’s access approval and can be turned off at any time.',
         },
         {
           q: 'Which languages does Pulse AI write in?',

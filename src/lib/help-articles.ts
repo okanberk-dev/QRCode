@@ -86,7 +86,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'qr-point-report': '2026-12-20',
   'qr-scan-rate-optimization': '2026-12-22',
   'handle-negative-feedback': '2026-11-29',
-  'reply-workflow-ai': '2026-11-29',
+  'reply-workflow-ai': '2026-12-28',
   'notification-emails': '2026-12-22',
   'csv-export-bi': '2026-12-23',
   'phone-notifications': '2026-12-20',
@@ -1721,12 +1721,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Pulse AI ile yanıt taslakları hazırlama',
       excerpt:
-        'Pulse AI istediğiniz geri bildirim için 2–4 cümlelik yanıt taslağı hazırlar; tonu siz seçer, metni siz düzenler ve onaylarsınız. Hiçbir yanıt siz göndermeden çıkmaz.',
+        'Pulse AI istediğiniz geri bildirim için 2–4 cümlelik yanıt taslağı hazırlar; tonu siz seçer, metni siz düzenlersiniz. Taslak siz göndermeden gitmez.',
       tags: ['pulse ai', 'yapay zeka', 'yanıt taslağı', 'ton', 'yanıt'],
       body: {
         lead: 'Pulse AI, düşük puanlı geri bildirimlere yanıt yazmayı hızlandırmak için kısa bir taslak hazırlar. Taslak bir başlangıç noktasıdır; son metni siz belirlersiniz.',
         keyInsight:
-          'Pulse AI taslak yazar, gönderme kararı her zaman sizindir: tonu seçin, taslağı müşterinin anlattığına göre düzenleyin ve kendiniz gönderin.',
+          'Geri bildirimlerde Pulse AI taslak yazar, gönderme kararı sizindir: tonu seçin, taslağı müşterinin anlattığına göre düzenleyin ve kendiniz gönderin.',
         sections: [
           {
             title: 'Taslak nasıl hazırlanır?',
@@ -1759,7 +1759,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Pulse AI yanıtı kendiliğinden gönderir mi?',
-            a: 'Hayır. Pulse AI yalnızca taslak hazırlar; yanıtı siz düzenleyip gönderirsiniz. **Olduğu gibi gönder** de sizin onayınızla ve sorumluluk onayını işaretledikten sonra çalışır.',
+            a: 'Geri bildirimlere kendiliğinden yanıt gitmez; taslağı siz düzenleyip gönderirsiniz. **Olduğu gibi gönder** de sorumluluk onayını işaretledikten sonra çalışır. Google’ın erişim onayı verdiği işletmelerde, yeni Google yorumları için **Otomatik yanıt**’ı isterseniz siz açarsınız: 4–5 yıldızlı yorumlara yanıt kendiliğinden gider, 1–3 yıldızlıların taslağı siz **Tüm puanlar**’ı seçmedikçe sizi bekler. Ayarı istediğiniz an kapatabilirsiniz.',
           },
           {
             q: 'Taslak için hangi bilgiler kullanılır?',
@@ -1775,12 +1775,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Drafting replies with Pulse AI',
       excerpt:
-        'Pulse AI drafts a 2–4 sentence reply for the feedback you pick; you choose the tone, edit the text and approve it. No reply goes out unless you send it.',
+        'Pulse AI drafts a 2–4 sentence reply for the feedback you pick; you choose the tone and edit the text. The draft goes nowhere until you send it.',
       tags: ['pulse ai', 'ai', 'reply draft', 'tone', 'reply'],
       body: {
         lead: 'Pulse AI prepares a short draft to make replying to low-rated feedback faster. The draft is a starting point; you decide the final text.',
         keyInsight:
-          'Pulse AI writes a draft and the decision to send is always yours: choose the tone, edit the draft to match what the customer said and send it yourself.',
+          'For feedback, Pulse AI writes a draft and the decision to send is yours: choose the tone, edit the draft to match what the customer said and send it yourself.',
         sections: [
           {
             title: 'How is a draft prepared?',
@@ -1813,7 +1813,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Does Pulse AI send replies on its own?',
-            a: 'No. Pulse AI only prepares drafts; you edit and send the reply. **Send as is** also works only with your approval, after you tick the responsibility confirmation.',
+            a: 'Not to feedback; you edit and send the reply. **Send as is** also works only after you tick the responsibility confirmation. If Google has approved your business’s access, you can turn on **Auto-reply** for new Google reviews: 4–5 star reviews are answered on their own, and drafts for 1–3 star reviews wait for you unless you choose **All ratings**. You can turn it off at any time.',
           },
           {
             q: 'What information is used for a draft?',

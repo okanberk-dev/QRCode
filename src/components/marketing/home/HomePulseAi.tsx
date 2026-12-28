@@ -4,19 +4,21 @@ import { SitePhoto } from '../ritim/blocks';
 /**
  * Pulse AI section: the printed draft with a pen on it, next to the four
  * steps it goes through. Copy follows §15: drafts only, on request, and
- * nothing is sent until the owner approves.
+ * the draft goes nowhere until the owner sends it. The one automatic path,
+ * Google auto-reply (§54), is named because it is off until the owner turns
+ * it on.
  */
 const COPY = {
   tr: {
     title: 'Pulse AI taslağı yazar, son sözü siz söylersiniz',
-    lead: 'Seçtiğiniz geri bildirim için sıcak, resmi ya da özür dileyen tonda, 2–4 cümlelik bir taslak hazırlar. Türkçe ya da İngilizce yazar; siz onaylamadan hiçbir yanıt gönderilmez.',
-    steps: ['Geri bildirim panelinize gelir.', 'Taslağı istersiniz, Pulse AI yazar.', 'Okur, düzenler, onaylarsınız.', 'Yanıt müşteriye e-postayla gider.'],
+    lead: 'Seçtiğiniz geri bildirim için sıcak, resmi ya da özür dileyen tonda, 2–4 cümlelik bir taslak hazırlar. Taslak siz göndermeden gitmez. Google yorumlarına otomatik yanıt ise yalnız siz açarsanız çalışır.',
+    steps: ['Geri bildirim panelinize gelir.', 'Taslağı istersiniz, Pulse AI yazar.', 'Okur, düzenler, gönderirsiniz.', 'Yanıt müşteriye e-postayla gider.'],
     cta: "Pulse AI'ı inceleyin",
   },
   en: {
     title: 'Pulse AI writes the draft, you have the last word',
-    lead: 'For the feedback you pick, it prepares a 2–4 sentence draft in a warm, formal or apologetic tone. It writes in Turkish or English, and nothing is sent until you approve it.',
-    steps: ['Feedback arrives in your panel.', 'You ask for a draft, Pulse AI writes it.', 'You read it, edit it and approve it.', 'The reply goes to the customer by e-mail.'],
+    lead: 'For the feedback you pick, it prepares a 2–4 sentence draft in a warm, formal or apologetic tone. The draft goes nowhere until you send it. Automatic replies to Google reviews only run if you turn them on.',
+    steps: ['Feedback arrives in your panel.', 'You ask for a draft, Pulse AI writes it.', 'You read it, edit it and send it.', 'The reply goes to the customer by e-mail.'],
     cta: 'Explore Pulse AI',
   },
 } as const;

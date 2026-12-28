@@ -73,7 +73,7 @@ const COPY = {
         'QR koduyla her müşteriye puan verme imkânı sunar.',
         'Herkese açık yorum bağlantısını her puanda gösterir; belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfasını kendiliğinden açar.',
         'Özel geri bildirimleri panelinizde toplar; 1–3 yıldızlık her geri bildirimde size e-posta gönderir.',
-        'Pulse AI ile yanıt taslağı hazırlar; siz onaylamadan hiçbir yanıt gönderilmez.',
+        'Pulse AI ile yanıt taslağı hazırlar; geri bildirim taslağı siz göndermeden gitmez, Google yorumlarına otomatik yanıt yalnız siz açarsanız çalışır.',
       ],
     },
     doesNot: {
@@ -140,7 +140,7 @@ const COPY = {
       },
       {
         q: 'Pulse AI müşteri yorumlarını değiştiriyor mu?',
-        a: 'Hayır. Pulse AI yalnızca sizin yanıtınız için taslak hazırlar; taslağı siz düzenler ve onaylarsınız, onayınız olmadan hiçbir yanıt gönderilmez. Taslak hazırlanırken ' + DATA_COPY.aiSent.tr + '.',
+        a: 'Hayır. Pulse AI yalnızca sizin yanıtınız için taslak hazırlar; müşterinin yazdığına dokunmaz. Taslağı siz düzenler ve gönderirsiniz; Google yorumlarına otomatik yanıt yalnız siz açarsanız çalışır. Taslak hazırlanırken ' + DATA_COPY.aiSent.tr + '.',
       },
       {
         q: 'Buaze, Google’ın iş ortağı mı?',
@@ -190,7 +190,7 @@ const COPY = {
         'Gives every customer a way to leave a rating through a QR code.',
         'Shows the public review link at every rating, and opens the review page on its own at or above the threshold you set.',
         'Collects private feedback in your panel and e-mails you about every 1–3 star piece of feedback.',
-        'Drafts replies with Pulse AI; nothing is sent until you approve it.',
+        'Drafts replies with Pulse AI; a feedback draft goes nowhere until you send it, and automatic replies to Google reviews only run if you turn them on.',
       ],
     },
     doesNot: {
@@ -257,7 +257,7 @@ const COPY = {
       },
       {
         q: 'Does Pulse AI change customer reviews?',
-        a: 'No. Pulse AI only drafts your reply; you edit and approve the draft, and no reply is sent without your approval. To prepare the draft, ' + DATA_COPY.aiSent.en + '.',
+        a: 'No. Pulse AI only drafts your reply; it never touches what the customer wrote. You edit the draft and send it; automatic replies to Google reviews only run if you turn them on. To prepare the draft, ' + DATA_COPY.aiSent.en + '.',
       },
       {
         q: 'Is Buaze a Google partner?',

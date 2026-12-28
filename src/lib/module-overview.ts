@@ -200,8 +200,8 @@ const COPY: Record<PlanModuleKey, { tr: { name: string; description: string }; e
     en: { name: 'Google review management', description: 'Reply to your Google reviews from the panel.' },
   },
   pulseAi: {
-    tr: { name: 'Pulse AI yanıt taslakları', description: 'Yorumlara yapay zekâyla yanıt taslağı hazırlar; siz onaylarsınız.' },
-    en: { name: 'Pulse AI reply drafts', description: 'Drafts replies to reviews with AI; you approve them.' },
+    tr: { name: 'Pulse AI yanıt taslakları', description: 'Geri bildirimlere yapay zekâyla yanıt taslağı hazırlar; siz gönderirsiniz.' },
+    en: { name: 'Pulse AI reply drafts', description: 'Drafts replies to feedback with AI; you send them.' },
   },
   aiAnalytics: {
     tr: { name: 'AI analitik', description: 'Yorumlardaki konuları ve haftalık içgörüyü yapay zekâyla çıkarır.' },
