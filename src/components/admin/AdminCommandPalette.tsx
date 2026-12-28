@@ -39,6 +39,7 @@ import {
   clearRecent,
   formatPaletteDate,
   matchesQuery,
+  nameMatchesFirst,
   readRecent,
   rememberRecent,
   type RecentEntry,
@@ -443,9 +444,11 @@ export default function AdminCommandPalette({ role, permissions = NO_PERMISSIONS
 
   const sections = useMemo<Section[]>(() => {
     const out: Section[] = [];
-    const pages: Item[] = navLeaves
-      .filter(({ leaf }) => matchesQuery([leaf.label.tr, leaf.label.en, ...(leaf.keywords ?? [])], q))
-      .map(({ leaf, group }) => ({ kind: 'nav', key: `nav-${leaf.href}`, leaf, group }));
+    const pages: Item[] = nameMatchesFirst(
+      navLeaves.filter(({ leaf }) => matchesQuery([leaf.label.tr, leaf.label.en, ...(leaf.keywords ?? [])], q)),
+      ({ leaf }) => [leaf.label.tr, leaf.label.en],
+      q,
+    ).map(({ leaf, group }) => ({ kind: 'nav', key: `nav-${leaf.href}`, leaf, group }));
     const toRestaurantItems = (list: RestaurantHit[]): Item[] =>
       list.map((hit) => ({ kind: 'restaurant', key: `restaurant-${hit.id}`, hit }));
     const toCustomerItems = (list: CustomerHit[]): Item[] =>
@@ -482,7 +485,11 @@ export default function AdminCommandPalette({ role, permissions = NO_PERMISSIONS
       return out;
     }
 
-    const matchingActions = actions.filter((a) => matchesQuery([a.label, ...a.keywords], q));
+    const matchingActions = nameMatchesFirst(
+      actions.filter((a) => matchesQuery([a.label, ...a.keywords], q)),
+      (a) => [a.label],
+      q,
+    );
     if (matchingActions.length > 0) {
       out.push({ id: 'actions', title: copy.actions, items: matchingActions.map((action) => ({ kind: 'action', key: action.key, action })) });
     }

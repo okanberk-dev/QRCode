@@ -5,8 +5,11 @@ import { getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
 import { QR_BUSINESS_SELECT, type QrBusiness } from '@/lib/qr-business';
 import { dedupeQrRows } from '@/lib/qr-signature';
 import QrClient, { type QrHistoryItem } from './QrClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('QR kodları', 'QR codes');
 
 type Restaurant = QrBusiness & { menuEnabled?: boolean; menuPublished?: boolean };
 

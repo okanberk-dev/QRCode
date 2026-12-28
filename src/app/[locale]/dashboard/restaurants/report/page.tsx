@@ -10,8 +10,11 @@ import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { describeRatingChange, HAS_EMAIL, type ChangeText } from '@/lib/feedback-metrics';
 import { PageHeader } from '@/components/ui';
 import PrintButton from './PrintButton';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('Şube raporu', 'Branch report');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PERIODS = [7, 30, 90] as const;

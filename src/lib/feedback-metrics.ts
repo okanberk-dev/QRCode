@@ -197,8 +197,8 @@ export interface ChangeText {
  * Period-over-period change for a count or duration.
  * - equal (incl. 0 → 0): "Değişim yok"
  * - previous 0: "Yeni"
- * - ratio ≥ 2 (either way): "3 kat" / "3×" — no "%999+"
- * - else rounded percent with sign.
+ * - twice as much or more: "3 kat" / "3×" — no "%999+"
+ * - else rounded percent; a fall is always a percent ("%57", never "2,3 kat").
  * `lowerIsBetter` (durations) flips the tone: shorter = good (green ↓).
  */
 export function describeChange(
@@ -213,7 +213,8 @@ export function describeChange(
   const tone: ChangeTone = up !== lowerIsBetter ? 'good' : 'bad';
   if (previous === 0) return { text: isTr ? 'Yeni' : 'New', arrow, tone };
   if (current === 0) return { text: isTr ? 'Sıfıra indi' : 'Down to zero', arrow, tone };
-  const ratio = up ? current / previous : previous / current;
+  // Only growth reads as "3 kat": a fall is always a share of what there was.
+  const ratio = up ? current / previous : 1;
   if (ratio >= 2) {
     const n = ratio >= 10 ? Math.round(ratio) : Math.round(ratio * 10) / 10;
     const nText = String(n).replace('.', isTr ? ',' : '.');
@@ -221,7 +222,21 @@ export function describeChange(
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   if (pct === 0) return { text: isTr ? 'Değişim yok' : 'No change', arrow: '', tone: 'neutral' };
-  return { text: isTr ? `%${Math.abs(pct)}` : `${Math.abs(pct)}%`, arrow, tone };
+  // Something is left, so a fall never reads as 100%.
+  const shown = up ? pct : Math.min(99, Math.abs(pct));
+  return { text: isTr ? `%${shown}` : `${shown}%`, arrow, tone };
+}
+
+/**
+ * The average next to the owner's target, compared as they are shown: an
+ * average written as 5,00 has reached a target of 5,0, it is not above it.
+ */
+export function ratingTargetText(average: number, target: number, isTr: boolean): string {
+  const goal = isTr ? target.toFixed(1).replace('.', ',') : target.toFixed(1);
+  const diff = Math.round(average * 100) - Math.round(target * 10) * 10;
+  if (diff === 0) return isTr ? `Hedefinize (${goal}) ulaştınız` : `You reached your target of ${goal}`;
+  if (diff > 0) return isTr ? `Hedefinizin (${goal}) üstünde` : `Above your target of ${goal}`;
+  return isTr ? `Hedefinizin (${goal}) altında` : `Below your target of ${goal}`;
 }
 
 /** Rating change (absolute, one decimal). 0.0 → "Değişim yok". */

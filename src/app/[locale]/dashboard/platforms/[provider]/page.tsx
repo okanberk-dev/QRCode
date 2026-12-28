@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -23,6 +24,16 @@ import PlatformProviderWizard, {
 } from './_components/PlatformProviderWizard';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; provider: string }> }): Promise<Metadata> {
+  const { locale, provider } = await params;
+  const name = getManageablePlatform(provider)?.name;
+  const isEn = locale === 'en';
+  return {
+    title: name ? `${name} ${isEn ? 'link' : 'bağlantısı'}` : PLATFORM_LINKS_LABEL[isEn ? 'en' : 'tr'],
+    robots: { index: false, follow: false },
+  };
+}
 
 // §42.3 narrow tier. The scroll margins keep keyboard-focused controls clear
 // of the sticky topbar and the mobile bottom nav (WCAG 2.4.11 focus not

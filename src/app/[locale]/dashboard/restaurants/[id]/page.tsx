@@ -8,8 +8,11 @@ import {
   type PlatformLinkSummary,
 } from '@/lib/platform-link-status';
 import RestaurantDetailClient from './RestaurantDetailClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('İşletme', 'Business');
 
 interface RestaurantSummary {
   id: string;

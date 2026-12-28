@@ -10,7 +10,6 @@ import { getScopedRestaurantIds } from '@/lib/panel-access';
 import { ApiErrors } from '@/lib/api-errors';
 import { validateBody } from '@/lib/api/validate';
 import { checkProviderUrl, type IntegrationProvider } from '@/lib/integration-domains';
-import { isExternalReviewProvider } from '@/lib/restaurant-features';
 import { isValidEmail, isValidHexColor } from '@/lib/validations';
 import { normalizeGoogleReviewInput } from '@/lib/restaurant-google-input';
 import {
@@ -24,6 +23,7 @@ import {
   isBusinessLimitReached,
   ownerBusinessCount,
 } from '@/lib/plan-limits';
+import { loadPublicRestaurant } from '@/lib/public-restaurant';
 import { withServerTiming } from '@/lib/server-timing';
 
 // Stage 28 §38.104 Fix A2 — admin restaurants list cross-tab refresh edge cache.
@@ -90,155 +90,15 @@ async function handleGET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const slug = searchParams.get('slug');
 
-  // Public lookup by slug (used by /r/[slug] feedback form).
-  // Explicit `select` keeps the endpoint resilient to schema/DB drift on
-  // unrelated columns (CLAUDE.md §14.1) — `findUnique` without `select`
-  // pulls every Restaurant column, so any column listed in schema.prisma
-  // that doesn't exist in the live DB throws `P2022 column does not exist`
-  // and bubbles up as a 500.
+  // Public lookup by slug: what /r/[slug] shows (the page itself reads it on
+  // the server). Rarely changes, so a minute of cache is fine (§19.3).
   if (slug) {
     try {
-      const restaurant = await prisma.restaurant.findUnique({
-        where: { slug },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          // Owner's "Geçici olarak kapalıyız" switch — shown on /r/[slug].
-          temporarilyClosed: true,
-          closedReason: true,
-          category: true,
-          address: true,
-          phone: true,
-          googlePlaceId: true,
-          // Owner "Platform Bağlantıları" PUT'u SADECE `googleReviewUrl` yazar
-          // (`googlePlaceId` = Places ile doğrulanmış id, admin `unverified_platform`
-          // filtresi buna bakar). Public surface bunu görmediği için elle
-          // kaydedilen Google linki yönlendirmede sessizce yok sayılıyordu.
-          googleReviewUrl: true,
-          // Owner'ın seçtiği "herkese açık platforma yönlendirme" eşiği
-          // (4 | 5, default 5). Public akış bunu okumazsa eşik hep 5 sanılır.
-          redirectMinRating: true,
-          getirYemekUrl: true,
-          yemekSepetiUrl: true,
-          trendyolYemekUrl: true,
-          // Konaklama / non-delivery vertical platforms — public surface
-          // needs them to honour `?platform=tripadvisor|airbnb|booking|yandex`
-          // QR params.
-          tripAdvisorUrl: true,
-          airbnbUrl: true,
-          bookingUrl: true,
-          yandexUrl: true,
-          // Stage 10 — Yelp + Foursquare resolver chain (CLAUDE.md §38.80).
-          yelpUrl: true,
-          foursquareUrl: true,
-          // Per-platform enabled toggles — public review surface honours
-          // them via `resolveBestRedirectPlatform` (CLAUDE.md §19.4.3).
-          // Owner toggling a platform off in panel must take effect on
-          // /r/[slug] without requiring URL removal.
-          googleEnabled: true,
-          yemekSepetiEnabled: true,
-          getirEnabled: true,
-          trendyolEnabled: true,
-          tripAdvisorEnabled: true,
-          airbnbEnabled: true,
-          bookingEnabled: true,
-          yandexEnabled: true,
-          yelpEnabled: true,
-          foursquareEnabled: true,
-          externalPlatformsEnabled: true,
-          primaryColor: true,
-          isActive: true,
-          // `defaultRedirectPlatform` powers the public review surface's
-          // auto-redirect behaviour for high ratings — public-safe.
-          defaultRedirectPlatform: true,
-          // Stage 57 §38.138 — public review surface "Menüye geri dön" CTA
-          // (thanks screen bottom action grid). `menuEnabled` admin master
-          // flag + `menuPublished` owner publish toggle (CLAUDE.md §3 + §12).
-          // Yalnızca her ikisi true ise public `/menu/[slug]` 404 dönmez;
-          // UI conditional render ile button gizler (ölü link önleme).
-          menuEnabled: true,
-          menuPublished: true,
-          // Stage 97 — WhatsApp opt-in channel for low-rating customers
-          // on the thanks step (CLAUDE.md §19.1). Three explicit fields,
-          // no transitive PII; defensive select pattern (§14.1). Public
-          // surface re-validates `whatsappUrl` via `normalizeWhatsAppUrl`
-          // and silently hides the button when the URL is missing or
-          // invalid even if the toggle is on.
-          whatsappUrl: true,
-          whatsappReviewEnabled: true,
-          whatsappReviewMessage: true,
-        },
+      const restaurant = await loadPublicRestaurant(slug);
+      if (!restaurant) return ApiErrors.notFound('İşletme bulunamadı');
+      return NextResponse.json(restaurant, {
+        headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
       });
-
-      if (!restaurant || !restaurant.isActive) {
-        return ApiErrors.notFound('İşletme bulunamadı');
-      }
-
-      // Wave 4 — broken-skip data downstream (CLAUDE.md §19.4.5 + §23.7
-      // Phase 11.28). Cron (Wave 2) günde 1 kez aktif platformları test
-      // ediyor; son 24 saat içinde fail olan provider'lar resolver'da
-      // skip edilir (`/r/[slug]` resolveBestRedirectPlatform). Tek query
-      // + JS reduce ile provider başına latest check.
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      const checks = await prisma.platformLinkCheck.findMany({
-        where: { restaurantId: restaurant.id, checkedAt: { gte: since } },
-        orderBy: { checkedAt: 'desc' },
-        take: 100,
-        select: { provider: true, ok: true, checkedAt: true },
-      });
-      const latestChecks: Record<string, { ok: boolean; checkedAt: string }> = {};
-      for (const c of checks) {
-        if (latestChecks[c.provider]) continue;
-        latestChecks[c.provider] = {
-          ok: c.ok,
-          checkedAt: c.checkedAt.toISOString(),
-        };
-      }
-
-      // Edge cache: restaurant data rarely changes (owner edits its
-      // platform URLs / default platform a few times a month at most), but
-      // every `/r/[slug]` page load fetches it. Cache 60s fresh + 5min
-      // stale-while-revalidate at the Vercel CDN — read-heavy public
-      // surface (~1000 review-flows/day) goes from 1000 Postgres hits to
-      // ~24 (one per minute, edge-shared). Owner updates take up to ~6min
-      // worst case to propagate; documented in CLAUDE.md §19.4.
-      // Latest checks dahil cache'lenir — cron günde 1, 60s freshness yeterli.
-      const publicRestaurant = restaurant.externalPlatformsEnabled
-        ? restaurant
-        : {
-            ...restaurant,
-            yemekSepetiUrl: null,
-            getirYemekUrl: null,
-            trendyolYemekUrl: null,
-            tripAdvisorUrl: null,
-            airbnbUrl: null,
-            bookingUrl: null,
-            yandexUrl: null,
-            yelpUrl: null,
-            foursquareUrl: null,
-            yemekSepetiEnabled: false,
-            getirEnabled: false,
-            trendyolEnabled: false,
-            tripAdvisorEnabled: false,
-            airbnbEnabled: false,
-            bookingEnabled: false,
-            yandexEnabled: false,
-            yelpEnabled: false,
-            foursquareEnabled: false,
-            defaultRedirectPlatform: isExternalReviewProvider(restaurant.defaultRedirectPlatform)
-              ? null
-              : restaurant.defaultRedirectPlatform,
-          };
-
-      return NextResponse.json(
-        { ...publicRestaurant, latestChecks },
-        {
-          headers: {
-            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-          },
-        },
-      );
     } catch (error) {
       const err = error as { code?: string; message?: string };
       console.error('Restaurant lookup error:', {

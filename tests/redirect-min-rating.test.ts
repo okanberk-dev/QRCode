@@ -44,7 +44,7 @@ test('normalizeRedirectMinRating rejects out-of-range and wrong-typed values', (
   }
 });
 
-// Mirrors the branch in src/app/r/[slug]/page.tsx:handleStarClick — kept here
+// Mirrors the branch in src/app/r/[slug]/ReviewClient.tsx:handleStarClick — kept here
 // as a plain predicate so the routing rule itself is covered.
 function goesToPublicPlatform(star: number, storedThreshold: unknown): boolean {
   return star >= normalizeRedirectMinRating(storedThreshold);

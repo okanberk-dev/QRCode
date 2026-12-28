@@ -13,8 +13,11 @@ import { lastDaysWindow } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { summarizeReviewPlatformLinks, type LatestCheckLite } from '@/lib/platform-link-status';
 import RestaurantsClient from './_components/RestaurantsClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('İşletmeler', 'Businesses');
 
 // Same window as the platforms page so both show the same link status.
 const CHECK_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;

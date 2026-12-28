@@ -117,6 +117,13 @@ function isDayKey(value: string | null | undefined): value is string {
 /** Longest custom period. */
 export const MAX_CUSTOM_DAYS = 366;
 
+/** Days of a period picked in the calendar; null when it cannot be used. */
+function customDays(startKey: string | null | undefined, endKey: string | null | undefined): number | null {
+  if (!isDayKey(startKey) || !isDayKey(endKey) || endKey < startKey) return null;
+  const days = countDays(startKey, endKey);
+  return days > MAX_CUSTOM_DAYS ? null : days;
+}
+
 /**
  * A period picked in the calendar, both days included. Null when a date is
  * missing or not a date, the end is before the start, or it is too long.
@@ -126,9 +133,8 @@ export function customWindow(
   endKey: string | null | undefined,
   timeZone: string,
 ): PeriodWindow | null {
-  if (!isDayKey(startKey) || !isDayKey(endKey) || endKey < startKey) return null;
-  const days = countDays(startKey, endKey);
-  if (days > MAX_CUSTOM_DAYS) return null;
+  const days = customDays(startKey, endKey);
+  if (days === null || !startKey || !endKey) return null;
   return build(startKey, lastMomentBefore(shiftDayKey(endKey, 1), timeZone), days, timeZone);
 }
 
@@ -162,16 +168,26 @@ export interface AnalyticsPeriod extends PeriodWindow {
   range: AnalyticsRange;
 }
 
-/** `?range=`, `?customStart=`, `?customEnd=`; anything unusable is 30 days. */
-export function analyticsPeriod(
-  params: { range?: string | null; customStart?: string | null; customEnd?: string | null },
-  now: Date,
-  timeZone: string,
-): AnalyticsPeriod {
-  if (params.range === 'custom') {
-    const custom = customWindow(params.customStart, params.customEnd, timeZone);
-    if (custom) return { ...custom, range: 'custom' };
-  }
-  const range = params.range && Object.hasOwn(ANALYTICS_RANGE_DAYS, params.range) ? (params.range as keyof typeof ANALYTICS_RANGE_DAYS) : '30d';
-  return { ...lastDaysWindow(ANALYTICS_RANGE_DAYS[range], now, timeZone), range };
+interface AnalyticsPeriodParams {
+  range?: string | null;
+  customStart?: string | null;
+  customEnd?: string | null;
+}
+
+/**
+ * The period an address asks for; anything unusable is 30 days. The buttons
+ * read this too, so they never name a range the numbers are not about.
+ */
+export function analyticsRange(params: AnalyticsPeriodParams): AnalyticsRange {
+  if (params.range === 'custom') return customDays(params.customStart, params.customEnd) === null ? '30d' : 'custom';
+  return params.range && Object.hasOwn(ANALYTICS_RANGE_DAYS, params.range) ? (params.range as AnalyticsRange) : '30d';
+}
+
+/** `?range=`, `?customStart=`, `?customEnd=` as a window. */
+export function analyticsPeriod(params: AnalyticsPeriodParams, now: Date, timeZone: string): AnalyticsPeriod {
+  const range = analyticsRange(params);
+  const custom = range === 'custom' ? customWindow(params.customStart, params.customEnd, timeZone) : null;
+  if (custom) return { ...custom, range: 'custom' };
+  const preset = range === 'custom' ? '30d' : range;
+  return { ...lastDaysWindow(ANALYTICS_RANGE_DAYS[preset], now, timeZone), range: preset };
 }

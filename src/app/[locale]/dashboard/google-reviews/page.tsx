@@ -3,8 +3,11 @@ import type { Locale } from '@/lib/translations';
 import { GoogleReviewsLoadingShell } from '@/components/dashboard/google/GoogleReviewsSkeleton';
 import { GoogleReviewsClient } from '@/components/dashboard/google/GoogleReviewsClient';
 import { loadGooglePageData } from '@/components/dashboard/google/google-page-data';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('Google yorumları', 'Google reviews');
 
 /**
  * Google Reviews page (Yorumlar → Google yorumları). The server reads the

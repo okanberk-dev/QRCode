@@ -50,6 +50,30 @@ export function matchesQuery(fields: ReadonlyArray<string | null | undefined>, q
     .every((word) => !word || folded.some((field) => field.includes(word)));
 }
 
+/** 0 = the name starts with it, 1 = a word of the name does, 2 = the name contains it, 3 = keywords only. */
+function nameRank(names: readonly string[], words: readonly string[]): number {
+  const ranks = names.map((name) => {
+    const folded = foldForSearch(name);
+    if (!words.every((word) => folded.includes(word))) return 3;
+    if (folded.startsWith(words.join(' '))) return 0;
+    const parts = folded.split(/\s+/);
+    return words.every((word) => parts.some((part) => part.startsWith(word))) ? 1 : 2;
+  });
+  return Math.min(3, ...ranks);
+}
+
+/**
+ * Rows whose own name matches come before rows found by a keyword ("sadakat"
+ * is the loyalty card first, the modules page after it). Rows of the same
+ * kind keep their order.
+ */
+export function nameMatchesFirst<T>(rows: readonly T[], namesOf: (row: T) => readonly string[], query: string): T[] {
+  const words = foldQuery(query).split(' ').filter(Boolean);
+  if (words.length === 0) return [...rows];
+  const rank = new Map(rows.map((row) => [row, nameRank(namesOf(row), words)]));
+  return [...rows].sort((a, b) => rank.get(a)! - rank.get(b)!);
+}
+
 /**
  * One-line excerpt of a comment that keeps the matched words visible: the
  * start of the text when the match is near it, otherwise a window that opens

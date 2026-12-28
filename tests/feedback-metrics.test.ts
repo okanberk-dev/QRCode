@@ -8,6 +8,7 @@ import {
   formatDuration,
   hasReplyChannel,
   needsReply,
+  ratingTargetText,
   redirectBadgeLabel,
   topicSentimentText,
 } from '../src/lib/feedback-metrics';
@@ -26,6 +27,12 @@ describe('describeChange', () => {
     assert.equal(describeChange(30, 10, { isTr: true }).text, '3 kat');
     assert.equal(describeChange(1154, 100, { isTr: false }).text, '12×');
   });
+  it('a fall is always a percent, however large', () => {
+    assert.deepEqual(describeChange(30, 70, { isTr: true }), { text: '%57', arrow: '↓', tone: 'bad' });
+    assert.equal(describeChange(30, 70, { isTr: false }).text, '57%');
+    assert.equal(describeChange(1, 1000, { isTr: true }).text, '%99');
+    assert.equal(describeChange(0, 70, { isTr: true }).text, 'Sıfıra indi');
+  });
   it('shorter duration is good with ↓', () => {
     const c = describeChange(1 * H, 2.5 * H, { isTr: true, lowerIsBetter: true });
     assert.equal(c.arrow, '↓');
@@ -41,6 +48,18 @@ describe('describeRatingChange', () => {
     assert.equal(describeRatingChange(4.62, 4.6, true)?.text, 'Değişim yok');
     assert.equal(describeRatingChange(null, 4.6, true), null);
     assert.equal(describeRatingChange(4.2, 4.6, true)?.text, '0,4');
+  });
+});
+
+describe('ratingTargetText', () => {
+  it('equal as shown = reached, not above', () => {
+    assert.equal(ratingTargetText(5, 5, true), 'Hedefinize (5,0) ulaştınız');
+    assert.equal(ratingTargetText(4.996, 5, true), 'Hedefinize (5,0) ulaştınız');
+    assert.equal(ratingTargetText(4.7, 4.7, false), 'You reached your target of 4.7');
+  });
+  it('above and below', () => {
+    assert.equal(ratingTargetText(4.71, 4.7, true), 'Hedefinizin (4,7) üstünde');
+    assert.equal(ratingTargetText(4.69, 4.7, false), 'Below your target of 4.7');
   });
 });
 

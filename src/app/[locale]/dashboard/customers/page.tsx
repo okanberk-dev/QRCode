@@ -14,6 +14,7 @@ import { CustomerDetailDrawer } from './_components/CustomerDetailDrawer';
 import CustomersBulkBar from './_components/CustomersBulkBar';
 import { CustomersToolbar } from './_components/CustomersToolbar';
 import { CustomerRows } from './_components/CustomerRows';
+import { panelTitle } from '@/lib/panel-title';
 
 // Owner customers: people who left an e-mail or a phone number with a rating.
 // Reads the list on the server (src/lib/customer-list.ts, shared with the CSV
@@ -21,6 +22,8 @@ import { CustomerRows } from './_components/CustomerRows';
 // not here.
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('Müşteriler', 'Customers');
 
 const PAGE_SIZE = 25;
 const NEW_CUSTOMER_DAYS = 30;

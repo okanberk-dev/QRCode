@@ -12,8 +12,11 @@ import {
   ownerBusinessCount,
 } from '@/lib/plan-limits';
 import CreateBusinessClient from './_components/CreateBusinessClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('İşletme oluştur', 'Create a business');
 
 interface PageProps {
   params: Promise<{ locale: string }>;

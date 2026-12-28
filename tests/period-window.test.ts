@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyticsPeriod,
+  analyticsRange,
   customWindow,
   dayKeyInZone,
   lastDaysWindow,
@@ -135,4 +136,21 @@ test('the analytics address falls back to 30 days', () => {
   const custom = analyticsPeriod({ range: 'custom', customStart: '2026-12-01', customEnd: '2026-12-07' }, NOW, TZ);
   assert.equal(custom.range, 'custom');
   assert.equal(custom.days, 7);
+});
+
+test('the period buttons name the range that is counted', () => {
+  // Reversed, half and too long ranges fall back to 30 days in both places.
+  for (const [customStart, customEnd] of [
+    ['2026-12-20', '2026-12-01'],
+    ['2026-12-01', null],
+    ['2026-02-30', '2026-03-02'],
+    ['2024-01-01', '2026-01-01'],
+  ]) {
+    const params = { range: 'custom', customStart, customEnd };
+    assert.equal(analyticsRange(params), '30d');
+    assert.equal(analyticsPeriod(params, NOW, TZ).range, '30d');
+  }
+  assert.equal(analyticsRange({ range: 'custom', customStart: '2026-12-01', customEnd: '2026-12-01' }), 'custom');
+  assert.equal(analyticsRange({ range: '90d' }), '90d');
+  assert.equal(analyticsRange({}), '30d');
 });

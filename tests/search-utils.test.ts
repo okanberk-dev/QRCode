@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   findMatch,
   matchesQuery,
+  nameMatchesFirst,
   snippetAround,
   isPanelHref,
   readRecent,
@@ -93,4 +94,19 @@ test('businessAvatarColor', () => {
   assert.equal(businessAvatarColor('#C6F24E'), null);
   assert.equal(businessAvatarColor('nope'), null);
   assert.equal(businessAvatarColor('#1E3A8A'), '#1E3A8A');
+});
+
+test('a row named like the query comes before one found by a keyword', () => {
+  const rows = [
+    { label: 'Modüller', keywords: ['sadakat', 'menü'] },
+    { label: 'Dijital sadakat', keywords: [] },
+    { label: 'Sadakat kartı', keywords: ['damga'] },
+    { label: 'Yeni sadakatler', keywords: [] },
+    { label: 'Kılavuz', keywords: ['sadakat'] },
+  ];
+  const order = (q: string) => nameMatchesFirst(rows, (r) => [r.label], q).map((r) => r.label);
+  assert.deepEqual(order('sadakat'), ['Sadakat kartı', 'Dijital sadakat', 'Yeni sadakatler', 'Modüller', 'Kılavuz']);
+  assert.deepEqual(order('SADAKAT KART')[0], 'Sadakat kartı');
+  // No query keeps the menu's own order.
+  assert.deepEqual(order(' '), rows.map((r) => r.label));
 });

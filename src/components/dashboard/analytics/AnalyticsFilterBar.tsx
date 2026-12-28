@@ -4,7 +4,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 import { Modal, PulseSelect } from '@/components/ui';
 import { INBOX_PLATFORM_FILTER_IDS, platformLabel } from '@/components/dashboard/feedbacks/inbox-format';
-import { countDays, MAX_CUSTOM_DAYS, type AnalyticsRange } from '@/lib/period-window';
+import { analyticsRange, countDays, MAX_CUSTOM_DAYS, type AnalyticsRange } from '@/lib/period-window';
 import { Calendar, Loader2, RotateCcw } from 'lucide-react';
 
 /**
@@ -66,11 +66,17 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
   const [query, setOptimisticQuery] = useOptimistic(params.toString());
   const current = new URLSearchParams(query);
 
-  const range = (current.get('range') as RangeId | 'custom' | null) ?? '30d';
+  // The same rule the server counts with: a reversed or broken custom range in
+  // the address is "30 gün" here too.
+  const range = analyticsRange({
+    range: current.get('range'),
+    customStart: current.get('customStart'),
+    customEnd: current.get('customEnd'),
+  });
   const platform = current.get('platform') ?? 'all';
   const branch = current.get('branch') ?? 'all';
-  const customStart = current.get('customStart') ?? '';
-  const customEnd = current.get('customEnd') ?? '';
+  const customStart = range === 'custom' ? (current.get('customStart') ?? '') : '';
+  const customEnd = range === 'custom' ? (current.get('customEnd') ?? '') : '';
 
   // `restaurantId` is the shell's business scope (the business switcher
   // always writes it on this page), not a filter — it must not keep
@@ -133,7 +139,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
     setCustomOpen(false);
   };
 
-  const customActive = range === 'custom' && !!customStart && !!customEnd;
+  const customActive = range === 'custom';
   const customLabel = customActive
     ? `${shortDate(customStart, isTr)} – ${shortDate(customEnd, isTr)}`
     : isTr

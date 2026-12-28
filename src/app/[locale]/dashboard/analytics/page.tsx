@@ -41,6 +41,7 @@ import {
   hasReplyChannel,
   metricInfo,
   metricLabel,
+  ratingTargetText,
 } from '@/lib/feedback-metrics';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { getPanelRestaurants, getPanelUser } from '../_lib/panel-data';
@@ -295,16 +296,7 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
             ? `önceki dönemde ${dec(prevAverage, 2)}`
             : `${dec(prevAverage, 2)} in the period before`
           : undefined,
-      subtitle:
-        average > 0
-          ? average >= target
-            ? isTr
-              ? `Hedefinizin (${dec(target, 1)}) üstünde`
-              : `Above your target of ${dec(target, 1)}`
-            : isTr
-              ? `Hedefinizin (${dec(target, 1)}) altında`
-              : `Below your target of ${dec(target, 1)}`
-          : undefined,
+      subtitle: average > 0 ? ratingTargetText(average, target, isTr) : undefined,
     },
     {
       // "NPS" in plain words (2026-11-28): happy share minus unhappy share.

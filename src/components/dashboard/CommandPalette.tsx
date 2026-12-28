@@ -43,6 +43,7 @@ import {
   formatPaletteDate,
   isPanelHref,
   matchesQuery,
+  nameMatchesFirst,
   readRecent,
   rememberRecent,
   snippetAround,
@@ -343,9 +344,11 @@ export default function CommandPalette({
 
   const sections = useMemo<Section[]>(() => {
     const out: Section[] = [];
-    const pages: Item[] = navItems
-      .filter((n) => matchesQuery([n.label, ...n.keywords], q))
-      .map((n) => ({ kind: 'nav', key: `nav-${n.href}`, href: n.href, label: n.label }));
+    const pages: Item[] = nameMatchesFirst(
+      navItems.filter((n) => matchesQuery([n.label, ...n.keywords], q)),
+      (n) => [n.label],
+      q,
+    ).map((n) => ({ kind: 'nav', key: `nav-${n.href}`, href: n.href, label: n.label }));
     const businesses: Item[] = restaurants
       .filter((r) => matchesQuery([r.name, r.category], q))
       .slice(0, q ? RESTAURANT_LIMIT : RESTAURANT_PREVIEW)
@@ -377,7 +380,11 @@ export default function CommandPalette({
       return out;
     }
 
-    const matchingActions = actions.filter((a) => matchesQuery([a.label, ...a.keywords], q));
+    const matchingActions = nameMatchesFirst(
+      actions.filter((a) => matchesQuery([a.label, ...a.keywords], q)),
+      (a) => [a.label],
+      q,
+    );
     if (matchingActions.length > 0) {
       out.push({ id: 'actions', title: isTr ? 'Hızlı işlemler' : 'Quick actions', items: matchingActions });
     }

@@ -5,8 +5,11 @@ import { prisma } from '@/lib/prisma';
 import { resolveUserPayloadIdentity } from '@/lib/panel-access';
 import { getPanelRestaurants } from '../_lib/panel-data';
 import AccountSettingsClient from './AccountSettingsClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('Hesabım', 'Account');
 
 interface RestaurantOption {
   id: string;

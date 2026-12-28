@@ -4,8 +4,11 @@ import { prisma } from '@/lib/prisma';
 import { latestChecksByProvider } from '@/lib/platform-link-test';
 import type { LatestCheckLite } from '@/lib/platform-link-status';
 import RestaurantSettingsClient, { type RestaurantPayload } from './RestaurantSettingsClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('İşletme ayarları', 'Business settings');
 
 /**
  * Owner restaurant settings — server entry that hydrates the client with

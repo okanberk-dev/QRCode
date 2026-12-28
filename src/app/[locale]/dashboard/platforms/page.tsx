@@ -15,8 +15,11 @@ import { lastDaysWindow } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import type { LatestCheckLite } from '@/lib/platform-link-status';
 import PlatformsClient, { type PlatformsRestaurant } from './_components/PlatformsClient';
+import { panelTitle } from '@/lib/panel-title';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = panelTitle('Platform bağlantıları', 'Platform links');
 
 // §42.3 narrow tier. The scroll margins keep keyboard-focused controls clear
 // of the sticky topbar and the mobile bottom nav (WCAG 2.4.11 focus not
