@@ -17,11 +17,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
       description:
-        'Klinik bölümleri için QR kod: hasta puan verir, yorum yazar ya da size özel not bırakır. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
+        'Klinik bölümleri için QR kod: hasta puan verir, eşiğin altında önce size yazabilir. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
     },
     h1: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
     lead:
-      'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Hasta birini ya da ikisini kullanır.',
+      'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta önce size yazabilir ve herkese açık yorum bağlantısını aynı ekranda görür.',
     flow: {
       title: 'Klinikte QR kodla hasta geri bildirimi nasıl alınır?',
       steps: [
@@ -33,7 +33,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Hasta puan verir',
           body:
-            'Hasta QR kodu okutur ve 1–5 yıldız verir. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Hasta birini ya da ikisini kullanır.',
+            'Hasta QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda hasta önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
         },
         {
           title: 'Aynı gün geri dönün',
@@ -103,7 +103,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Sağlık kliniklerinde yorum platformları',
       lead:
-        'Sektör olarak “Klinik & Sağlık”ı seçtiğinizde panel Google ve Yandex bağlantılarını gösterir. Hastanın gördüğü yorum düğmesi varsayılan platformunuzu açar; çoğu klinik için bu Google’dır.',
+        'Sektör olarak “Klinik & Sağlık”ı seçtiğinizde panel Google ve Yandex bağlantılarını gösterir. Eşik ve üzerindeki puanlarda hasta varsayılan platformunuza gider; çoğu klinik için bu, Google yorum sayfasıdır.',
       note:
         'Google İşletme Profilinizi adıyla aratıp seçtiğinizde Buaze resmi “yorum yaz” bağlantısını oluşturur. Puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini panelde, Google hesabıyla giriş yapmadan görürsünüz.',
     },
@@ -167,7 +167,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren hasta Google’da yorum yazabilir mi?',
-          a: 'Evet. Her hasta, puanı ne olursa olsun aynı ekranı görür: Google yorum düğmesi ve size özel not alanı. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Eşiğin altında puan veren hasta önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve hasta isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
       ],
     },
@@ -178,11 +178,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR patient feedback for healthcare clinics',
       description:
-        'QR codes for clinic departments: patients rate their visit, post a review or leave you a private note. No health questions; IPs anonymised after 90 days.',
+        'QR codes for clinic departments: patients rate their visit and can write to you first below your threshold. No health questions; IPs anonymised after 90 days.',
     },
     h1: 'QR patient feedback for healthcare clinics',
     lead:
-      'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The patient can use either, or both.',
+      'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient can write to you first and sees the public review link on the same screen.',
     flow: {
       title: 'How do you collect patient feedback with a QR code in a clinic?',
       steps: [
@@ -194,7 +194,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The patient gives a rating',
           body:
-            'The patient scans the QR code and gives 1–5 stars. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The patient can use either, or both.',
+            'The patient scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the patient can first send you private feedback; the public review link is shown on the same screen.',
         },
         {
           title: 'Follow up the same day',
@@ -264,7 +264,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms for healthcare clinics',
       lead:
-        'When you pick “Clinic & Health” as your industry, the panel shows Google and Yandex links. The review button patients see opens your default platform; for most clinics that is Google.',
+        'When you pick “Clinic & Health” as your industry, the panel shows Google and Yandex links. At or above your threshold, the patient goes to your default platform; for most clinics that is the Google review page.',
       note:
         'Search for your Google Business Profile by name and select it, and Buaze builds the official “write a review” link. The panel shows your rating, review count, up to 5 reviews Google returns and a 6-item profile checklist, with no Google sign-in.',
     },
@@ -328,7 +328,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a patient who gives a low rating still post on Google?',
-          a: 'Yes. Every patient sees the same screen, whatever the rating: a review button for Google and a private note to you. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. A patient who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
         },
       ],
     },

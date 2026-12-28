@@ -242,8 +242,8 @@ export default function DefaultRedirectPicker({
             </div>
             <div className="mt-1 text-[13px] leading-snug text-pn-warn">
               {isTr
-                ? 'Linki kaldırılmış ya da kapalı. Yorum düğmesi şu an sıradaki bağlı platformu açıyor. Linki yeniden ekleyin ya da başka bir platform seçin.'
-                : 'Its link was removed or switched off. The review button opens the next connected platform for now. Add the link again or pick another platform.'}
+                ? 'Linki kaldırılmış ya da kapalı. Yüksek puan veren müşteriler şu an sıradaki bağlı platforma geçiyor. Linki yeniden ekleyin ya da başka bir platform seçin.'
+                : 'Its link was removed or switched off. Customers with a high rating go to the next connected platform for now. Add the link again or pick another platform.'}
             </div>
             <button
               type="button"

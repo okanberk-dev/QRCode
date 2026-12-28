@@ -5,7 +5,7 @@ import { SitePhoto } from '../ritim/blocks';
 /**
  * Trust — the homepage's single place for the review rules and data
  * handling. Behaviour only, never a certification (spec D2): no "uyumlu",
- * no seals. The review flow is described as it works (D1),
+ * no seals. The review flow is described with the owner's threshold (D1),
  * and the AI provider is named because data handling is discussed here.
  * The picture says the main rule: five cards, one to five stars, all with
  * the same public review button.
@@ -13,10 +13,10 @@ import { SitePhoto } from '../ritim/blocks';
 
 const COPY = {
   tr: {
-    title: 'Her puanda aynı ekran',
-    lead: 'Google, yalnızca memnun müşterilerden yorum istemeyi yasaklar. Buaze’de bir yıldız da beş yıldız da aynı ekrana gider: yorum düğmesi ve size özel not alanı.',
+    title: 'Her puanda aynı bağlantı',
+    lead: 'Google yorum kurallarına göre çalışmak basit: herkese açık yorum bağlantısını hiçbir müşteriden saklamazsınız. Buaze’de bu bağlantı bir yıldızda da beş yıldızda da görünür.',
     rules: [
-      'Yorum sayfası kendiliğinden açılmaz; nerede yazacağına müşteri karar verir.',
+      'Eşiğin altında müşteri önce size özel geri bildirim yazabilir. Eşiği 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan 5 yıldızdır.',
       'Buaze yorum silmez, gizlemez, değiştirmez; sahte yorum yazmaz, yazdırmaz.',
       'Yorum karşılığında indirim, hediye ya da ödül sunmaz.',
     ],
@@ -40,10 +40,10 @@ const COPY = {
     ],
   },
   en: {
-    title: 'The same screen at every rating',
-    lead: 'Google forbids asking only happy customers for reviews. In Buaze, one star and five stars lead to the same screen: a review button and a private note to you.',
+    title: 'The same link at every rating',
+    lead: 'Working with Google’s review rules is simple: you never hide the public review link from anyone. In Buaze it is shown at one star and at five stars.',
     rules: [
-      'The review page never opens on its own; the customer decides where to write.',
+      'Below your threshold, the customer can write to you privately first. You set the threshold at 4 or 5 stars; the default is 5.',
       'Buaze does not delete, hide or edit reviews, and does not write fake ones or have them written.',
       'It offers no discount, gift or reward in exchange for a review.',
     ],

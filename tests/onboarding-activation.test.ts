@@ -88,7 +88,7 @@ describe('first QR', () => {
     assert.match(linked.html, /&lt;Moda&gt; &amp; Co/);
     assert.doesNotMatch(linked.html, /<Moda>/);
     assert.match(linked.html, /Ayşe, QR kodunuz hazır/);
-    assert.match(linked.text, /Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı/);
+    assert.match(linked.text, /eşiğin altında müşteri önce size yazabilir/);
     assert.doesNotMatch(linked.text, /henüz bağlı değil/);
     const unlinked = renderFirstQrReady({ ...base, hasGoogleLink: false }, 'en');
     assert.match(unlinked.text, /not linked yet/);

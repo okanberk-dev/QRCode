@@ -3,15 +3,11 @@
  * (CLAUDE.md §58): Panel "Puan hacmi" and Analytics use the same series and
  * the same chart. Days are cut in the display time zone (§46). Pure.
  */
-import { openedReviewPage } from './feedback-metrics';
 
 export interface VolumeRow {
   createdAt: Date;
   rating: number | null;
-  /** Rated without a note (§58). */
   redirected: boolean;
-  /** Review page the customer opened, if any. */
-  platform: string | null;
 }
 
 export interface VolumePoint {
@@ -20,12 +16,8 @@ export interface VolumePoint {
   /** Long label for the tooltip ("24 Kasım" / "18–24 Kasım"). */
   longLabel: string;
   isoDate: string;
-  /** Ratings with a private note. */
   feedback: number;
-  /** Opened a review page, no note. */
   redirects: number;
-  /** Rated and left. */
-  ratingOnly: number;
   total: number;
   /** Two decimals; the panel prints one. */
   avgRating: number | null;
@@ -63,14 +55,13 @@ export function buildVolumeSeries(
     const date = new Date(end.getTime() - i * DAY_MS);
     days.push({ key: dayKey(date, keyFmt), date });
   }
-  const byDay = new Map<string, { feedback: number; redirects: number; ratingOnly: number; sum: number; rated: number }>();
-  for (const d of days) byDay.set(d.key, { feedback: 0, redirects: 0, ratingOnly: 0, sum: 0, rated: 0 });
+  const byDay = new Map<string, { feedback: number; redirects: number; sum: number; rated: number }>();
+  for (const d of days) byDay.set(d.key, { feedback: 0, redirects: 0, sum: 0, rated: 0 });
   for (const r of rows) {
     const bucket = byDay.get(dayKey(r.createdAt, keyFmt));
     if (!bucket) continue;
-    if (!r.redirected) bucket.feedback += 1;
-    else if (openedReviewPage(r)) bucket.redirects += 1;
-    else bucket.ratingOnly += 1;
+    if (r.redirected) bucket.redirects += 1;
+    else bucket.feedback += 1;
     if (r.rating && r.rating > 0) {
       bucket.sum += r.rating;
       bucket.rated += 1;
@@ -84,14 +75,12 @@ export function buildVolumeSeries(
     const startIdx = Math.max(0, endIdx - step + 1);
     let feedback = 0;
     let redirects = 0;
-    let ratingOnly = 0;
     let sum = 0;
     let rated = 0;
     for (let i = startIdx; i <= endIdx; i++) {
       const b = byDay.get(days[i].key)!;
       feedback += b.feedback;
       redirects += b.redirects;
-      ratingOnly += b.ratingOnly;
       sum += b.sum;
       rated += b.rated;
     }
@@ -103,8 +92,7 @@ export function buildVolumeSeries(
       isoDate: days[endIdx].key,
       feedback,
       redirects,
-      ratingOnly,
-      total: feedback + redirects + ratingOnly,
+      total: feedback + redirects,
       avgRating: rated > 0 ? Math.round((sum / rated) * 100) / 100 : null,
     });
   }

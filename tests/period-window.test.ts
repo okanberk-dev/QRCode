@@ -95,7 +95,6 @@ test('every rating of the period lands in a bar: total = sum of the days', () =>
     createdAt: new Date(NOW.getTime() - i * 53 * 60_000),
     rating: (i % 5) + 1,
     redirected: i % 3 === 0,
-    platform: i % 2 === 0 ? 'google' : null,
   })).filter((r) => r.createdAt >= w.start && r.createdAt <= w.end);
   const points = buildVolumeSeries(rows, { windowDays: w.days, end: w.end, timeZone: TZ, locale: 'tr' });
   assert.equal(points.length, 30);

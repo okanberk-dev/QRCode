@@ -34,11 +34,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Müşteri QR kodu okuttuğunda ne olur?',
-            a: 'Müşteri QR kodu okutur ve 1 ile 5 yıldız arasında puan verir. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+            a: 'Müşteri QR kodu okutur ve 1 ile 5 yıldız arasında puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
           },
           {
-            q: 'Düşük puan veren müşteri farklı bir ekran mı görür?',
-            a: 'Hayır. Bir yıldız da beş yıldız da aynı ekrana gider ve yorum sayfası kendiliğinden açılmaz. Google yalnızca memnun müşterilerden yorum istemeyi yasaklar; bu yüzden Buaze’de puana göre ayrılan bir akış yoktur.',
+            q: 'Eşiği nasıl değiştiririm?',
+            a: 'Eşiği panelden 4 ya da 5 yıldız olarak seçersiniz; varsayılan değer 5 yıldızdır. Eşik yalnızca hangi puanlarda yorum sayfasının doğrudan açılacağını belirler. Herkese açık yorum bağlantısı her puanda gösterilir.',
           },
           {
             q: 'Buaze yorumlara müdahale eder mi?',
@@ -172,11 +172,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'What happens when a customer scans the QR code?',
-          a: "The customer scans the QR code and gives a rating from 1 to 5 stars. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.",
+          a: "The customer scans the QR code and gives a rating from 1 to 5 stars. At or above the threshold you set (5 stars by default), your chosen platform's review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.",
         },
         {
-          q: 'Does a customer who gives a low rating see a different screen?',
-          a: 'No. One star and five stars lead to the same screen, and the review page never opens on its own. Google forbids asking only happy customers for reviews, so Buaze has no flow that depends on the rating.',
+          q: 'How do I change the threshold?',
+          a: 'You set the threshold in the panel to 4 or 5 stars; the default is 5 stars. It only decides at which ratings the review page opens directly. The public review link is shown at every rating.',
         },
         {
           q: 'Does Buaze interfere with reviews?',

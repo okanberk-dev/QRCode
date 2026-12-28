@@ -38,7 +38,7 @@ interface FeedbackFiltersModalProps {
   flaggedOnly: boolean;
   setFlaggedOnly: (v: boolean) => void;
 
-  /** "Notsuz puanlar": customers who rated without writing a note (§58). */
+  /** "Yönlendirmeler": high ratings sent to a platform (no text). */
   redirectsOnly?: boolean;
   setRedirectsOnly?: (v: boolean) => void;
 
@@ -158,11 +158,11 @@ export function FeedbackFiltersModal({
                 aria-pressed={Boolean(redirectsOnly)}
                 title={
                   isTr
-                    ? 'Puan verip size not yazmayan müşteriler'
-                    : 'Customers who rated without writing you a note'
+                    ? 'Yüksek puanla platforma yönlendirilen müşteriler (metin yok)'
+                    : 'Customers sent to a platform with a high rating (no text)'
                 }
               >
-                {isTr ? 'Notsuz puanlar' : 'Ratings without a note'}
+                {isTr ? 'Yönlendirmeler' : 'Redirects'}
               </button>
             )}
           </div>

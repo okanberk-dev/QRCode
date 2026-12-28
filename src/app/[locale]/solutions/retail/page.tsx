@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Perakende mağazalar için QR ile müşteri yorumları',
       description:
-        'Mağazanız için QR kod: müşteri alışverişten sonra puan verir, yorum yazar ya da size özel not bırakır. Kasa etiketli QR, mağaza karşılaştırması, Google bağlantıları.',
+        'Mağazanız için QR kod: müşteri alışverişten sonra puan verir, eşiğin altında önce size yazabilir. Kasa etiketli QR, mağaza karşılaştırması, Google bağlantıları.',
     },
     h1: 'Perakende mağazalar için QR ile müşteri geri bildirimi ve Google yorumları',
     lead:
-      'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+      'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
       title: 'Mağazada QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Müşteri puan verir',
           body:
-            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
         },
         {
           title: 'Mağaza müdürü haberdar olur',
@@ -157,7 +157,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Memnun kalmayan müşteri Google’da yorum yazabilir mi?',
-          a: 'Evet. Her müşteri, puanı ne olursa olsun aynı ekranı görür: Google yorum düğmesi ve size özel not alanı. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Eşiğin altında puan veren müşteri önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve müşteri isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Müşterinin telefon numarasını toplayabilir miyim?',
@@ -176,11 +176,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback and reviews for retail stores',
       description:
-        'QR codes for retail stores: shoppers rate their visit, post a review or leave you a private note. Till-labelled codes, store comparison and Google links.',
+        'QR codes for retail stores: shoppers rate their visit and can write to you first below your threshold. Till-labelled codes, store comparison and Google links.',
     },
     h1: 'QR customer feedback and Google reviews for retail stores',
     lead:
-      'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The customer can use either, or both.',
+      'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. At or above your threshold, your Google review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
     flow: {
       title: 'How do you collect feedback with a QR code in a store?',
       steps: [
@@ -192,7 +192,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The customer gives a rating',
           body:
-            'The customer scans the QR code and gives 1–5 stars. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The customer can use either, or both.',
+            'The customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
         },
         {
           title: 'The store manager hears about it',
@@ -318,7 +318,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a customer who gives a low rating still post on Google?',
-          a: 'Yes. Every customer sees the same screen, whatever the rating: a review button for Google and a private note to you. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. A customer who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
         },
         {
           q: 'Can I collect customers’ phone numbers?',

@@ -283,8 +283,8 @@ function buildKpis(rows: CustomerListRow[], now: Date, isTr: boolean, fmt: (n: n
       label: isTr ? 'Ortalama puan' : 'Average rating',
       value: decimal,
       info: isTr
-        ? 'Listedeki müşterilerin verdiği bütün puanların ortalaması. Bu müşteriler size not yazıp iletişim bilgisi bırakanlardır; ortalamaları genel ortalamanızdan farklı olabilir.'
-        : 'Average of every rating these customers gave. These are the customers who wrote you a note and left their contact details, so it can differ from your overall average.',
+        ? 'Listedeki müşterilerin verdiği bütün puanların ortalaması. İletişim formu daha çok düşük puanda açıldığı için genel ortalamanızdan düşük olabilir.'
+        : 'Average of every rating these customers gave. The contact form mostly opens for low ratings, so it can be below your overall average.',
       subtitle: isTr ? `${fmt(ratings)} puandan` : `from ${fmt(ratings)} ${ratings === 1 ? 'rating' : 'ratings'}`,
     },
     {
@@ -315,8 +315,8 @@ function emptyText({
     return {
       title: isTr ? 'Henüz müşteri yok' : 'No customers yet',
       body: isTr
-        ? 'Müşteri size not yazarken e-posta bırakırsa burada görünür.'
-        : 'When a customer writes you a note and leaves an e-mail, they appear here.',
+        ? 'Düşük puan veren müşteri size özel yazarken e-posta ya da telefon bırakırsa burada görünür.'
+        : 'When a customer who rated you low writes to you and leaves an e-mail or phone number, they appear here.',
     };
   }
   const group = CUSTOMER_GROUPS.find((g) => g.key === segment);

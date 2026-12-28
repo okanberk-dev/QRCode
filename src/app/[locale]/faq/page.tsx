@@ -12,7 +12,7 @@ import { buildFaqGroups } from './_content';
 
 /**
  * /faq — grouped questions about the product as it works today. Every answer
- * is checked against the code (the same screen after every rating,
+ * is checked against the code (review flow with the owner's 4★/5★ threshold,
  * link-only platforms, TL card payments + 14-day trial, team roles, KVKK). The
  * FAQPage JSON-LD is built from the same arrays as the visible questions.
  * Static: no headers()/cookies()/searchParams (CLAUDE.md §35.12.3).

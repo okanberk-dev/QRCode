@@ -85,8 +85,8 @@ export function BusinessWebsiteSettings({
         <div>
           <p className="text-[13px] text-pn-muted">
             {isTr
-              ? 'Aşağıdaki kodu sitenize yapıştırın; ziyaretçileriniz ortalama puanınızı görür ve puan verebilir. Müşterilerin size yazdığı yeni notlar özeldir, burada yayınlanmaz. Yorum göstermek için aşağıdaki Google yorumları kutusunu kullanın.'
-              : 'Paste this code into your site. Visitors see your average rating and can rate you. New notes customers write to you are private and are not published here. To show reviews, use the Google reviews box below.'}
+              ? 'Aşağıdaki kodu sitenize yapıştırın; ziyaretçileriniz son yorumları ve ortalama puanınızı görür, yorum bırakabilir.'
+              : 'Paste this code into your site. Visitors see recent reviews, average rating, and can leave a review.'}
           </p>
         </div>
         <span className="text-[13px] font-medium shrink-0 rounded-full bg-pn-accent-soft px-2 py-1 text-pn-ink">

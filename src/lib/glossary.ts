@@ -189,14 +189,14 @@ export const GLOSSARY: readonly GlossaryGroup[] = [
         tr: {
           term: 'Yönlendirme eşiği',
           definition:
-            'Bazı yorum araçlarında, müşteriyi verdiği puana göre farklı ekranlara gönderen yıldız sayısıdır. Yorum sayfasını yalnızca yüksek puana açmak Google’ın yasakladığı yorum filtrelemeye girer. Buaze’de eşik yoktur; her puanda aynı ekran açılır.',
+            'Puan veren müşterinin önce hangi ekranı göreceğini belirleyen yıldız sayısıdır. Buaze’de 4 ya da 5 olarak ayarlanır: eşik ve üzerinde seçilen platformun yorum sayfası açılır, altında müşteri önce işletmeye yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.',
         },
         en: {
           term: 'Rating threshold',
           definition:
-            'In some review tools, the number of stars that sends customers to different screens depending on their rating. Opening the review page only for high ratings is review gating, which Google forbids. Buaze has no threshold; the screen is the same at every rating.',
+            'The number of stars that decides which screen a customer sees first after rating. In Buaze it is 4 or 5: at or above it the review page of the chosen platform opens; below it the customer can write to the business first, with the public review link on the same screen.',
         },
-        link: { path: '/google-compliance', tr: 'Google yorum kuralları ve Buaze', en: 'Google’s review rules and Buaze' },
+        link: { path: '/help/redirect-threshold', tr: 'Eşik nasıl ayarlanır?', en: 'How to set the threshold' },
       },
       {
         id: 'rating-rate',

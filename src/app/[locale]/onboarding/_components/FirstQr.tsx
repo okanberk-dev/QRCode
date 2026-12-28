@@ -45,8 +45,8 @@ export default function FirstQr({ isTr, locale, result, onDone }: { isTr: boolea
       <div>
         <p className="text-[16px] leading-[1.65] text-[#404040]">
           {isTr
-            ? 'Müşteriniz kodu okutup puan verir. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.'
-            : 'Your customer scans the code and rates. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The customer can use either, or both.'}
+            ? 'Müşteriniz kodu okutup puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.'
+            : 'Your customer scans the code and rates. At or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen.'}
         </p>
         {!business.googleLinked && (
           <p className="mt-4 text-[16px] leading-[1.65] text-[#404040]">

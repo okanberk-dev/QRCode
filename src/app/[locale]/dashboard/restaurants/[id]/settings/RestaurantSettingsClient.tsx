@@ -86,6 +86,7 @@ export interface RestaurantPayload {
   foursquareEnabled: boolean;
   externalPlatformsEnabled: boolean;
   defaultRedirectPlatform: string | null;
+  redirectMinRating: number | null;
   otherPlatformUrl: string | null;
   otherPlatformLabel: string | null;
   otherPlatformEnabled: boolean;
@@ -364,6 +365,7 @@ export default function RestaurantSettingsClient({
           foursquareEnabled: data.foursquareEnabled ?? true,
           externalPlatformsEnabled: data.externalPlatformsEnabled ?? true,
           defaultRedirectPlatform: data.defaultRedirectPlatform ?? null,
+          redirectMinRating: data.redirectMinRating ?? null,
           otherPlatformUrl: data.otherPlatformUrl ?? null,
           otherPlatformLabel: data.otherPlatformLabel ?? null,
           otherPlatformEnabled: data.otherPlatformEnabled ?? true,
@@ -568,7 +570,7 @@ export default function RestaurantSettingsClient({
         title={sectionTitle("platforms")}
         description={
           isTr
-            ? "Bu işletmenin yorum platformu linkleri ve müşterinin gördüğü yorum düğmesi."
+            ? "Bu işletmenin yorum platformu linkleri ve müşteri yönlendirmesi."
             : "This business's review-platform links and customer routing."
         }
       >

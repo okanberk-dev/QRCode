@@ -63,7 +63,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
       listName: 'Buaze özellikleri',
       feedback: {
         title: 'Geri bildirimi toplayın, yanıtlayın ve ölçün',
-        lead: 'Müşteri QR kodunuzu okutup puan verir. Sonra herkes aynı ekranı görür: yorum düğmesi ve size özel not alanı.',
+        lead: 'Müşteri QR kodunuzu okutup puan verir. Her müşteri herkese açık yorum bağlantısını görür; belirlediğiniz eşiğin altındaki puanlarda önce size yazabilir.',
       },
       tools: {
         title: 'Menü, sadakat, anket ve ekip araçları',
@@ -105,7 +105,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
     listName: 'Buaze features',
     feedback: {
       title: 'Collect, answer and measure feedback',
-      lead: 'The customer scans your QR code and gives a rating. Then everyone sees the same screen: a review button and a private note to you.',
+      lead: 'The customer scans your QR code and gives a rating. Every customer sees the public review link; below your threshold they can write to you first.',
     },
     tools: {
       title: 'Menu, loyalty, survey and team tools',

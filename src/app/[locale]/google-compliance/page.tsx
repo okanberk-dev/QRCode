@@ -71,7 +71,7 @@ const COPY = {
       title: 'Buaze bunları yapar',
       items: [
         'QR koduyla her müşteriye puan verme imkânı sunar.',
-        'Puan ne olursa olsun aynı ekranı açar: herkese açık yorum düğmesi ve işletmeye özel not alanı. Yorum sayfası kendiliğinden açılmaz.',
+        'Herkese açık yorum bağlantısını her puanda gösterir; belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfasını kendiliğinden açar.',
         'Özel geri bildirimleri panelinizde toplar; 1–3 yıldızlık her geri bildirimde size e-posta gönderir.',
         'Pulse AI ile yanıt taslağı hazırlar; geri bildirim taslağı siz göndermeden gitmez, Google yorumlarına otomatik yanıt yalnız siz açarsanız çalışır.',
       ],
@@ -98,16 +98,16 @@ const COPY = {
         body: 'Açılan ilk ekran puan ekranıdır. Müşteri 1 ile 5 yıldız arasında puan verir.',
       },
       {
-        title: 'Herkes aynı ekranı görür',
-        body: 'Bir yıldız da beş yıldız da aynı ekrana gider: “Google üzerinde yorum yaz” gibi bir düğme ve hemen altında işletmeye özel not alanı. Sıra ve metin puana göre değişmez.',
+        title: 'Eşik ve üzerinde yorum sayfası açılır',
+        body: 'Puan, belirlediğiniz eşik ve üzerindeyse (varsayılan 5 yıldız, isterseniz 4 yıldız) seçtiğiniz platformun yorum sayfası açılır. Müşteri yorumunu orada, kendi hesabıyla yazar.',
       },
       {
-        title: 'Nerede yazacağını müşteri seçer',
-        body: 'Müşteri düğmeye dokunursa platformun yorum sayfası açılır ve yorumunu orada, kendi hesabıyla yazar. İsterse size özel not bırakır, isterse ikisini de yapar, isterse yalnızca puan verip çıkar.',
+        title: 'Eşiğin altında özel form ve herkese açık bağlantı',
+        body: 'Puan eşiğin altındaysa müşteri önce size özel geri bildirim yazabilir. Formun altında, aynı ekranda “Google üzerinde yorum yaz” gibi bir bağlantı görünür; müşteri isterse oradan herkese açık yorum yazar.',
       },
       {
-        title: 'Not panelinize düşer',
-        body: 'Müşterinin yazdığı not panelinize düşer ve 1–3 yıldızlık her geri bildirimde size e-posta gelir. Müşteri e-posta adresini bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
+        title: 'Geri bildirim panelinize düşer',
+        body: 'Özel geri bildirim panelinize düşer ve 1–3 yıldızlık her geri bildirimde size e-posta gelir. Müşteri e-posta adresini bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
       },
     ],
     dutiesTitle: 'İşletme olarak dikkat etmeniz gerekenler',
@@ -127,12 +127,12 @@ const COPY = {
         a: 'Hayır. Buaze herkese açık platformlardaki yorumları silemez, gizleyemez ya da değiştiremez. Müşteri yorumunu doğrudan Google’da ya da seçtiğiniz platformda, kendi hesabıyla yazar.',
       },
       {
-        q: 'Düşük puan veren müşteri Google’a yorum yazabilir mi?',
-        a: 'Evet. Bir yıldız veren müşteri de beş yıldız veren müşteri de aynı yorum düğmesini görür ve istediği yere yorum yazabilir.',
+        q: 'Eşiğin altında puan veren müşteri Google’a yorum yazabilir mi?',
+        a: 'Evet. Müşteri önce size özel geri bildirim yazabilir; aynı ekranda seçtiğiniz platformun yorum bağlantısı görünür ve müşteri istediği yere yorum yazabilir.',
       },
       {
-        q: 'Yorum sayfasını yalnızca memnun müşterilere açabilir miyim?',
-        a: 'Hayır. Google, yalnızca memnun müşterilerden yorum istemeyi yasaklar (yorum filtreleme). Buaze’de böyle bir ayar yoktur; puana göre değişen bir ekran da yoktur.',
+        q: 'Eşik neyi değiştirir?',
+        a: 'Eşik yalnızca yorum sayfasının hangi puanda kendiliğinden açılacağını belirler. Panelde 4 ya da 5 yıldız seçebilirsiniz; varsayılan 5 yıldızdır. Herkese açık yorum bağlantısı her puanda gösterilir.',
       },
       {
         q: 'Buaze yorum karşılığında kupon veya indirim sunuyor mu?',
@@ -188,7 +188,7 @@ const COPY = {
       title: 'What Buaze does',
       items: [
         'Gives every customer a way to leave a rating through a QR code.',
-        'Opens the same screen at every rating: a public review button and a private note to the business. The review page never opens on its own.',
+        'Shows the public review link at every rating, and opens the review page on its own at or above the threshold you set.',
         'Collects private feedback in your panel and e-mails you about every 1–3 star piece of feedback.',
         'Drafts replies with Pulse AI; a feedback draft goes nowhere until you send it, and automatic replies to Google reviews only run if you turn them on.',
       ],
@@ -215,16 +215,16 @@ const COPY = {
         body: 'The first screen is the rating screen. The customer gives between 1 and 5 stars.',
       },
       {
-        title: 'Everyone sees the same screen',
-        body: 'One star and five stars lead to the same screen: a button such as “Write a review on Google” and, right below it, a private note to the business. Neither the order nor the wording depends on the rating.',
+        title: 'At or above the threshold, the review page opens',
+        body: 'If the rating is at or above the threshold you set (5 stars by default, or 4 if you prefer), your chosen platform’s review page opens. The customer writes the review there, with their own account.',
       },
       {
-        title: 'The customer chooses where to write',
-        body: 'If the customer taps the button, the platform’s review page opens and they write the review there, with their own account. They can also leave you a private note, do both, or simply rate and leave.',
+        title: 'Below the threshold, a private form and the public link',
+        body: 'If the rating is below the threshold, the customer can first send you private feedback. Under the form, on the same screen, a link such as “Write a review on Google” is shown; the customer can post a public review from there if they wish.',
       },
       {
-        title: 'The note reaches your panel',
-        body: 'The customer’s note lands in your panel, and every 1–3 star piece of feedback triggers an e-mail to you. If the customer left an e-mail address, you reply by e-mail.',
+        title: 'The feedback reaches your panel',
+        body: 'Private feedback lands in your panel, and every 1–3 star piece of feedback triggers an e-mail to you. If the customer left an e-mail address, you reply by e-mail.',
       },
     ],
     dutiesTitle: 'What to watch out for as a business',
@@ -244,12 +244,12 @@ const COPY = {
         a: 'No. Buaze cannot delete, hide or change reviews on public platforms. Customers write their reviews directly on Google or the platform you chose, with their own account.',
       },
       {
-        q: 'Can a customer who gives a low rating post on Google?',
-        a: 'Yes. A customer who gives one star sees the same review button as a customer who gives five, and can post a review wherever they like.',
+        q: 'Can a customer who rates below the threshold post on Google?',
+        a: 'Yes. The customer can first send you private feedback; the review link for your chosen platform is shown on the same screen, and the customer can post a review wherever they like.',
       },
       {
-        q: 'Can I open the review page only for happy customers?',
-        a: 'No. Google forbids asking only happy customers for reviews (review gating). Buaze has no such setting, and no screen that changes with the rating.',
+        q: 'What does the threshold change?',
+        a: 'The threshold only sets the rating at which the review page opens on its own. You choose 4 or 5 stars in the panel; the default is 5 stars. The public review link is shown at every rating.',
       },
       {
         q: 'Does Buaze offer coupons or discounts for reviews?',

@@ -9,8 +9,8 @@
 // Counting rules (stated on the card):
 //   - a scan is one visit of /r/<slug>; the same phone re-opening the same
 //     QR within 30 minutes counts once (the review page dedupes);
-//   - a rating is every star rating left from that label, with or without
-//     a note (CLAUDE.md §58);
+//   - a rating is every star rating left from that label, redirect events
+//     included (CLAUDE.md §58);
 //   - "puan verme oranı" = ratings / scans, capped at 100 %.
 
 export type QrPerformanceLocale = 'tr' | 'en';
@@ -27,7 +27,6 @@ export function parseQrPerformanceDays(value: unknown): QrPerformanceDays {
 export interface QrPerformanceInput {
   scans: Array<{ label: string | null; count: number; lastAt: Date | string | null }>;
   ratings: Array<{ label: string | null; count: number; avg: number | null }>;
-  /** Rated without a note and opened a review page (§58). */
   redirects: Array<{ label: string | null; count: number }>;
   lows: Array<{ label: string | null; count: number }>;
   /** Labels of the QR codes created in the panel (so an unscanned one shows). */
@@ -39,6 +38,8 @@ export interface QrPointRow {
   scans: number;
   ratings: number;
   redirects: number;
+  /** Private feedback (the low-rating form): ratings that were not redirects. */
+  privateFeedback: number;
   lowRatings: number;
   /** One decimal, null without ratings. */
   avgRating: number | null;
@@ -53,6 +54,7 @@ export interface QrPerformanceTotals {
   scans: number;
   ratings: number;
   redirects: number;
+  privateFeedback: number;
   lowRatings: number;
   avgRating: number | null;
   conversion: number | null;
@@ -109,6 +111,7 @@ export function buildQrPerformance(input: QrPerformanceInput): QrPerformance {
         scans: 0,
         ratings: 0,
         redirects: 0,
+        privateFeedback: 0,
         lowRatings: 0,
         avgRating: null,
         conversion: null,
@@ -149,6 +152,7 @@ export function buildQrPerformance(input: QrPerformanceInput): QrPerformance {
     const sum = ratingSums.get(keyOf(r.label));
     r.avgRating = r.ratings > 0 && sum !== undefined ? round1(sum / r.ratings) : null;
     if (sum !== undefined) totalRatingSum += sum;
+    r.privateFeedback = Math.max(0, r.ratings - r.redirects);
     r.conversion = ratio(r.ratings, r.scans);
   }
 
@@ -165,6 +169,7 @@ export function buildQrPerformance(input: QrPerformanceInput): QrPerformance {
     scans: 0,
     ratings: 0,
     redirects: 0,
+    privateFeedback: 0,
     lowRatings: 0,
     avgRating: null,
     conversion: null,
@@ -173,6 +178,7 @@ export function buildQrPerformance(input: QrPerformanceInput): QrPerformance {
     totals.scans += r.scans;
     totals.ratings += r.ratings;
     totals.redirects += r.redirects;
+    totals.privateFeedback += r.privateFeedback;
     totals.lowRatings += r.lowRatings;
   }
   totals.avgRating = totals.ratings > 0 ? round1(totalRatingSum / totals.ratings) : null;
@@ -290,6 +296,7 @@ export function sumQrTotals(list: QrPerformanceTotals[]): QrPerformanceTotals {
     scans: 0,
     ratings: 0,
     redirects: 0,
+    privateFeedback: 0,
     lowRatings: 0,
     avgRating: null,
     conversion: null,
@@ -300,6 +307,7 @@ export function sumQrTotals(list: QrPerformanceTotals[]): QrPerformanceTotals {
     out.scans += t.scans;
     out.ratings += t.ratings;
     out.redirects += t.redirects;
+    out.privateFeedback += t.privateFeedback;
     out.lowRatings += t.lowRatings;
     if (t.avgRating !== null) {
       sum += t.avgRating * t.ratings;

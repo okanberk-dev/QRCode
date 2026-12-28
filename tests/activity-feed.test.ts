@@ -317,7 +317,7 @@ test('buildActivityFeed: nothing to show leaves the optional fields out', () => 
   });
   assert.equal('quote' in event, false);
   assert.equal('place' in event, false);
-  assert.equal(event.action, 'Google yorum sayfasını açtı');
+  assert.equal(event.action, "Google'a yönlendirildi");
 });
 
 test('buildActivityFeed: a reply carries its own text, not a star rating', () => {

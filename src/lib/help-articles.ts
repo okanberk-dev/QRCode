@@ -10,7 +10,7 @@ export { normalizeHelpSearchText } from '@/lib/help-search';
  * Help Center articles (TR + EN) — the static source behind /help.
  *
  * Every statement here describes the product as it works today; each claim
- * was checked against the code (review flow, QR dialog, inbox,
+ * was checked against the code (review flow + threshold, QR dialog, inbox,
  * notifications, team roles, billing, KVKK tools). When a feature changes,
  * change the article in the same PR.
  *
@@ -72,27 +72,27 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  * structured data all show it.
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
-  'quick-start': '2026-12-28',
+  'quick-start': '2026-12-24',
   'dashboard-tour': '2026-12-28',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-24',
   'customer-survey-setup': '2026-12-24',
   'audit-center': '2026-12-28',
-  'qr-placement-guide': '2026-12-28',
+  'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
   'qr-print-kit': '2026-12-22',
-  'qr-point-report': '2026-12-28',
+  'qr-point-report': '2026-12-20',
   'qr-scan-rate-optimization': '2026-12-22',
-  'handle-negative-feedback': '2026-12-28',
+  'handle-negative-feedback': '2026-11-29',
   'reply-workflow-ai': '2026-12-28',
-  'notification-emails': '2026-12-28',
+  'notification-emails': '2026-12-22',
   'csv-export-bi': '2026-12-23',
-  'phone-notifications': '2026-12-28',
+  'phone-notifications': '2026-12-20',
   'google-review-link': '2026-12-28',
-  'delivery-platform-links': '2026-12-28',
-  'tripadvisor-foursquare': '2026-12-28',
+  'delivery-platform-links': '2026-11-30',
+  'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
   'google-rating-goal': '2026-12-23',
   'role-permissions': '2026-12-24',
@@ -104,7 +104,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'incident-response-basics': '2026-11-29',
   'brand-colors-logo': '2026-12-22',
   'first-restaurant-setup': '2026-12-22',
-  'qr-platform-table-links': '2026-12-28',
+  'qr-platform-table-links': '2026-12-22',
   'staff-hours-setup': '2026-12-24',
   'staff-panel-access': '2026-12-24',
   'staff-hours-report': '2026-12-24',
@@ -113,9 +113,6 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'staff-panel-guide': '2026-12-24',
   'export-and-pii': '2026-12-23',
   'data-retention-anonymization': '2026-12-23',
-  'slug-and-url': '2026-12-28',
-  'redirect-threshold': '2026-12-28',
-  'platform-link-checks': '2026-12-28',
 };
 
 /* ------------------------------------------------------------------ */
@@ -298,7 +295,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               'QR kodunu okutun; işletmenizin adının yer aldığı puan ekranı açılmalı.',
-              'Bir puan verin: seçtiğiniz platformun yorum düğmesini ve size özel not alanını görmelisiniz. Düğmeye dokunup doğru sayfanın açıldığını kontrol edin.',
+              'Eşik ve üzerindeki bir puan verin (varsayılan eşik 5 yıldızdır): seçtiğiniz platformun yorum sayfası açılmalı.',
               '1 ile 3 arasında bir puan verin: işletmenize özel geri bildirim formu açılmalı, platformun herkese açık yorum bağlantısı da aynı ekranda görünmeli.',
               'Formu gönderin: geri bildirim **Yorumlar** sayfasına düşmeli, düşük puan uyarısı da bildirim e-postanıza gelmeli.',
             ],
@@ -360,7 +357,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               'Scan the QR code; a rating screen showing your business name should open.',
-              'Give a rating: you should see your chosen platform’s review button and a private note to you. Tap the button and check that the right page opens.',
+              'Give a rating at or above your threshold (5 stars by default): your chosen platform’s review page should open.',
               'Give a rating from 1 to 3: your private feedback form should open, with the platform’s public review link on the same screen.',
               'Submit the form: the feedback should appear on the **Reviews** page and the low-rating alert should reach your notification e-mail.',
             ],
@@ -548,7 +545,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**QR:** masalar için tek seferde 60’a kadar QR kodu oluşturur, hangisinin puan getirdiğini görür, masa kartı ve çıkartma olarak yazdırırsınız.',
               '**Menü:** QR menü özelliği açıksa dijital menünüzü buradan düzenlersiniz.',
               '**İşletmeler:** işletme ekler, ayarlarını açar ve tüm işletmelerinizin son 30 gününü yan yana görürsünüz.',
-              '**Platform bağlantıları:** yorum bağlantılarınızı ve müşterinin gördüğü yorum düğmesini yönetirsiniz.',
+              '**Platform bağlantıları:** yorum bağlantılarınızı, yönlendirme eşiğini ve varsayılan platformu yönetirsiniz.',
               '**Hesabım:** profil, güvenlik, bildirimler, Pulse AI, plan ve faturalama, ekip ve KVKK ayarları.',
             ],
           },
@@ -608,7 +605,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**QR:** create up to 60 table codes at once, see which ones bring ratings and print them as table cards or stickers.',
               '**Menu:** edit your digital menu when the QR menu feature is on.',
               '**Locations:** add businesses, open their settings and compare the last 30 days of all your businesses side by side.',
-              '**Platform links:** manage your review links and the review button your customers see.',
+              '**Platform links:** manage your review links, the redirect threshold and the default platform.',
               '**Account:** profile, security, notifications, Pulse AI, plan and billing, team and privacy settings.',
             ],
           },
@@ -641,12 +638,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Sayfa adresi ve QR bağlantısı nasıl çalışır?',
       excerpt:
-        'QR kodunuz /r/ ile başlayan sayfa adresinizi açar. Adres değişirse eski QR kodları çalışmaz; yorum düğmesinin platformunu değiştirmek ise yeniden baskı gerektirmez.',
+        'QR kodunuz /r/ ile başlayan sayfa adresinizi açar. Adres değişirse eski QR kodları çalışmaz; yönlendirilen platformu değiştirmek ise yeniden baskı gerektirmez.',
       tags: ['sayfa adresi', 'slug', 'qr bağlantısı', 'url', 'yeniden baskı'],
       body: {
         lead: 'Her işletmenin bir sayfa adresi vardır ve QR kodlarınız bu adresi açar. Adresi bir kez doğru seçmek, ileride QR kodlarını yeniden bastırma ihtiyacını ortadan kaldırır.',
         keyInsight:
-          'Platform bağlantısını veya varsayılan platformu panelden değiştirmek yeniden baskı gerektirmez; sayfa adresini değiştirmek ise eski QR kodlarını çalışmaz hâle getirir.',
+          'Platform bağlantısını, eşiği veya varsayılan platformu panelden değiştirmek yeniden baskı gerektirmez; sayfa adresini değiştirmek ise eski QR kodlarını çalışmaz hâle getirir.',
         sections: [
           {
             title: 'QR kodunun içinde ne var?',
@@ -678,8 +675,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'Yorum düğmesinin platformunu değiştirirsem QR kodunu yeniden basmam gerekir mi?',
-            a: 'Hayır. QR kodu Buaze sayfanızı açtığı için platform bağlantısını veya varsayılan platformu panelden değiştirdiğinizde aynı QR yeni ayarla çalışır. Yalnızca bir QR koduna sabitlenmiş platformu değiştirmek isterseniz yeni QR oluşturmanız gerekir.',
+            q: 'Yönlendirilen platformu değiştirirsem QR kodunu yeniden basmam gerekir mi?',
+            a: 'Hayır. QR kodu Buaze sayfanızı açtığı için platform bağlantısını, eşiği veya varsayılan platformu panelden değiştirdiğinizde aynı QR yeni ayarla çalışır. Yalnızca bir QR koduna sabitlenmiş platformu değiştirmek isterseniz yeni QR oluşturmanız gerekir.',
           },
           {
             q: 'Sayfa adresinde büyük harf kullanabilir miyim?',
@@ -700,12 +697,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Every business has a page address, and your QR codes open it. Choosing the address carefully once spares you from reprinting QR codes later.',
         keyInsight:
-          'Changing a platform link or the default platform in the panel needs no reprint; changing the page address makes old QR codes stop working.',
+          'Changing a platform link, the threshold or the default platform in the panel needs no reprint; changing the page address makes old QR codes stop working.',
         sections: [
           {
             title: 'What is inside the QR code?',
             paragraphs: [
-              'The QR code carries the link to your Buaze page: www.buaze.com/r/your-page-address. An optional table label and a fixed platform can be added to the link. When a customer scans the code, this page opens, and the review page its button leads to is decided at that moment from your panel settings.',
+              'The QR code carries the link to your Buaze page: www.buaze.com/r/your-page-address. An optional table label and a fixed platform can be added to the link. When a customer scans the code, this page opens, and the review page they are sent to is decided at that moment from your panel settings.',
             ],
           },
           {
@@ -732,8 +729,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'If I change the platform of the review button, do I need to reprint?',
-            a: 'No. Because the QR code opens your Buaze page, the same QR follows any change you make in the panel to platform links or the default platform. Only if you want to change the platform pinned to a QR code do you need to create a new one.',
+            q: 'If I change the platform customers are sent to, do I need to reprint?',
+            a: 'No. Because the QR code opens your Buaze page, the same QR follows any change you make in the panel to platform links, the threshold or the default platform. Only if you want to change the platform pinned to a QR code do you need to create a new one.',
           },
           {
             q: 'Can the page address contain capital letters?',
@@ -1021,7 +1018,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Kapıda ve paket serviste',
             paragraphs: [
-              'Çıkış kapısındaki QR kodu, ayrılmadan önce bir şey söylemek isteyen müşteriye ulaşır. Paket servisteki QR kodu teslimat deneyimini ölçer; bu QR’ı ilgili teslimat platformuna sabitlerseniz müşteri o platformun yorum düğmesini görür.',
+              'Çıkış kapısındaki QR kodu, ayrılmadan önce bir şey söylemek isteyen müşteriye ulaşır. Paket servisteki QR kodu teslimat deneyimini ölçer; bu QR’ı ilgili teslimat platformuna sabitlerseniz eşik ve üzerinde puan veren müşteri o platformun yorum sayfasına gider.',
             ],
           },
           {
@@ -1082,7 +1079,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'At the door and on delivery bags',
             paragraphs: [
-              'A QR code by the exit reaches customers who want to say something before they leave. A QR code on a delivery bag measures the delivery experience; if you pin it to that delivery platform, customers see that platform’s review button.',
+              'A QR code by the exit reaches customers who want to say something before they leave. A QR code on a delivery bag measures the delivery experience; if you pin it to that delivery platform, customers who rate at or above your threshold are sent to that platform’s review page.',
             ],
           },
           {
@@ -1124,12 +1121,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'QR bağlantısında masa etiketi ve platform seçimi',
       excerpt:
-        'QR oluştururken masa etiketi ekleyebilir, yorum düğmesinin açacağı platformu sabitleyebilirsiniz. İki seçimin ne işe yaradığını ve nerede göründüğünü öğrenin.',
+        'QR oluştururken masa etiketi ekleyebilir, yüksek puanların gideceği platformu sabitleyebilirsiniz. İki seçimin ne işe yaradığını ve nerede göründüğünü öğrenin.',
       tags: ['masa etiketi', 'platform', 'qr bağlantısı', 'sabit platform', 'parametre'],
       body: {
         lead: 'QR oluştururken yapacağınız iki isteğe bağlı seçim, aynı işletmenin farklı noktalarına farklı kodlar hazırlamanızı sağlar: masa etiketi ve açılacak yorum sayfası.',
         keyInsight:
-          'Masa etiketi geri bildirimin hangi noktadan geldiğini gösterir; sabit platform ise müşterinin gördüğü yorum düğmesinin hangi sayfayı açacağını belirler.',
+          'Masa etiketi geri bildirimin hangi noktadan geldiğini gösterir; sabit platform ise eşik ve üzerinde puan veren müşterinin hangi yorum sayfasına gideceğini belirler.',
         sections: [
           {
             title: 'Masa etiketi',
@@ -1140,13 +1137,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Platform seçimi',
             paragraphs: [
-              '**Yorum düğmesinin açacağı sayfa** alanında **İşletmenin varsayılanı** seçiliyse kod, Platform bağlantıları sayfasındaki varsayılanınızı izler. Başka bir platform seçerseniz bu kodu okutan müşteri o platformun yorum düğmesini görür. Listede yalnız bağlantısını eklediğiniz platformlar görünür; tek bağlantınız varsa alan hiç çıkmaz.',
+              '**Yüksek puanda açılacak yorum sayfası** alanında **İşletmenin varsayılanı** seçiliyse kod, Platform bağlantıları sayfasındaki varsayılanınızı izler. Başka bir platform seçerseniz bu kodu okutan ve eşik ve üzerinde puan veren müşteriye o platformun yorum sayfası açılır. Listede yalnız bağlantısını eklediğiniz platformlar görünür; tek bağlantınız varsa alan hiç çıkmaz.',
             ],
           },
           {
             title: 'Platform belirtilmezse',
             paragraphs: [
-              'QR koduna platform sabitlenmemişse sırasıyla varsayılan platformunuz, sektörünüze göre öncelikli platform ve bağlantısı olan diğer platformlar denenir. Hiçbir platform bağlantısı yoksa müşteri yalnızca size özel not alanını görür.',
+              'QR koduna platform sabitlenmemişse sırasıyla varsayılan platformunuz, sektörünüze göre öncelikli platform ve bağlantısı olan diğer platformlar denenir. Hiçbir platform bağlantısı yoksa müşteri teşekkür ekranını görür.',
             ],
           },
           {
@@ -1169,7 +1166,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Sabitlenmiş platformun bağlantısı bozulursa ne olur?',
-            a: 'Günlük otomatik kontrolde başarısız olan bir bağlantı 24 saat boyunca atlanır ve yorum düğmesi sıradaki uygun platformu açar. Ayrıntılar: [Bağlantı kontrolleri ve bozuk bağlantılar](/tr/help/platform-link-checks).',
+            a: 'Günlük otomatik kontrolde başarısız olan bir bağlantı 24 saat boyunca atlanır ve müşteri sıradaki uygun platforma gider. Ayrıntılar: [Bağlantı kontrolleri ve bozuk bağlantılar](/tr/help/platform-link-checks).',
           },
           {
             q: 'Bir QR kodunun platformunu sonradan değiştirebilir miyim?',
@@ -1181,12 +1178,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Table labels and platform choice in QR links',
       excerpt:
-        'When creating a QR code you can add a table label and pin the platform the review button opens. Learn what each choice does and where it shows up.',
+        'When creating a QR code you can add a table label and pin the platform that high ratings go to. Learn what each choice does and where it shows up.',
       tags: ['table label', 'platform', 'qr link', 'pinned platform', 'parameter'],
       body: {
         lead: 'Two optional choices when you create a QR code let you prepare different codes for different spots of the same business: the table label and the review page it opens.',
         keyInsight:
-          'The table label shows where feedback came from; the pinned platform decides which page the review button opens.',
+          'The table label shows where feedback came from; the pinned platform decides which review page customers who rate at or above your threshold are sent to.',
         sections: [
           {
             title: 'Table label',
@@ -1197,13 +1194,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Platform choice',
             paragraphs: [
-              'With **Business default** under **Page the review button opens**, the code follows the default you set on the Platform links page. If you pick another platform, customers who scan this code see that platform’s review button. The list shows only platforms whose link you have added; with a single link the field does not appear.',
+              'With **Business default** under **Review page a high rating opens**, the code follows the default you set on the Platform links page. If you pick another platform, customers who scan this code and rate at or above your threshold get that platform’s review page. The list shows only platforms whose link you have added; with a single link the field does not appear.',
             ],
           },
           {
             title: 'When no platform is pinned',
             paragraphs: [
-              'If no platform is pinned to the QR code, Buaze tries your default platform, then the priority platform for your sector, then any other platform with a link, in that order. If no platform link exists, the customer only sees the private note to you.',
+              'If no platform is pinned to the QR code, Buaze tries your default platform, then the priority platform for your sector, then any other platform with a link, in that order. If no platform link exists, the customer sees the thank-you screen.',
             ],
           },
           {
@@ -1226,7 +1223,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'What if the pinned platform’s link breaks?',
-            a: 'A link that fails the daily automatic check is skipped for 24 hours and the review button opens the next suitable platform. See [Link checks and broken links](/en/help/platform-link-checks).',
+            a: 'A link that fails the daily automatic check is skipped for 24 hours and the customer goes to the next suitable platform. See [Link checks and broken links](/en/help/platform-link-checks).',
           },
           {
             q: 'Can I change a QR code’s platform later?',
@@ -1599,7 +1596,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Geri bildirim size nasıl ulaşır?',
             paragraphs: [
-              'Müşteri QR kodunu okutur ve puan verir. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır. 1–3 yıldızlı her yeni geri bildirimde bildirim e-postanıza anında uyarı gider.',
+              'Müşteri QR kodunu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1–3 yıldızlı her yeni geri bildirimde bildirim e-postanıza anında uyarı gider.',
             ],
           },
           {
@@ -1629,7 +1626,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze yorum silmez, gizlemez veya değiştirmez. Düşük puan veren müşteri de herkesle aynı yorum düğmesini görür; müşteriyi yorum yazmaktan caydıracak bir dil kullanmayın.',
+          'Buaze yorum silmez, gizlemez veya değiştirmez. Düşük puan veren müşteri de herkese açık yorum bağlantısını görür; müşteriyi yorum yazmaktan caydıracak bir dil kullanmayın.',
         checklist: [
           'Düşük puan uyarısı açık.',
           'Geri bildirim okundu ve gerekiyorsa işaretlendi.',
@@ -1639,7 +1636,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Düşük puan veren müşteri Google’a yorum yazabilir mi?',
-            a: 'Evet. Puanı ne olursa olsun her müşteri aynı yorum düğmesini görür ve dilediği yerde yorum yazabilir.',
+            a: 'Evet. Eşiğin altındaki puanlarda müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür ve müşteri dilediği yerde yorum yazabilir.',
           },
           {
             q: 'Yüksek puanlı geri bildirimlere yanıt verebilir miyim?',
@@ -1665,7 +1662,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'How does feedback reach you?',
             paragraphs: [
-              'The customer scans the QR code and gives a rating. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both. Every new 1–3 star feedback triggers an instant alert to your notification e-mail.',
+              'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen. Every new 1–3 star feedback triggers an instant alert to your notification e-mail.',
             ],
           },
           {
@@ -1695,7 +1692,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze does not delete, hide or edit reviews. Customers who give a low rating see the same review button as everyone else, so avoid any wording that discourages them from posting a review.',
+          'Buaze does not delete, hide or edit reviews. Customers who give a low rating also see the public review link, so avoid any wording that discourages them from posting a review.',
         checklist: [
           'Low-rating alerts are on.',
           'The feedback has been read and flagged if needed.',
@@ -1705,7 +1702,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Can a customer who gave a low rating still post on Google?',
-            a: 'Yes. Whatever the rating, every customer sees the same review button and can post a review wherever they like.',
+            a: 'Yes. Below your threshold, the customer can write to you first; the public review link is on the same screen and the customer can post a review wherever they like.',
           },
           {
             q: 'Can I reply to high-rated feedback?',
@@ -1845,7 +1842,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Düşük puan uyarısı',
             paragraphs: [
-              '1–3 yıldızlı her yeni geri bildirimde, işletme ayarlarındaki bildirim e-postasına anında uyarı gider; adres boşsa hesabınızın e-posta adresi kullanılır. Uyarıda puan, müşterinin yorumu ve varsa masa etiketi yer alır. Müşteri not yazmadan yalnızca puan verip çıkarsa uyarı gitmez; puanını panelde görürsünüz. Paneldeki bildirim zili de yeni düşük puanları gösterir. Aynı uyarıyı telefonunuzda da görmek için [telefon bildirimlerini açın](/tr/help/phone-notifications).',
+              '1–3 yıldızlı her yeni geri bildirimde, işletme ayarlarındaki bildirim e-postasına anında uyarı gider; adres boşsa hesabınızın e-posta adresi kullanılır. Uyarıda puan, müşterinin yorumu ve varsa masa etiketi yer alır. Paneldeki bildirim zili de yeni düşük puanları gösterir. Aynı uyarıyı telefonunuzda da görmek için [telefon bildirimlerini açın](/tr/help/phone-notifications).',
             ],
           },
           {
@@ -1904,7 +1901,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Low-rating alert',
             paragraphs: [
-              'For every new 1–3 star feedback, an alert goes straight to the notification e-mail in your business settings; if that address is empty, your account e-mail is used. The alert includes the rating, the customer’s comment and the table label if there is one. If a customer only rates and leaves no note, no alert goes out; you see the rating in the panel. The notification bell in the panel also shows new low ratings. To see the same alert on your phone, [turn on phone notifications](/en/help/phone-notifications).',
+              'For every new 1–3 star feedback, an alert goes straight to the notification e-mail in your business settings; if that address is empty, your account e-mail is used. The alert includes the rating, the customer’s comment and the table label if there is one. The notification bell in the panel also shows new low ratings. To see the same alert on your phone, [turn on phone notifications](/en/help/phone-notifications).',
             ],
           },
           {
@@ -2645,113 +2642,117 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
 
   ...pair('integrations', 30, 'redirect-threshold', {
     tr: {
-      title: 'Puandan sonraki ekran ve varsayılan platform',
+      title: 'Yönlendirme eşiği ve varsayılan platform',
       excerpt:
-        'Müşteri puan verince ne görür? Her puanda aynı ekran açılır: yorum düğmesi ve size özel not. Düğmenin açacağı varsayılan platform nasıl seçilir?',
-      tags: ['yorum düğmesi', 'yönlendirme', 'eşik', 'varsayılan platform', 'yıldız', 'akış'],
+        'Eşik, yorum sayfasının hangi puanlarda doğrudan açılacağını belirler: varsayılan yalnızca 5 yıldız, isterseniz 4 ve 5 yıldız. Varsayılan platform nasıl seçilir?',
+      tags: ['eşik', 'yönlendirme', 'varsayılan platform', 'yıldız', 'akış'],
       body: {
-        lead: 'Müşteri puan verdikten sonra iki seçenek görür: herkese açık yorum ve size özel not. Yorum düğmesinin hangi platformu açacağını **Platform bağlantıları** sayfasında siz seçersiniz.',
+        lead: 'Müşteri QR kodunu okutup puan verdiğinde ne göreceğini iki ayar belirler: yönlendirme eşiği ve varsayılan platform. İkisi de **Platform bağlantıları** sayfasındadır.',
         keyInsight:
-          'Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+          'Eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
         sections: [
           {
             title: 'Akış adım adım',
             ordered: true,
             items: [
               'Müşteri QR kodunu okutur ve 1 ile 5 yıldız arasında puan verir.',
-              'Puan hemen panelinize düşer. Yanlış yıldıza dokunan müşteri **Puanı değiştir** ile düzeltir.',
-              '“… üzerinde yorum yaz” düğmesi platformun yorum sayfasını yeni sekmede açar; müşteri yorumunu orada, kendi hesabıyla yazar.',
-              'Müşteri size özel bir not yazarsa not **Yorumlar** sayfanıza düşer. İsterse ikisini de yapar, isterse yalnızca puan verip çıkar.',
+              'Puan eşiğinizde veya üzerindeyse seçtiğiniz platformun yorum sayfası kısa bir geçişle açılır.',
+              'Puan eşiğin altındaysa işletmenize özel geri bildirim formu açılır; aynı ekranda “… üzerinde yorum yaz” bağlantısı da görünür.',
+              'Müşteri formu gönderirse geri bildirim **Yorumlar** sayfanıza düşer; isterse herkese açık bağlantıdan yorum yazar.',
             ],
           },
           {
-            title: 'Neden puana göre ayrılmaz?',
-            paragraphs: [
-              'Google, yalnızca memnun müşterilerden yorum istemeyi yasaklar. Bu yüzden bir yıldız da beş yıldız da aynı ekrana gider ve yorum sayfası kendiliğinden açılmaz. Eskiden panelde bulunan “eşik” ayarı 28 Aralık 2026’da kaldırıldı; basılı QR kodlarınız olduğu gibi çalışır.',
+            title: 'Eşik seçenekleri',
+            items: [
+              '**Yalnızca 5 yıldız** (varsayılan): 1–4 yıldız önce işletmenize özel forma düşer.',
+              '**4 ve 5 yıldız:** 1–3 yıldız önce işletmenize özel forma düşer.',
             ],
           },
           {
             title: 'Varsayılan platform',
             paragraphs: [
-              'Varsayılan platform, QR koduna platform sabitlenmemişse yorum düğmesinin açtığı yorum sayfasıdır. Bağlantısını eklediğiniz platformlardan birini seçin. Varsayılan platformun bağlantısı silinirse ya da çalışmazsa sektörünüze göre öncelikli platform, o da yoksa bağlantısı olan başka bir platform kullanılır.',
+              'Varsayılan platform, QR koduna platform sabitlenmemişse müşterinin gönderileceği yorum sayfasıdır. Bağlantısını eklediğiniz platformlardan birini seçin. Varsayılan platformun bağlantısı silinirse ya da çalışmazsa sektörünüze göre öncelikli platform, o da yoksa bağlantısı olan başka bir platform kullanılır.',
             ],
           },
         ],
         policyNote:
           'Buaze yorum silmez, gizlemez veya değiştirmez; yorum karşılığında indirim, hediye veya ödül sunmaz. Herkese açık yorum bağlantısı her puanda gösterilir ve her müşteri dilediği yerde yorum yazabilir.',
         checklist: [
+          'Eşik bilinçli olarak seçildi.',
           'Varsayılan platform seçildi ve bağlantısı çalışıyor.',
-          'Akış telefonda denendi: yorum düğmesi doğru sayfayı açıyor.',
-          'Deneme notu **Yorumlar** sayfasında görünüyor.',
+          'Akış yüksek ve düşük puanla telefonda denendi.',
+          'Düşük puan formunun altında herkese açık bağlantı görünüyor.',
         ],
         faq: [
           {
-            q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
-            a: 'Evet. Bir yıldız veren müşteri de beş yıldız veren müşteri de aynı yorum düğmesini görür.',
+            q: 'Eşiğin altında puan veren müşteri herkese açık yorum yazabilir mi?',
+            a: 'Evet. Herkese açık yorum bağlantısı özel geri bildirim formuyla aynı ekranda görünür; müşteri formu doldurmadan da bağlantıyı kullanabilir.',
           },
           {
-            q: 'Yalnızca puan verip çıkan müşteriyi görür müyüm?',
-            a: 'Evet. Puan ortalamanıza ve grafiklerinize girer. **Yorumlar** sayfasında **Filtreler > Notsuz puanlar** ile tek tek de görebilirsiniz.',
+            q: 'Eşiği değiştirince QR kodlarını yeniden basmam gerekir mi?',
+            a: 'Hayır. Eşik panelden değişir ve tüm QR kodlarınıza hemen yansır.',
           },
           {
             q: 'Müşteri birden fazla platform görür mü?',
-            a: 'Puandan sonra tek bir platformun yorum düğmesi görünür: QR koduna sabitlenen platform; o yoksa varsayılan platformunuz, o da yoksa sektörünüze göre öncelikli platform.',
+            a: 'Yüksek puandan sonra tek bir platformun yorum sayfası açılır: QR koduna sabitlenen platform; o yoksa varsayılan platformunuz, o da yoksa sektörünüze göre öncelikli platform.',
           },
         ],
       },
     },
     en: {
-      title: 'The screen after rating and the default platform',
+      title: 'The redirect threshold and default platform',
       excerpt:
-        'What does a customer see after rating? The same screen at every rating: a review button and a private note. How to choose the platform the button opens.',
-      tags: ['review button', 'redirect', 'threshold', 'default platform', 'stars', 'flow'],
+        'The threshold decides at which ratings the platform’s review page opens directly: 5 stars only by default, or 4 and 5 stars. How to choose the default platform.',
+      tags: ['threshold', 'redirect', 'default platform', 'stars', 'flow'],
       body: {
-        lead: 'After rating, the customer sees two choices: a public review and a private note to you. You choose which platform the review button opens on the **Platform links** page.',
+        lead: 'Two settings decide what customers see after they scan your QR code and give a rating: the redirect threshold and the default platform. Both are on the **Platform links** page.',
         keyInsight:
-          'Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.',
+          'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
         sections: [
           {
             title: 'The flow step by step',
             ordered: true,
             items: [
               'The customer scans the QR code and gives a rating from 1 to 5 stars.',
-              'The rating reaches your panel at once. A customer who tapped the wrong star fixes it with **Change rating**.',
-              'The “Write a review on …” button opens the platform’s review page in a new tab; the customer writes there, with their own account.',
-              'If the customer writes you a private note, it lands on your **Reviews** page. They can do both, or simply rate and leave.',
+              'If the rating is at or above your threshold, your chosen platform’s review page opens after a short transition.',
+              'If the rating is below the threshold, your private feedback form opens, with a “Write a review on …” link on the same screen.',
+              'If the customer submits the form, the feedback lands on your **Reviews** page; they can also write a public review through the link.',
             ],
           },
           {
-            title: 'Why nothing depends on the rating',
-            paragraphs: [
-              'Google forbids asking only happy customers for reviews. So one star and five stars lead to the same screen, and the review page never opens on its own. The old “threshold” setting was removed from the panel on 28 December 2026; your printed QR codes keep working.',
+            title: 'Threshold options',
+            items: [
+              '**5 stars only** (default): 1–4 stars land in your private form first.',
+              '**4 and 5 stars:** 1–3 stars land in your private form first.',
             ],
           },
           {
             title: 'Default platform',
             paragraphs: [
-              'The default platform is the page the review button opens when no platform is pinned to the QR code. Choose one of the platforms whose link you have added. If the default platform’s link is removed or stops working, the priority platform for your sector is used, or failing that, another platform with a link.',
+              'The default platform is the review page customers are sent to when no platform is pinned to the QR code. Choose one of the platforms whose link you have added. If the default platform’s link is removed or stops working, the priority platform for your sector is used, or failing that, another platform with a link.',
             ],
           },
         ],
         policyNote:
           'Buaze does not delete, hide or edit reviews, and does not offer discounts, gifts or rewards for reviews. The public review link is shown for every rating and every customer can post a review wherever they like.',
         checklist: [
+          'The threshold was chosen on purpose.',
           'A default platform is selected and its link works.',
-          'The flow was tested on a phone: the review button opens the right page.',
-          'The test note shows on the **Reviews** page.',
+          'The flow was tested on a phone with a high and a low rating.',
+          'The public link is visible under the low-rating form.',
         ],
         faq: [
           {
-            q: 'Can a customer who gives a low rating still write a public review?',
-            a: 'Yes. A customer who gives one star sees the same review button as a customer who gives five.',
+            q: 'Can a customer who rates below the threshold still write a public review?',
+            a: 'Yes. The public review link is on the same screen as the private feedback form, and the customer can use it without filling in the form.',
           },
           {
-            q: 'Do I see customers who only rate and leave?',
-            a: 'Yes. The rating counts in your average and charts. On the **Reviews** page you can also list them with **Filters > Ratings without a note**.',
+            q: 'Do I need to reprint my QR codes after changing the threshold?',
+            a: 'No. The threshold changes in the panel and applies to all your QR codes immediately.',
           },
           {
             q: 'Does the customer see more than one platform?',
-            a: 'After rating, the review button of a single platform is shown: the platform pinned to the QR code; failing that, your default platform, and failing that, the priority platform for your sector.',
+            a: 'After a high rating, a single platform’s review page opens: the platform pinned to the QR code; failing that, your default platform, and failing that, the priority platform for your sector.',
           },
         ],
       },
@@ -2778,7 +2779,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Paketteki QR kodu',
             paragraphs: [
-              'Paket servis için ayrı bir QR oluşturun, masa etiketine örneğin PAKET yazın ve QR’ı ilgili platforma sabitleyin. Müşteri puan verdikten sonra o platformun yorum düğmesini ve size özel not alanını görür.',
+              'Paket servis için ayrı bir QR oluşturun, masa etiketine örneğin PAKET yazın ve QR’ı ilgili platforma sabitleyin. Eşik ve üzerinde puan veren müşteri o platformun yorum sayfasına gider; daha düşük puan veren müşteri önce size yazabilir ve aynı ekranda o platformun herkese açık yorum bağlantısını görür.',
             ],
           },
           {
@@ -2829,7 +2830,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The QR code on the bag',
             paragraphs: [
-              'Create a separate QR code for delivery, put something like DELIVERY in the table label and pin the QR code to the right platform. After rating, customers see that platform’s review button and a private note to you.',
+              'Create a separate QR code for delivery, put something like DELIVERY in the table label and pin the QR code to the right platform. Customers who rate at or above your threshold go to that platform’s review page; customers who rate lower can write to you first and see that platform’s public review link on the same screen.',
             ],
           },
           {
@@ -2898,7 +2899,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Sosyal medya ve diğer bağlantılar',
             paragraphs: [
-              'Instagram, Facebook, WhatsApp, web sitesi ve rezervasyon bağlantıları da kaydedilebilir; bunlar yorum platformu değildir ve yorum düğmesinde kullanılmaz. “Diğer” alanına girilen bağlantı da kaydedilir ama QR akışında kullanılmaz.',
+              'Instagram, Facebook, WhatsApp, web sitesi ve rezervasyon bağlantıları da kaydedilebilir; bunlar yorum platformu değildir ve yüksek puan akışında kullanılmaz. “Diğer” alanına girilen bağlantı da kaydedilir ama QR akışında kullanılmaz.',
             ],
           },
         ],
@@ -2987,7 +2988,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Bir yorum bağlantısı zamanla bozulabilir: işletme sayfası taşınır, profil kapanır ya da adres yanlış girilir. Buaze bağlantılarınızı düzenli kontrol eder ve sorunlu bir bağlantıya müşteri göndermez.',
         keyInsight:
-          'Bağlantılar her gün otomatik test edilir; son 24 saatte başarısız olan bağlantı akışta atlanır ve yorum düğmesi sıradaki uygun platformu açar.',
+          'Bağlantılar her gün otomatik test edilir; son 24 saatte başarısız olan bağlantı akışta atlanır ve müşteri sıradaki uygun platforma gider.',
         sections: [
           {
             title: 'Kaydederken',
@@ -3042,7 +3043,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'A review link can break over time: a business page moves, a profile closes or an address is entered wrongly. Buaze checks your links regularly and does not send customers to a link with a problem.',
         keyInsight:
-          'Links are tested automatically every day; a link that failed in the last 24 hours is skipped and the review button opens the next suitable platform.',
+          'Links are tested automatically every day; a link that failed in the last 24 hours is skipped and the customer goes to the next suitable platform.',
         sections: [
           {
             title: 'When you save',
@@ -4810,7 +4811,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Puan**: o etiketten gelen tüm puanlar (yorum sayfasına gidenler dahil).',
               '**Puan verme oranı**: puan ÷ okutma.',
               '**Ortalama**: o etiketten gelen puanların ortalaması.',
-              '**Açılan yorum sayfası**: puan verdikten sonra yorum düğmesine dokunan ve size not yazmayan müşteri sayısı.',
+              '**Yorum sayfası açıldı**: eşik ve üzerindeki puanda seçtiğiniz platformun yorum sayfasının açıldığı müşteri sayısı.',
               '**Düşük puan**: 1–3 yıldızlık puan sayısı.',
             ],
           },
@@ -4869,7 +4870,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Ratings**: every rating from that label (including those sent to a review page).',
               '**Rating rate**: ratings ÷ scans.',
               '**Average**: the average of ratings from that label.',
-              '**Review pages opened**: customers who tapped the review button after rating and left you no note.',
+              '**Review page opened**: customers whose rating met your threshold and who were shown your chosen platform’s review page.',
               '**Low ratings**: the number of 1–3 star ratings.',
             ],
           },
@@ -4916,10 +4917,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Düşük puanı telefonda anında görmek',
       excerpt:
-        '1–3 yıldızlı bir geri bildirim geldiğinde telefonunuza ya da bilgisayarınıza bildirim düşsün. Android, iPhone ve bilgisayarda bildirimleri açma, deneme ve kapatma adımları.',
+        '1–3 yıldızlık bir puan geldiğinde telefonunuza ya da bilgisayarınıza bildirim düşsün. Android, iPhone ve bilgisayarda bildirimleri açma, deneme ve kapatma adımları.',
       tags: ['bildirim', 'telefon', 'push', 'iphone', 'android', 'düşük puan', 'uyarı'],
       body: {
-        lead: 'E-posta uyarısı iyi bir güvencedir ama yoğun bir serviste e-postaya bakılmayabilir. Telefon bildirimi açıkken müşteri 1–3 yıldızla bir not bıraktığı anda telefonunuzda bir uyarı görürsünüz; çoğu zaman müşteri hâlâ masadayken.',
+        lead: 'E-posta uyarısı iyi bir güvencedir ama yoğun bir serviste e-postaya bakılmayabilir. Telefon bildirimi açıkken müşteri 1–3 yıldız verdiği anda telefonunuzda bir uyarı görürsünüz; çoğu zaman müşteri hâlâ masadayken.',
         keyInsight:
           'Bildirimler cihaz başına açılır: **Hesabım → Bildirimler**’de **Bu cihazda bildirimleri aç**’a basın, sonra **Test bildirimi gönder** ile deneyin.',
         sections: [
@@ -4982,10 +4983,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'See low ratings on your phone instantly',
       excerpt:
-        'Get a notification on your phone or computer when 1–3 star feedback arrives. Steps to turn notifications on, test them and turn them off on Android, iPhone and desktop.',
+        'Get a notification on your phone or computer when a 1–3 star rating arrives. Steps to turn notifications on, test them and turn them off on Android, iPhone and desktop.',
       tags: ['notification', 'phone', 'push', 'iphone', 'android', 'low rating', 'alert'],
       body: {
-        lead: 'The e-mail alert is a good safety net, but nobody checks e-mail during a busy service. With phone notifications on, you see an alert the moment a customer leaves a note with 1–3 stars, often while they are still at the table.',
+        lead: 'The e-mail alert is a good safety net, but nobody checks e-mail during a busy service. With phone notifications on, you see an alert the moment a customer gives 1–3 stars, often while they are still at the table.',
         keyInsight:
           'Notifications are turned on per device: in **My account → Notifications**, press **Turn on for this device**, then try **Send a test**.',
         sections: [

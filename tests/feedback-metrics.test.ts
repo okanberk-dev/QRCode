@@ -9,7 +9,6 @@ import {
   hasReplyChannel,
   needsReply,
   ratingTargetText,
-  openedReviewPage,
   redirectBadgeLabel,
   topicSentimentText,
 } from '../src/lib/feedback-metrics';
@@ -93,16 +92,10 @@ describe('formatting', () => {
   it('topic sentiment has no signed percents', () => {
     assert.equal(topicSentimentText(0, 100, true), '%0 olumlu, %100 olumsuz');
   });
-  it('a rating without a note says what the customer did next', () => {
-    assert.equal(redirectBadgeLabel('google', true), 'Google yorum sayfasını açtı');
-    assert.equal(redirectBadgeLabel('yemeksepeti', false), 'Opened the Yemeksepeti review page');
-    assert.equal(redirectBadgeLabel(null, true), 'Yalnız puan verdi');
-  });
-  it('an opened page needs a platform and no note', () => {
-    assert.equal(openedReviewPage({ redirected: true, platform: 'google' }), true);
-    assert.equal(openedReviewPage({ redirected: true, platform: null }), false);
-    // On a note the platform is only the one its screen offered.
-    assert.equal(openedReviewPage({ redirected: false, platform: 'google' }), false);
+  it('redirect badge uses Turkish dative', () => {
+    assert.equal(redirectBadgeLabel('google', true), "Google'a yönlendirildi");
+    assert.equal(redirectBadgeLabel('yemeksepeti', true), "Yemeksepeti'ne yönlendirildi");
+    assert.equal(redirectBadgeLabel(null, true), 'Platforma yönlendirildi');
   });
   it('combined reply rate weights by volume', () => {
     assert.equal(combinedReplyRate([{ replied: 1, total: 4 }, { replied: 96, total: 96 }]), 97);
@@ -119,14 +112,13 @@ describe('monotonePath', () => {
 });
 
 describe('buildVolumeSeries', () => {
-  it('splits notes, opened pages and ratings alone per day in the display time zone', () => {
+  it('splits redirects and feedback per day in the display time zone', () => {
     const end = new Date('2026-11-25T20:00:00Z'); // 23:00 Istanbul
     const pts = buildVolumeSeries(
       [
-        { createdAt: new Date('2026-11-25T21:30:00Z'), rating: 5, redirected: true, platform: 'google' }, // 26 Nov local → outside
-        { createdAt: new Date('2026-11-25T08:00:00Z'), rating: 5, redirected: true, platform: 'google' },
-        { createdAt: new Date('2026-11-25T09:00:00Z'), rating: 2, redirected: false, platform: 'google' },
-        { createdAt: new Date('2026-11-25T10:00:00Z'), rating: 2, redirected: true, platform: null },
+        { createdAt: new Date('2026-11-25T21:30:00Z'), rating: 5, redirected: true }, // 26 Nov local → outside
+        { createdAt: new Date('2026-11-25T08:00:00Z'), rating: 5, redirected: true },
+        { createdAt: new Date('2026-11-25T09:00:00Z'), rating: 2, redirected: false },
       ],
       { windowDays: 3, end, timeZone: 'Europe/Istanbul', locale: 'tr' },
     );
@@ -134,9 +126,7 @@ describe('buildVolumeSeries', () => {
     const last = pts[2];
     assert.equal(last.redirects, 1);
     assert.equal(last.feedback, 1);
-    assert.equal(last.ratingOnly, 1);
-    assert.equal(last.total, 3);
-    assert.equal(last.avgRating, 3);
+    assert.equal(last.avgRating, 3.5);
   });
   it('weekly buckets after 92 days', () => {
     const pts = buildVolumeSeries([], { windowDays: 140, end: new Date('2026-11-25T12:00:00Z'), timeZone: 'UTC', locale: 'en' });

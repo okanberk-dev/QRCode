@@ -10,7 +10,7 @@ export interface FeedbackRow {
   platform: string | null;
   /** QR label ("4", "Kasa"); null for the business link. */
   tableNumber?: string | null;
-  /** §58 rating without a note. */
+  /** §58 high-rating redirect event (no text). */
   redirected?: boolean;
   customerName: string | null;
   customerEmail: string | null;

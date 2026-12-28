@@ -2,15 +2,12 @@
  * One place for panel metric definitions and their pure math (CLAUDE.md §58).
  *
  * Vocabulary (every panel page uses these words for these numbers):
- * - Puan (rating): every QR rating, whatever the customer did next. Average
- *   rating uses all of them.
- * - Notsuz puan: a rating without a private note. `Feedback.redirected` is
- *   true (the name is older than the meaning). An event, not a review: no
- *   text, not in the inbox by default, never sent to AI.
- * - Açılan yorum sayfası (redirect): a rating without a note whose customer
- *   opened a review page; `platform` says which (`openedReviewPage`). Without
- *   a platform the customer rated and left.
- * - Geri bildirim (feedback): a rating with a private note
+ * - Puan (rating): every QR rating, including high ratings sent to a review
+ *   platform. Average rating uses all of them.
+ * - Yönlendirme (redirect): a high rating that opened the platform's review
+ *   page (`Feedback.redirected`). An event, not a review: no text, never in
+ *   the inbox by default, never sent to AI, not counted as a review.
+ * - Geri bildirim (feedback): a rating submitted with the private form
  *   (`redirected = false`). These are the inbox rows.
  * - Yanıt bekleyen (pending): 1–3★ feedback with no reply where the customer
  *   left an e-mail, all time. Replies go out by e-mail only, so feedback
@@ -57,20 +54,6 @@ export const NEEDS_REPLY: {
   ...HAS_EMAIL,
 };
 
-/**
- * From here on the customer screen promises that a note is read only by the
- * business. The website widget may show older notes, never one written after.
- */
-export const NOTES_PRIVATE_SINCE = new Date('2026-12-28T15:00:00Z');
-
-/** Prisma `where` fragment: rated without a note and opened a review page. */
-export const OPENED_REVIEW_PAGE = { redirected: true, platform: { not: null } } as const;
-
-/** Same rule for a row that is already read. */
-export function openedReviewPage(f: { redirected?: boolean | null; platform?: string | null }): boolean {
-  return f.redirected === true && Boolean(f.platform?.trim());
-}
-
 /** Reviews older than this when they get their first reply are a backlog reply. */
 export const BACKLOG_REPLY_DAYS = 30;
 
@@ -96,8 +79,8 @@ export const METRICS: Record<MetricKey, { tr: string; en: string; infoTr: string
   ratings: {
     tr: 'Puan',
     en: 'Ratings',
-    infoTr: 'QR ile puan veren müşteri sayısı. Not yazmadan ayrılanlar da sayılır.',
-    infoEn: 'Customers who rated through the QR, including those who left without a note.',
+    infoTr: 'QR ile puan veren müşteri sayısı. Yüksek puanla yorum sayfasına yönlendirilenler dahil.',
+    infoEn: 'Customers who rated through the QR, including high ratings sent to a review page.',
   },
   avgRating: {
     tr: 'Ortalama puan',
@@ -108,14 +91,14 @@ export const METRICS: Record<MetricKey, { tr: string; en: string; infoTr: string
   feedback: {
     tr: 'Geri bildirim',
     en: 'Feedback',
-    infoTr: 'Müşterinin size not yazdığı puanlar. Yorumlar sayfasında listelenir.',
-    infoEn: 'Ratings where the customer wrote you a note. Listed on the Reviews page.',
+    infoTr: 'Özel formdan gelen puanlar. Yorumlar sayfasında listelenir.',
+    infoEn: 'Ratings sent through the private form. Listed on the Reviews page.',
   },
   redirects: {
-    tr: 'Açılan yorum sayfası',
-    en: 'Review page opened',
-    infoTr: 'Puan verdikten sonra Google gibi bir platformun yorum sayfasını açan müşteri. Yorum yazıp yazmadığını o platform bilir. Size not da yazan müşteri geri bildirim olarak sayılır.',
-    infoEn: 'Customers who opened a review page such as Google after rating. Whether they wrote a review is known only there. A customer who also wrote you a note counts as feedback.',
+    tr: 'Platforma yönlendirme',
+    en: 'Sent to a platform',
+    infoTr: 'Yüksek puan verip Google gibi bir platformun yorum sayfasına gönderilen müşteri. Metin içermez, yorum sayılmaz.',
+    infoEn: 'Customers who gave a high rating and were sent to a platform review page such as Google. No text; not counted as a review.',
   },
   pending: {
     tr: 'Yanıt bekleyen',
@@ -357,14 +340,25 @@ const PLATFORM_NAMES: Record<string, string> = {
   foursquare: 'Foursquare',
 };
 
-/**
- * What a rating without a note did next: "Google yorum sayfasını açtı", or
- * only rated.
- */
+// Turkish dative suffix after the brand name ("Google'a", "Yemeksepeti'ne").
+const TR_DATIVE: Record<string, string> = {
+  google: "'a",
+  yemeksepeti: "'ne",
+  getir: "'e",
+  trendyol_go: "'ya",
+  tripadvisor: "'a",
+  airbnb: "'ye",
+  booking: "'e",
+  yandex: "'e",
+  yelp: "'e",
+  foursquare: "'e",
+};
+
+/** "Google'a yönlendirildi" / "Sent to Google"; unknown platform → generic. */
 export function redirectBadgeLabel(platform: string | null | undefined, isTr: boolean): string {
   const key = (platform || '').toLowerCase();
   const name = PLATFORM_NAMES[key];
-  if (!name) return isTr ? 'Yalnız puan verdi' : 'Rated only';
-  return isTr ? `${name} yorum sayfasını açtı` : `Opened the ${name} review page`;
+  if (!name) return isTr ? 'Platforma yönlendirildi' : 'Sent to a platform';
+  return isTr ? `${name}${TR_DATIVE[key]} yönlendirildi` : `Sent to ${name}`;
 }
 

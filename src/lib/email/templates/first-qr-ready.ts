@@ -26,7 +26,7 @@ const COPY = {
     title: (first: string | null) => (first ? `${first}, QR kodunuz hazır` : 'QR kodunuz hazır'),
     intro: (name: string) => `${name} için QR kartınızı ekte gönderdik: baskıya hazır A5 PDF ve PNG.`,
     flow:
-      'Müşteriniz kodu okutup puan verir. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır. Düşük puanda size e-posta gelir.',
+      'Müşteriniz kodu okutup puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur. Düşük puanda size e-posta gelir.',
     noGoogleTitle: 'Google yorum sayfanız henüz bağlı değil',
     noGoogleBody: 'İşletmenizi Platform bağlantıları sayfasında Google’da aratıp seçin; QR kodunuz değişmez.',
     noGoogleLink: 'Google kaydımı seçeyim',
@@ -45,7 +45,7 @@ const COPY = {
     title: (first: string | null) => (first ? `${first}, your QR code is ready` : 'Your QR code is ready'),
     intro: (name: string) => `We attached the QR card for ${name}: a print-ready A5 PDF and a PNG.`,
     flow:
-      'Your customer scans the code and rates. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The customer can use either, or both. You get an e-mail for low ratings.',
+      'Your customer scans the code and rates. At or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen. You get an e-mail for low ratings.',
     noGoogleTitle: 'Your Google review page is not linked yet',
     noGoogleBody: 'Search for your business on the Platform links page and select it; your QR code stays the same.',
     noGoogleLink: 'Select my Google listing',

@@ -50,6 +50,7 @@ test('rows merge scans, ratings, redirects and low ratings per label', () => {
   assert.equal(kasa.scans, 40);
   assert.equal(kasa.ratings, 8);
   assert.equal(kasa.redirects, 6);
+  assert.equal(kasa.privateFeedback, 2);
   assert.equal(kasa.conversion, 0.2);
   assert.equal(kasa.avgRating, 4.5);
   assert.equal(kasa.hasQr, true);

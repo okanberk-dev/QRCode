@@ -14,7 +14,6 @@ import { isExternalReviewProvider } from '@/lib/restaurant-features';
 import { lastDaysWindow } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import type { LatestCheckLite } from '@/lib/platform-link-status';
-import { OPENED_REVIEW_PAGE } from '@/lib/feedback-metrics';
 import PlatformsClient, { type PlatformsRestaurant } from './_components/PlatformsClient';
 import { panelTitle } from '@/lib/panel-title';
 
@@ -78,6 +77,7 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
         category: true,
         externalPlatformsEnabled: true,
         defaultRedirectPlatform: true,
+        redirectMinRating: true,
         googleReviewUrl: true,
         yemekSepetiUrl: true,
         getirYemekUrl: true,
@@ -106,12 +106,12 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
       orderBy: { createdAt: 'asc' },
     }),
     latestChecksForRestaurants(scopedIds, since),
-    // Customers who opened a review page, per platform (§58).
+    // Customers who went on to a review page, per platform (§58: redirected).
     prisma.feedback.groupBy({
       by: ['restaurantId', 'platform'],
       where: {
         restaurantId: { in: scopedIds },
-        ...OPENED_REVIEW_PAGE,
+        redirected: true,
         createdAt: { gte: period.start, lte: period.end },
       },
       orderBy: { restaurantId: 'asc' },

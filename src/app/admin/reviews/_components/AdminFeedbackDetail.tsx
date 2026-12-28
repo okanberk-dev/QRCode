@@ -8,7 +8,7 @@ import { FeedbackOrigin } from '@/components/dashboard/feedbacks/FeedbackOrigin'
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone, SentReply } from './types';
-import { formatDateTime, formatStamp, timeAgoLabel } from './utils';
+import { formatDateTime, formatStamp, platformLabel, timeAgoLabel } from './utils';
 import {
   ADMIN_REPLY_TEXTAREA_ID,
   AdminPulseAiCard,
@@ -353,9 +353,13 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Yanıt gerekmiyor.' : 'No reply needed.'}
                 </strong>
-                {isTr
-                  ? 'Müşteri 4 ya da 5 yıldız verdi. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.'
-                  : 'The customer gave 4 or 5 stars. You can still flag or assign it to follow up.'}
+                {active.platform
+                  ? isTr
+                    ? `Yüksek puanlı geri bildirim; müşteriye ${platformLabel(active.platform, isTr)} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.`
+                    : `High-rated feedback; the customer was shown the ${platformLabel(active.platform, isTr)} review page. You can still flag or assign it to follow up.`
+                  : isTr
+                    ? 'Yüksek puanlı bir QR geri bildirimi. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.'
+                    : 'This is high-rated QR feedback. You can still flag or assign it to follow up.'}
               </p>
             </div>
           ) : noReplyChannel ? (

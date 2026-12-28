@@ -52,7 +52,7 @@ const FILTER_DEFAULTS = {
   hasReply: 'all' as HasReplyFilter,
   // boolean literal-type cast (CLAUDE.md §36.3).
   flagged: false as boolean,
-  // §58: ratings without a note are hidden by default; this shows only them.
+  // §58: high-rating redirects are hidden by default; this shows only them.
   redirects: false as boolean,
 };
 type FilterKey = keyof typeof FILTER_DEFAULTS;

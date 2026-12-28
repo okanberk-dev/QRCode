@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Star, Check, Loader2, Copy, MessageCircle, Share2, Utensils, ExternalLink } from 'lucide-react';
 import { getTranslations, Locale } from '@/lib/translations';
 import { randomId } from '@/lib/random-id';
-import { LOW_RATING_MAX } from '@/lib/feedback-metrics';
+import { normalizeRedirectMinRating } from '@/lib/constants';
 import { buildGoogleReviewUrl } from '@/lib/google-review';
 import { resolveBestRedirectPlatform } from '@/lib/platform-redirect-resolver';
 import { getRecaptchaToken } from '@/lib/recaptcha-client';
@@ -21,21 +21,35 @@ import { initialOf } from '@/lib/initial';
 import type { PublicRestaurant } from '@/lib/public-restaurant';
 import { submitErrorMessage } from './review-locale';
 
-// The rating is saved the moment a star is tapped. The reCAPTCHA token gets
-// this long to arrive; without it the save still goes out (the server lets a
-// missing token pass), so a slow phone never loses the rating.
-const RATING_RECAPTCHA_TIMEOUT_MS = 700;
+// Yüksek puan akışında reCAPTCHA token'ı için üst sınır. Redirect timeout'u
+// 1500 ms; token bu süre içinde gelmezse feedback POST'u token'sız (backend
+// soft-pass) başlatılır ki kayıt kaybolmasın.
+const HIGH_RATING_RECAPTCHA_TIMEOUT_MS = 700;
 
+// §38.130 Stage 49 — HANDOFF feedback-flow.jsx birebir parity. 5 rating
+// label + hint metinleri locale-aware. Hint metni rating'e göre müşteriye
+// bağlam sağlar (tone-coded pill'in üstünde gösterilir).
 const RATING_LABELS: Record<Locale, string[]> = {
   tr: ['Çok kötüydü', 'İdare ederdi', 'Ortalama', 'Güzeldi', 'Mükemmel!'],
   en: ['Terrible', 'Poor', 'Okay', 'Good', 'Excellent!'],
 };
 
-/** The feedback row this visit saved, and the key that lets it be completed. */
-interface SavedRating {
-  id: string;
-  resumeKey: string | null;
-}
+const RATING_HINTS: Record<Locale, string[]> = {
+  tr: [
+    'Bize anlat, düzeltelim',
+    'Eksiklerimizi söyle',
+    'Birkaç notunu alalım',
+    'Google\'da paylaşır mısın?',
+    'Google\'da paylaşır mısın?',
+  ],
+  en: [
+    'Tell us, we\'ll fix it',
+    'What was off?',
+    'A short note will help',
+    'Share it on Google?',
+    'Share it on Google?',
+  ],
+};
 
 // §38.130 Stage 49 — Reference number formatter. Feedback CUID'den derive
 // edilir; "BZ-XXX-YYY" pattern. İlk 3 + son 3 char uppercase. Müşteri
@@ -50,15 +64,8 @@ function formatReferenceNumber(feedbackId: string): string {
 }
 
 /**
- * The review flow: rate, then the same screen for everybody. The business and
- * the language come from the server (page.tsx), so the first paint is already
- * the page and the tab has its name.
- *
- * Every rating leads to the same two choices, in the same order and words: a
- * public review on the platform and a private note to the business. Nothing
- * opens on its own and nothing depends on the stars. Showing the review page
- * only to happy customers is "review gating", which Google forbids
- * (CLAUDE.md §19.1.1, §51 D1).
+ * The review flow. The business and the language come from the server
+ * (page.tsx), so the first paint is already the page and the tab has its name.
  */
 export default function ReviewClient({
   restaurant,
@@ -123,10 +130,7 @@ export default function ReviewClient({
 
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  // The rating reached the business; the customer may leave now.
-  const [ratingSaved, setRatingSaved] = useState(false);
-  // The customer opened the review page (it opens in its own tab).
-  const [pageOpened, setPageOpened] = useState(false);
+  const [redirecting, setRedirecting] = useState<{ url: string; platformId: string } | null>(null);
   // Stage 57 §38.138 — Reference number "Kopyala" button feedback state.
   // Click sonrası 1.6sn "Kopyalandı" görünür, sonra reset. Clipboard API
   // başarısız olursa selectable text fallback (input.select()).
@@ -134,14 +138,6 @@ export default function ReviewClient({
   // §38.130 Stage 49 — POST /api/feedback success response'undan gelen
   // feedback ID. Step 3 (thanks) reference number için kullanılır.
   const [feedbackId, setFeedbackId] = useState<string | null>(null);
-
-  // One visit is one feedback row (src/lib/feedback-resume.ts): the note and
-  // the opened page complete the rating that is already saved. The saves run
-  // one after another, whatever order the customer taps in.
-  const saved = useRef<Promise<SavedRating | null>>(Promise.resolve(null));
-  // Moving on replaces the button that had focus: the new heading takes it.
-  const stepHeading = useRef<HTMLHeadingElement>(null);
-  const firstStep = useRef(true);
 
   // QR scan tracking — fire-and-forget. SessionStorage
   // dedupe (30dk window) refresh abuse'a karşı; aynı (slug, table, platform)
@@ -243,92 +239,118 @@ export default function ReviewClient({
   });
 
   const targetPlatformUrl = resolution.url;
-  const platformId = resolution.provider ?? 'google';
-  const platformName = PLATFORMS[platformId]?.label ?? 'Google';
+  // PlatformChip için UI vocabulary: trendyol_go → trendyol mapping mevcut
+  // <PlatformChip>'in PLATFORMS const'ında var; storage key'i 'trendyol_go'
+  // kabul ediyor (CLAUDE.md §5). Provider null ise legacy 'google' fallback
+  // — overlay görsel için nötr placeholder.
+  const fallbackPlatformId = resolution.provider ?? 'google';
 
+  // Owner eşiği: bu puan ve üstü herkese açık platforma, altı işletmenin
+  // kendi formuna. Varsayılan 5 — yalnız 5 yıldız aktarılır.
+  const redirectMinRating = normalizeRedirectMinRating(restaurant.redirectMinRating);
+  const isLow = rating > 0 && rating < redirectMinRating;
   const visibleRating = hover || rating;
   const labels = RATING_LABELS[locale] ?? RATING_LABELS.tr;
+  const hints = RATING_HINTS[locale] ?? RATING_HINTS.tr;
 
-  /** What every request of this visit says about itself. */
-  const visit = {
-    source: sourceParam,
-    branch: restaurant.name,
-    tableNumber: tableParam,
-    restaurantSlug: slug,
-    locale,
-  };
-
-  /**
-   * Saves the rating without a note, or updates the one already saved: the
-   * customer changed the stars or opened the review page. `keepalive`, so a
-   * request that has started survives the customer leaving. Never throws.
-   */
-  const saveRating = (stars: number, openedPage: boolean) => {
-    const before = saved.current;
-    saved.current = (async () => {
-      const previous = await before;
-      try {
-        const recaptchaToken = previous?.resumeKey
-          ? null
-          : await Promise.race([
-              getRecaptchaToken('feedback_submit').catch(() => null),
-              new Promise<null>((resolve) => setTimeout(() => resolve(null), RATING_RECAPTCHA_TIMEOUT_MS)),
-            ]);
-        const response = await fetch('/api/feedback', {
+  // High-rating handler factored out so it can be triggered both from a
+  // direct star tap (4-5 → instant redirect, design 1:1) and defensively from
+  // the "Devam et" button. Accepts the selected rating explicitly so it works
+  // before React state has flushed.
+  const triggerHighRedirect = (selectedRating: number) => {
+    // Log the high rating (fire-and-forget) — preserves analytics & redirect attribution.
+    //
+    // §38.B Stage 122 — reCAPTCHA token opportunistically obtained but
+    // NOT awaited before redirect. Backend was warning `tokenType:
+    // 'undefined'` on every high-rating tap because this callsite
+    // never sent a token (only the `handleLowSubmit` path did). The
+    // promise chain below resolves the token in the background, then
+    // POSTs with `keepalive: true` so the request survives the
+    // immediate `window.location.href` redirect that follows. Redirect
+    // UX is untouched (no `await`); backend log noise drops.
+    //
+    // Ek düzeltme: token çözülmesi `fetch`'i BEKLETİYORDU. `keepalive: true`
+    // yalnızca ZATEN BAŞLAMIŞ bir isteği unload'dan kurtarır — henüz
+    // başlamamış olanı değil. Yavaş bir mobil bağlantıda reCAPTCHA 1500 ms'lik
+    // redirect timeout'undan geç dönerse `.then()` hiç çalışmıyor ve yüksek
+    // puan kaydı sessizce kayboluyordu (owner'ın yorum sayısı / ortalama puanı
+    // eksik kalır, üstelik yalnızca yavaş bağlantılı müşterilerde). Token artık
+    // kısa bir timeout ile yarıştırılır: hazırsa gönderilir, değilse `null`
+    // gider (backend zaten token yokken soft-pass ediyor) ve POST her hâlükârda
+    // redirect'ten çok önce başlatılmış olur.
+    const recaptchaRace = Promise.race([
+      getRecaptchaToken('feedback_submit').catch(() => null),
+      new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), HIGH_RATING_RECAPTCHA_TIMEOUT_MS),
+      ),
+    ]);
+    recaptchaRace
+      .then((recaptchaToken) =>
+        fetch('/api/feedback', {
           method: 'POST',
-          headers: feedbackHeaders(previous),
+          headers: { 'Content-Type': 'application/json' },
           keepalive: true,
           body: JSON.stringify({
-            ...visit,
-            rating: stars,
-            redirected: true, // = no note (CLAUDE.md §58)
-            platform: openedPage ? resolution.provider : null,
+            rating: selectedRating,
+            source: sourceParam,
+            branch: restaurant.name,
+            tableNumber: tableParam,
+            redirected: true,
+            restaurantSlug: slug,
+            platform: resolution.provider || null,
             recaptchaToken,
           }),
-        });
-        if (!response.ok) return previous;
-        const result = (await response.json().catch(() => ({}))) as { id?: string; resumeKey?: string | null };
-        setRatingSaved(true);
-        return result.id ? { id: result.id, resumeKey: result.resumeKey ?? previous?.resumeKey ?? null } : previous;
-      } catch {
-        // Offline: the note, if one is written, is sent on its own.
-        return previous;
-      }
-    })();
+        }),
+      )
+      .catch((e) => console.error('Failed to log high rating', e));
+
+    if (targetPlatformUrl) {
+      // Platform redirect tracking — fire-and-forget POST, owner panel
+      // "Platform Yönlendirmeleri" analytics section'ı bunu tüketir
+      // (CLAUDE.md §19.4.2 + §23.7 Phase 11.24). Server'a 302 değil; client
+      // window.location korunur, open-redirect imkansız (target URL request
+      // body'de yok, restaurant kaydından okunur).
+      fetch('/api/platform-redirect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug,
+          provider: fallbackPlatformId,
+          source: sourceParam,
+        }),
+        keepalive: true,
+      }).catch(() => {
+        // Silent — tracking optional, müşteri redirect akışı engellenmez.
+      });
+
+      setRedirecting({ url: targetPlatformUrl, platformId: fallbackPlatformId });
+      // §38.133 Stage 52 — overlay timeout 2200ms → 1500ms. Mobile bekleme
+      // hissi azalır; `bzProgress` keyframe (2.2s sabit) overlay'in kendi
+      // animation'ı, JS timeout daha kısa = daha keskin transition. Görsel
+      // progress bar bittiğini görmeden redirect olur, kasıtlı.
+      setTimeout(() => {
+        window.location.href = targetPlatformUrl;
+      }, 1500);
+      return;
+    }
+    // No platform URL configured — drop straight to thanks
+    setStep(3);
   };
 
   const handleStarClick = (star: number) => {
-    const changed = star !== rating;
     setRating(star);
-    if (changed || !ratingSaved) saveRating(star, pageOpened);
-    // Long enough to see the stars fill.
-    setTimeout(() => setStep(2), 300);
-  };
-
-  /** The link itself opens the page in a new tab; this only counts it. */
-  const handleOpenReviewPage = () => {
-    if (pageOpened || !resolution.provider) return;
-    setPageOpened(true);
-    fetch('/api/platform-redirect', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug, provider: resolution.provider, source: sourceParam }),
-      keepalive: true,
-    }).catch(() => {
-      // Counting is optional; the page opens either way.
-    });
-    // Once the note is in, the row says more than "opened the page".
-    if (step === 2) saveRating(rating, true);
-  };
-
-  useEffect(() => {
-    if (firstStep.current) {
-      firstStep.current = false;
-      return;
+    // §38.133 Stage 52 — auto-advance her iki tarafta da tetikleniyor:
+    // 4-5 yıldız → 200ms delay (animasyon) → triggerHighRedirect platform
+    //   yönlendirmesi (mevcut Stage 48 davranışı intact).
+    // 1-3 yıldız → 300ms delay → setStep(2) form ekranı (yeni). Rating
+    //   fill animasyonu + tone-coded pill `bz-fade-in` görünür kalır,
+    //   sonra smooth geçer. Manuel "Devam et" butonu silindi.
+    if (star >= redirectMinRating && !redirecting) {
+      setTimeout(() => triggerHighRedirect(star), 200);
+    } else if (star > 0) {
+      setTimeout(() => setStep(2), 300);
     }
-    stepHeading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
-  }, [step]);
+  };
 
   // Stage 57 §38.138 — Reference number "Kopyala" button. Clipboard API
   // (HTTPS context'te async) → fallback document.execCommand (legacy).
@@ -395,12 +417,12 @@ export default function ReviewClient({
     }
   };
 
-  const handleNoteSubmit = async () => {
+  const handleLowSubmit = async () => {
     if (!comment.trim()) {
       setError(
         locale === 'tr'
-          ? 'Göndermek için birkaç cümle yaz.'
-          : 'Write a few words before sending.',
+          ? 'Lütfen deneyimini birkaç cümleyle anlat.'
+          : 'Please describe your experience in a few words.',
       );
       return;
     }
@@ -411,12 +433,11 @@ export default function ReviewClient({
     setError('');
     setSubmitting(true);
     try {
-      const [recaptchaToken, previous] = await Promise.all([getRecaptchaToken('feedback_submit'), saved.current]);
+      const recaptchaToken = await getRecaptchaToken('feedback_submit');
       const response = await fetch('/api/feedback', {
         method: 'POST',
-        headers: feedbackHeaders(previous),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...visit,
           name: name.trim() || null,
           email: email.trim() || null,
           phone: null,
@@ -424,10 +445,15 @@ export default function ReviewClient({
           hasKvkkConsent: kvkk,
           hasMarketingConsent: false,
           rating,
+          source: sourceParam,
+          branch: restaurant.name,
+          tableNumber: tableParam,
+          restaurantSlug: slug,
           platform: resolution.provider || null,
           aspects: null,
           website,
           recaptchaToken,
+          locale,
         }),
       });
       const result = await response.json().catch(() => ({}));
@@ -458,6 +484,15 @@ export default function ReviewClient({
       // 300 ms tap delay off on iOS Safari; double-tap zoom still works.
       style={{ touchAction: 'manipulation' }}
     >
+      {redirecting && (
+        <RedirectingOverlay
+          locale={locale}
+          rating={rating}
+          platformId={redirecting.platformId}
+          restaurantName={restaurant.name}
+        />
+      )}
+
       <ReviewHeader
         initial={initial}
         name={restaurant.name}
@@ -491,9 +526,7 @@ export default function ReviewClient({
                 {locale === 'tr' ? 'Merhaba!' : 'Hello!'}
               </p>
               <h2
-                ref={stepHeading}
-                tabIndex={-1}
-                className="mt-1.5 text-[26px] font-bold leading-[1.15] text-[#111110] outline-none"
+                className="mt-1.5 text-[26px] font-bold leading-[1.15] text-[#111110]"
                 style={{ ...HEADING_STYLE, textWrap: 'balance' }}
               >
                 {locale === 'tr'
@@ -502,12 +535,13 @@ export default function ReviewClient({
               </h2>
               <p className="mt-2.5 text-[14px] leading-[1.55] text-[#737373]">
                 {locale === 'tr'
-                  ? 'Bir yıldıza dokun, puanın işletmeye iletilir.'
-                  : 'Tap a star; your rating goes to the business.'}
+                  ? 'Yıldızlara dokun · görüşün anında işletmeye iletilir.'
+                  : 'Tap a star · sent directly to the venue.'}
               </p>
 
-              {/* Star card. Every star is a >= 52 px tap target (flex-1 of the
-                  card width, h-14) and leads to the same next screen. */}
+              {/* Star card. Every star is a >= 52 px tap target (flex-1 of
+                  the card width, h-14); rating >= threshold auto-redirects,
+                  lower ratings auto-advance to the form (handleStarClick). */}
               <div className="mt-6 rounded-[24px] bg-[#F6F6F6] px-2 pb-4 pt-5 sm:px-3">
                 <div className="flex items-center justify-between gap-1">
                   {[1, 2, 3, 4, 5].map((s) => {
@@ -544,9 +578,14 @@ export default function ReviewClient({
                   aria-live="polite"
                 >
                   {visibleRating > 0 ? (
-                    <span className="bz-fade-in text-[17px] font-semibold text-[#111110]">
-                      {labels[visibleRating - 1]}
-                    </span>
+                    <>
+                      <span className="bz-fade-in text-[17px] font-semibold text-[#111110]">
+                        {labels[visibleRating - 1]}
+                      </span>
+                      <span className="text-[13px] text-[#666666]">
+                        {hints[visibleRating - 1]}
+                      </span>
+                    </>
                   ) : (
                     <span className="text-[13px] text-[#666666]" aria-hidden>
                       ← {locale === 'tr' ? 'seç' : 'pick'} →
@@ -559,96 +598,38 @@ export default function ReviewClient({
             </div>
           )}
 
-          {step === 2 && (
+          {/* 4-5 star "thank you" step intentionally removed: a high rating
+              goes straight to the chosen platform (triggerHighRedirect shows
+              the redirecting overlay). */}
+
+          {step === 2 && isLow && (
             <div>
               <StepProgress current={2} locale={locale} />
 
-              {/* The stars they gave, in case a finger slipped. */}
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <p className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-[#111110]">
-                  <span className="flex gap-0.5" role="img" aria-label={starsLabel(rating, locale)}>
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} size={18} strokeWidth={0} fill={s <= rating ? '#111110' : '#D6D6D6'} aria-hidden />
-                    ))}
-                  </span>
-                  <span className="truncate">{labels[rating - 1]}</span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className={`-mr-2 inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 text-[14px] font-semibold text-[#525252] underline decoration-[#D6D6D6] decoration-2 underline-offset-4 transition-colors duration-200 hover:text-[#111110] ${FOCUS_RING}`}
+              {/* Low rating: one question, one box (2026-11-28, kullanıcı
+                  kararı — no tag chips, quick picks or quote card). */}
+              <div className="mt-6">
+                <label
+                  htmlFor="review-comment"
+                  className="block text-[22px] font-semibold leading-[1.25] text-[#111110]"
+                  style={HEADING_STYLE}
                 >
-                  {locale === 'tr' ? 'Puanı değiştir' : 'Change rating'}
-                </button>
-              </div>
-
-              <h2
-                ref={stepHeading}
-                tabIndex={-1}
-                className="mt-3 text-[24px] font-bold leading-[1.2] text-[#111110] outline-none"
-                style={{ ...HEADING_STYLE, textWrap: 'balance' }}
-              >
-                {locale === 'tr' ? 'Teşekkürler. Deneyimini anlatmak ister misin?' : 'Thank you. Would you like to tell us more?'}
-              </h2>
-              <p className="mt-2 min-h-[21px] text-[14px] leading-[1.5] text-[#525252]" role="status">
-                {ratingSaved
-                  ? locale === 'tr'
-                    ? 'Puanın işletmeye iletildi. Aşağısı isteğe bağlı.'
-                    : 'Your rating reached the business. The rest is optional.'
-                  : ''}
-              </p>
-
-              {/* The same two choices at every rating (see the top of this
-                  component): the public review first, then the private note. */}
-              {targetPlatformUrl && (
-                <div className="mt-5 rounded-[24px] bg-[#F6F6F6] p-4">
-                  <p className="text-[16px] font-semibold leading-tight text-[#111110]">
-                    {locale === 'tr' ? 'Herkese açık yorum' : 'A public review'}
-                  </p>
-                  <p className="mt-1 text-[13px] leading-[1.5] text-[#525252]">
-                    {locale === 'tr'
-                      ? `Yorumunu ${platformName} üzerinde herkes görür.`
-                      : `Everyone can see your review on ${platformName}.`}
-                  </p>
-                  <a
-                    href={targetPlatformUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleOpenReviewPage}
-                    className={`mt-3 inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#111110] px-5 text-center text-[16px] font-semibold leading-tight text-white transition-[background-color,scale] duration-200 hover:bg-[#2B2B2A] active:scale-[0.98] ${FOCUS_RING_ON_CANVAS}`}
-                  >
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden>
-                      <PlatformChip id={platformId} size={18} />
-                    </span>
-                    {locale === 'tr' ? `${platformName} üzerinde yorum yaz` : `Write a review on ${platformName}`}
-                  </a>
-                  <p className="text-[13px] leading-[1.5] text-[#525252] [&:not(:empty)]:mt-3" role="status">
-                    {pageOpened
-                      ? locale === 'tr'
-                        ? 'Yorum sayfası yeni sekmede açıldı.'
-                        : 'The review page opened in a new tab.'
-                      : ''}
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-3 rounded-[24px] bg-[#F6F6F6] p-4">
-                <label htmlFor="review-comment" className="block text-[16px] font-semibold leading-tight text-[#111110]">
-                  {locale === 'tr' ? 'İşletmeye özel not' : 'A private note to the business'}
+                  {locale === 'tr' ? 'Üzgünüz. Ne oldu?' : "We're sorry. What happened?"}
                 </label>
-                <p id="review-comment-hint" className="mt-1 text-[13px] leading-[1.5] text-[#525252]">
-                  {locale === 'tr' ? 'Yalnız işletme okur, hiçbir yerde yayınlanmaz.' : 'Only the business reads it; it is not published.'}
+                <p className="mt-1.5 text-[14px] leading-[1.5] text-[#525252]">
+                  {locale === 'tr'
+                    ? 'Yazdıkların doğrudan işletme yönetimine iletilir.'
+                    : 'What you write goes straight to the management.'}
                 </p>
                 <textarea
                   id="review-comment"
-                  aria-describedby="review-comment-hint"
-                  className="mt-3 block w-full resize-none rounded-[20px] border border-[#8C8C8C] bg-white px-4 py-3.5 text-[16px] leading-[1.5] text-[#111110] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#737373] focus:border-[#111110] focus:shadow-[0_0_0_4px_rgba(17,17,16,0.14)]"
+                  className="mt-4 block w-full resize-none rounded-[20px] border border-[#EBEBEB] bg-[#F6F6F6] px-4 py-3.5 text-[16px] leading-[1.5] text-[#111110] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#737373] focus:border-[#111110] focus:bg-white focus:shadow-[0_0_0_4px_rgba(17,17,16,0.14)]"
                   placeholder={
                     locale === 'tr'
-                      ? 'Ne iyiydi, ne daha iyi olabilirdi?'
-                      : 'What was good, what could be better?'
+                      ? 'Birkaç cümleyle anlatabilirsin.'
+                      : 'A few sentences are enough.'
                   }
-                  rows={3}
+                  rows={4}
                   maxLength={500}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
@@ -670,15 +651,14 @@ export default function ReviewClient({
                   style={{ fontFamily: 'inherit' }}
                   enterKeyHint="enter"
                 />
+              </div>
 
-              {/* Who wrote it and the consent, once there is a note to send. */}
-              {(comment.trim() !== '' || error !== '') && (
-              <div className="bz-fade-in">
-              <div className="mt-5 flex flex-col gap-4">
+              {/* Contact — both fields optional; POST body unchanged. */}
+              <div className="mt-6 flex flex-col gap-4">
                 <div>
                   <label htmlFor="review-name" className="mb-2 block px-1 text-[14px] font-semibold text-[#111110]">
                     {locale === 'tr' ? 'Adın' : 'Your name'}{' '}
-                    <span className="font-normal text-[#616161]">{locale === 'tr' ? '(isteğe bağlı)' : '(optional)'}</span>
+                    <span className="font-normal text-[#737373]">{locale === 'tr' ? '(isteğe bağlı)' : '(optional)'}</span>
                   </label>
                   <input
                     id="review-name"
@@ -693,7 +673,7 @@ export default function ReviewClient({
                 <div>
                   <label htmlFor="review-email" className="mb-2 block px-1 text-[14px] font-semibold text-[#111110]">
                     {locale === 'tr' ? 'E-posta' : 'Email'}{' '}
-                    <span className="font-normal text-[#616161]">{locale === 'tr' ? '(isteğe bağlı)' : '(optional)'}</span>
+                    <span className="font-normal text-[#737373]">{locale === 'tr' ? '(isteğe bağlı)' : '(optional)'}</span>
                   </label>
                   <input
                     id="review-email"
@@ -712,7 +692,7 @@ export default function ReviewClient({
                   />
                   {/* Why leave an email (CLAUDE.md §57, §58): replies go out by
                       e-mail only, so without one the business cannot answer. */}
-                  <p id="feedback-email-hint" className="mt-2 px-1 text-[12.5px] leading-[1.5] text-[#616161]">
+                  <p id="feedback-email-hint" className="mt-2 px-1 text-[12.5px] leading-[1.5] text-[#737373]">
                     {locale === 'tr'
                       ? 'İşletme sana yalnızca bu adresten yanıt verebilir.'
                       : 'The business can only reply to you at this address.'}
@@ -720,7 +700,7 @@ export default function ReviewClient({
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-col gap-1">
+              <div className="mt-6 flex flex-col gap-1">
                 {/* KVKK notice — submit gate; text managed in the admin panel */}
                 <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[13px] leading-[1.5] text-[#525252]">
                   <input
@@ -776,7 +756,7 @@ export default function ReviewClient({
 
                 <button
                   type="button"
-                  onClick={handleNoteSubmit}
+                  onClick={handleLowSubmit}
                   disabled={submitting || !kvkk}
                   aria-busy={submitting || undefined}
                   className={`mt-4 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-6 text-[16px] font-semibold text-white transition-[background-color,scale] duration-200 hover:bg-[#2B2B2A] active:scale-[0.98] disabled:cursor-not-allowed ${
@@ -791,17 +771,41 @@ export default function ReviewClient({
                       </span>
                     </>
                   ) : locale === 'tr' ? (
-                    'Notu gönder'
+                    'Geri bildirimi gönder'
                   ) : (
-                    'Send the note'
+                    'Submit feedback'
                   )}
                 </button>
 
                 <RecaptchaNotice locale={locale} className="mt-3 text-center" />
 
-              </div>
-              </div>
-              )}
+                {/* Public platform link — offered in the low-rating flow TOO.
+                    Buaze's compliance stance (/google-compliance) says every
+                    customer is offered the public platform links; this block
+                    keeps that true and closes the Google review-gating risk
+                    (CLAUDE.md §19.1.1). Deliberately secondary: the primary
+                    action is private feedback; a public review is the
+                    customer's own choice, no nudging. */}
+                {targetPlatformUrl && (
+                  <div className="mt-5 border-t border-[#EBEBEB] pt-5 text-center">
+                    <p className="text-[13px] leading-[1.5] text-[#737373]">
+                      {locale === 'tr'
+                        ? 'Görüşünü herkese açık olarak da paylaşmak istersen:'
+                        : 'If you would also like to share your feedback publicly:'}
+                    </p>
+                    <a
+                      href={targetPlatformUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-[#111110] underline decoration-[#E3F4A6] decoration-2 underline-offset-4 transition-colors duration-200 hover:decoration-[#111110] ${FOCUS_RING}`}
+                    >
+                      {locale === 'tr'
+                        ? `${PLATFORMS[fallbackPlatformId]?.label ?? 'Google'} üzerinde yorum yaz`
+                        : `Write a review on ${PLATFORMS[fallbackPlatformId]?.label ?? 'Google'}`}
+                      <span aria-hidden>→</span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -812,7 +816,7 @@ export default function ReviewClient({
                 <StepProgress current={3} locale={locale} />
               </div>
 
-              {/* Success mark — disc + two soft rings (the rings stop
+              {/* Success mark — purple disc + two soft rings (the rings stop
                   under prefers-reduced-motion via the global
                   [style*='bz-done-ring-pulse'] blanket). Deterministic
                   confetti dots: SSR-safe, no Math.random. */}
@@ -854,18 +858,13 @@ export default function ReviewClient({
                   />
                 ))}
               </div>
-              <h2
-                ref={stepHeading}
-                tabIndex={-1}
-                className="mt-7 text-[24px] font-bold leading-tight text-[#111110] outline-none"
-                style={HEADING_STYLE}
-              >
-                {locale === 'tr' ? 'Notun ulaştı, teşekkürler' : 'Your note arrived, thank you'}
+              <h2 className="mt-7 text-[24px] font-bold leading-tight text-[#111110]" style={HEADING_STYLE}>
+                {locale === 'tr' ? 'Sesin bize ulaştı' : 'We hear you'}
               </h2>
               <p className="mx-auto mt-2.5 max-w-[320px] text-[14px] leading-[1.6] text-[#737373]">
                 {locale === 'tr'
-                  ? 'Yazdıklarını yalnız işletme yönetimi okur.'
-                  : 'Only the management reads what you wrote.'}
+                  ? 'Geri bildirimin doğrudan işletme yönetiminin paneline ulaştırıldı.'
+                  : 'Your feedback was delivered directly to the management dashboard.'}
               </p>
 
               {/* Reference number (derived from the feedback id) + copy. */}
@@ -908,48 +907,48 @@ export default function ReviewClient({
                       )}
                     </button>
                   </div>
+                  {/* Low-rating follow-up line — only below the redirect
+                      threshold (high ratings leave for the platform). */}
+                  {isLow && (
+                    <div className="mt-3 flex items-center gap-2.5 border-t border-[#EBEBEB] pt-3 text-[13px] leading-[1.45] text-[#525252]">
+                      <span
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white"
+                        aria-hidden
+                      >
+                        <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="#111110" strokeWidth="1.5">
+                          <circle cx="6" cy="6" r="4.5" />
+                          <path d="M6 4v2.5l1.5 1" />
+                        </svg>
+                      </span>
+                      <span>
+                        {locale === 'tr'
+                          ? 'Mesajın doğrudan işletme yönetimine iletildi.'
+                          : 'Your message went straight to the business.'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Public review pages, at every rating: the one from the step
-                  before unless it was opened, then the others the owner
-                  enabled (URL + enabled flag + externalPlatformsEnabled). */}
+              {/* Other community platforms the owner enabled (per-platform
+                  URL + enabled flag + externalPlatformsEnabled master gate).
+                  Shown in every thanks state — the customer's own choice. */}
               {(() => {
                 const externalEnabled = restaurant.externalPlatformsEnabled !== false;
                 const showTripadvisor =
                   externalEnabled &&
-                  resolution.provider !== 'tripadvisor' &&
                   restaurant.tripAdvisorUrl &&
                   restaurant.tripAdvisorEnabled !== false;
                 const showYandex =
                   externalEnabled &&
-                  resolution.provider !== 'yandex' &&
                   restaurant.yandexUrl &&
                   restaurant.yandexEnabled !== false;
-                const showMain = targetPlatformUrl !== null && !pageOpened;
-                if (!showMain && !showTripadvisor && !showYandex) return null;
+                if (!showTripadvisor && !showYandex) return null;
                 return (
                   <div className="mx-auto mt-3 w-full max-w-[360px] rounded-[24px] bg-[#F6F6F6] p-2 text-left">
                     <div className="px-3 pb-1 pt-2 text-[12px] text-[#666666]">
-                      {locale === 'tr' ? 'Herkese açık yorum' : 'A public review'}
+                      {locale === 'tr' ? 'Daha fazlası' : 'More ways'}
                     </div>
-                    {showMain && (
-                      <a
-                        href={targetPlatformUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={handleOpenReviewPage}
-                        className={`flex min-h-[52px] items-center gap-3 rounded-2xl px-3 py-2 transition-colors duration-200 hover:bg-white ${FOCUS_RING_ON_CANVAS}`}
-                      >
-                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden>
-                          <PlatformChip id={platformId} size={20} />
-                        </span>
-                        <span className="flex-1 text-[14px] font-medium text-[#111110]">
-                          {locale === 'tr' ? `${platformName} üzerinde yorum yaz` : `Write a review on ${platformName}`}
-                        </span>
-                        <ExternalLink size={15} className="text-[#737373]" aria-hidden />
-                      </a>
-                    )}
                     {showTripadvisor && (
                       <a
                         href={restaurant.tripAdvisorUrl ?? '#'}
@@ -998,13 +997,12 @@ export default function ReviewClient({
                 );
               })()}
 
-              {/* WhatsApp button the owner switched on for 1–3★ (§19.1): a private
-                  channel next to the note, not a review link.
+              {/* WhatsApp opt-in for low-rating customers (CLAUDE.md §19.1).
                   The URL is re-validated here, so a bad/cleared URL hides the
                   button even with the toggle on. Opens wa.me in a new tab with
                   a pre-filled message; never auto-redirects. */}
               {(() => {
-                if (rating > LOW_RATING_MAX) return null;
+                if (!isLow) return null;
                 if (!restaurant.whatsappReviewEnabled) return null;
                 const normalized = normalizeWhatsAppUrl(restaurant.whatsappUrl ?? '');
                 if (!normalized.ok) return null;
@@ -1087,20 +1085,8 @@ export default function ReviewClient({
   );
 }
 
-/** The key of the rating this visit already saved, for the server to complete. */
-function feedbackHeaders(previous: SavedRating | null): Record<string, string> {
-  return {
-    'Content-Type': 'application/json',
-    ...(previous?.resumeKey ? { 'x-feedback-resume': previous.resumeKey } : {}),
-  };
-}
-
-function starsLabel(rating: number, locale: Locale): string {
-  return locale === 'tr' ? `5 üzerinden ${rating} yıldız` : `${rating} out of 5 stars`;
-}
-
 // ─────────────────────────────────────────────────────────────
-// Visual building blocks
+// Visual building blocks (purple + white public review design)
 // ─────────────────────────────────────────────────────────────
 
 // Headings use the body font (Inter): the business name is the owner's own
@@ -1111,7 +1097,7 @@ const HEADING_STYLE: React.CSSProperties = {
   letterSpacing: '-0.02em',
 };
 
-// Keyboard focus — ring offset from white (sheet) or #F6F6F6 (cards).
+// Keyboard focus — purple ring offset from white (sheet) or #F6F6F6 (cards).
 const FOCUS_RING =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 const FOCUS_RING_ON_CANVAS =
@@ -1119,7 +1105,7 @@ const FOCUS_RING_ON_CANVAS =
 
 // 16 px text so iOS Safari never zooms on focus.
 const FIELD_CLASS =
-  'block h-[52px] w-full rounded-2xl border border-[#8C8C8C] bg-white px-4 text-[16px] font-medium text-[#111110] outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-normal placeholder:text-[#737373] focus:border-[#111110] focus:shadow-[0_0_0_4px_rgba(17,17,16,0.14)]';
+  'block h-[52px] w-full rounded-2xl border border-[#EBEBEB] bg-[#F6F6F6] px-4 text-[16px] font-medium text-[#111110] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:font-normal placeholder:text-[#737373] focus:border-[#111110] focus:bg-white focus:shadow-[0_0_0_4px_rgba(17,17,16,0.14)]';
 
 const CHECKBOX_CLASS =
   'mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#111110] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111110]';
@@ -1156,7 +1142,7 @@ function StepProgress({ current, locale }: { current: 1 | 2 | 3; locale: Locale 
   );
 }
 
-// Dark band carrying the business identity. The white sheet below overlaps
+// Purple band carrying the business identity. The white sheet below overlaps
 // its bottom edge (ReviewSheet -mt-6).
 function ReviewHeader({
   initial,
@@ -1249,6 +1235,103 @@ function ReviewSheet({ children, className = '' }: { children: React.ReactNode; 
       style={{ paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px))' }}
     >
       {children}
+    </div>
+  );
+}
+
+function RedirectingOverlay({
+  locale,
+  rating,
+  platformId,
+  restaurantName,
+}: {
+  locale: Locale;
+  rating: number;
+  platformId: string;
+  restaurantName: string;
+}) {
+  // High rating → platform hand-off. Business initial → animated dots →
+  // official platform chip, then a short progress bar. Generic "management"
+  // thanks card (no owner name; the customer filled no form, so no name).
+  const initial = initialOf(restaurantName);
+  return (
+    <div className="bz-fade-in fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-[#111110] px-6 text-center text-white">
+      {/* Soft light behind the hand-off cards — decorative */}
+      <span
+        className="pointer-events-none absolute h-[320px] w-[320px] rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%)',
+          top: '32%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+        }}
+        aria-hidden
+      />
+
+      <div className="relative mb-10 flex items-center gap-4" aria-hidden>
+        <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-white">
+          <span className="text-[32px] font-bold text-[#111110]">{initial}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="h-1.5 w-1.5 rounded-full bg-white"
+              style={{ animation: `bz-rr-dot 1.2s ease-in-out infinite ${i * 0.15}s` }}
+            />
+          ))}
+        </div>
+        <div className="flex h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-white">
+          <PlatformChip id={platformId} size={42} />
+        </div>
+      </div>
+
+      <div className="mb-3 inline-flex items-center gap-2 text-[13px] font-medium text-white/90">
+        <span className="tracking-[0.12em]" aria-hidden>{'★'.repeat(Math.max(1, Math.min(5, rating)))}</span>
+        {RATING_LABELS[locale][Math.max(1, Math.min(5, rating)) - 1]}
+      </div>
+
+      <h2 className="mb-2 text-[26px] font-bold leading-tight text-white" style={HEADING_STYLE}>
+        {locale === 'tr' ? 'Yönlendiriliyorsun' : 'Redirecting'}
+      </h2>
+      <p className="mb-7 max-w-[300px] text-[14px] leading-[1.55] text-white/80">
+        {locale === 'tr'
+          ? 'Yorumun başkalarına yardımcı olacak. Sayfayı kapatma!'
+          : "Your review helps others. Don't close this page!"}
+      </p>
+
+      {/* 1.5 s progress, aligned with the redirect timeout. The animate-[…]
+          class is in the global reduced-motion blanket. */}
+      <div className="w-[220px] max-w-full">
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
+          <div
+            className="h-full rounded-full bg-white animate-[bzProgress_1.5s_linear_forwards]"
+            style={{ width: 0 }}
+            aria-hidden
+          />
+        </div>
+        <div className="mt-2.5 flex items-center justify-between text-[12px] text-white/80">
+          <span>{locale === 'tr' ? 'Hazırlanıyor' : 'Preparing'}</span>
+          <span className="tabular-nums">{locale === 'tr' ? '1,5 sn' : '1.5 s'}</span>
+        </div>
+      </div>
+
+      <div
+        className="absolute left-5 right-5 mx-auto flex max-w-[400px] items-center gap-3 rounded-[20px] bg-white/10 px-4 py-3"
+        style={{ bottom: 'max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px))' }}
+      >
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden>
+          <span className="text-[15px] font-bold text-[#111110]">{initial}</span>
+        </div>
+        <div className="min-w-0 flex-1 text-left">
+          <div className="text-[13px] font-semibold text-white">
+            {locale === 'tr' ? 'Şimdiden teşekkürler' : 'Thanks in advance'}
+          </div>
+          <div className="text-[12px] text-white/80">
+            {locale === 'tr' ? '— İşletme yönetimi' : '— Management'}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

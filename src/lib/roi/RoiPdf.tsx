@@ -160,12 +160,12 @@ const STRINGS = {
     hoursUnit: (h: string) => `${h} saat / ay`,
     flowH2: 'Buaze QR akışı nasıl çalışır',
     flowLead:
-      'Müşteri QR kodu okutur ve puan verir. Puan ne olursa olsun sonraki ekran aynıdır. Buaze hiçbir yorumu silmez, gizlemez ya da değiştirmez.',
-    flowHighChip: 'YORUM DÜĞMESİ',
-    flowHighDesc: 'Düğme seçtiğiniz platformun yorum sayfasını açar; müşteri yorumunu orada, kendi hesabıyla yazar.',
-    flowLowChip: 'SİZE ÖZEL NOT',
+      'Müşteri QR kodu okutur ve puan verir. Yönlendirme eşiğini siz belirlersiniz (varsayılan 5 yıldız). Buaze hiçbir yorumu silmez, gizlemez ya da değiştirmez.',
+    flowHighChip: 'EŞİK VE ÜZERİ',
+    flowHighDesc: 'Seçtiğiniz platformun yorum sayfası açılır; müşteri yorumunu orada, kendi hesabıyla yazar.',
+    flowLowChip: 'EŞİĞİN ALTI',
     flowLowDesc:
-      'Not yalnız size gelir ve panelinize düşer. 1-3 yıldızlı bir notta size anında e-posta gelir.',
+      'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.',
     excludedTitle: 'Hesaba katmadıklarımız',
     excludedBody:
       'Daha fazla herkese açık yorumun, daha iyi bir puanın ya da geri kazanılan müşterilerin gelire etkisini hesaplamıyoruz. Bu etkiler işletmeden işletmeye çok değişir ve önceden bilinemez.',
@@ -222,12 +222,12 @@ const STRINGS = {
     hoursUnit: (h: string) => `${h} hours / month`,
     flowH2: 'How the Buaze QR flow works',
     flowLead:
-      'The customer scans the QR code and gives a rating. Whatever the rating, the next screen is the same. Buaze never deletes, hides or edits a review.',
-    flowHighChip: 'REVIEW BUTTON',
-    flowHighDesc: 'The button opens your chosen platform’s review page; the customer writes the review there, with their own account.',
-    flowLowChip: 'PRIVATE NOTE',
+      'The customer scans the QR code and gives a rating. You set the redirect threshold (5 stars by default). Buaze never deletes, hides or edits a review.',
+    flowHighChip: 'AT OR ABOVE',
+    flowHighDesc: 'Your chosen platform’s review page opens; the customer writes the review there, with their own account.',
+    flowLowChip: 'BELOW',
     flowLowDesc:
-      'The note comes only to you and lands in your panel. A note with 1-3 stars sends you an instant e-mail.',
+      'The customer can first send you private feedback; the public review link is shown on the same screen. Feedback rated 1-3 stars sends you an instant e-mail.',
     excludedTitle: 'What we leave out',
     excludedBody:
       'We do not calculate any revenue effect of more public reviews, a better rating or customers you win back. Those effects vary widely between businesses and cannot be known in advance.',

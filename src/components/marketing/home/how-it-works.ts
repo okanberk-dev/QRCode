@@ -16,7 +16,7 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'Müşteri puan verir',
-        body: 'Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+        body: 'Belirlediğiniz eşikte ve üzerinde (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altında müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda durur.',
         photo: 'masa-karti-kafe-dikey',
         focus: '50% 88%',
       },
@@ -43,7 +43,7 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'The customer rates you',
-        body: 'Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.',
+        body: 'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can write to you first; the public review link stays on the same screen.',
         photo: 'masa-karti-kafe-dikey',
         focus: '50% 88%',
       },

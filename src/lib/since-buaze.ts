@@ -166,8 +166,8 @@ export function buildSinceBuaze(input: SinceBuazeInput, isTr: boolean, timeZone?
       sub:
         input.totals.redirects > 0
           ? isTr
-            ? `${fmtInt(input.totals.redirects, isTr)} müşteri yorum sayfasını açtı`
-            : `${fmtInt(input.totals.redirects, isTr)} customers opened a review page`
+            ? `${fmtInt(input.totals.redirects, isTr)} müşteri yorum sayfasına gönderildi`
+            : `${fmtInt(input.totals.redirects, isTr)} customers sent to a review page`
           : isTr
             ? 'QR ile gelen tüm puanlar'
             : 'Every rating from your QR codes',

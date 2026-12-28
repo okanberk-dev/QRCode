@@ -170,8 +170,8 @@ export function PlatformsCard({
       ) : (
         <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
-            ? 'Bu dönemde bir müşteri yorum sayfası açmadı.'
-            : 'No customer opened a review page in this period.'}
+            ? 'Bu dönemde yüksek puan veren bir müşteri yorum sayfasına geçmedi.'
+            : 'No customer went on to a review page in this period.'}
         </p>
       )}
     </Shell>

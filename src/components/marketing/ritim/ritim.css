@@ -404,6 +404,7 @@ main [id] { scroll-margin-top: 96px; }
 /* ---------- 14. DENEYİN: müşteri ekranı ---------- */
 .rt-try { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: clamp(40px, 7vw, 112px); align-items: center; background: var(--rt-cream); border-radius: var(--rt-r-xl); padding: clamp(28px, 6vw, 88px); }
 .rt-try__text { display: grid; gap: 28px; justify-items: start; }
+.rt-try__rule { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; font-size: 16px; line-height: 24px; }
 .rt-try__outcomes { width: 100%; }
 .rt-try__outcomes > div { position: relative; border-top: 1px solid var(--rt-line-2); padding: 20px 0 20px 26px; transition: border-color var(--rt-dur) var(--rt-ease); }
 .rt-try__outcomes > div::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 4px; border-radius: 2px; background: var(--rt-line-2); transition: background var(--rt-dur) var(--rt-ease); }

@@ -74,7 +74,7 @@ const COPY: Record<Locale, Copy> = {
     toolLabel: 'QR kod oluşturucu',
     next: {
       title: 'QR kodunuz müşteriyi puan sayfasına götürsün',
-      body: 'Bu kod tek bir bağlantıyı açar. Buaze hesabınızdaki QR kod ise müşteriye önce puan sorar. Puan ne olursa olsun sonraki ekran aynıdır: yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır. Düşük puanda anında e-posta alırsınız.',
+      body: 'Bu kod tek bir bağlantıyı açar. Buaze hesabınızdaki QR kod ise müşteriye önce puan sorar: belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık bağlantı aynı ekranda görünür. Düşük puanda anında e-posta alırsınız.',
       facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
       secondary: 'Nasıl çalıştığını görün',
@@ -134,9 +134,9 @@ const COPY: Record<Locale, Copy> = {
       ],
       accountTitle: 'Buaze hesabınızdaki QR kod',
       accountItems: [
-        'Müşteri QR kodu okutur ve puan verir; puan hemen panelinize düşer.',
-        'Sonra, puanı ne olursa olsun, seçtiğiniz platformun yorum düğmesini ve size özel not alanını görür.',
-        'Kod Buaze sayfanızı açtığı için varsayılan platformu panelden değiştirdiğinizde yeniden basmanız gerekmez.',
+        'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır.',
+        'Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+        'Kod Buaze sayfanızı açtığı için varsayılan platformu ya da eşiği panelden değiştirdiğinizde yeniden basmanız gerekmez.',
         '1–3 yıldızlık her geri bildirimde anında e-posta alırsınız; her koda masa veya oda etiketi ekleyebilirsiniz.',
       ],
       primary: 'Ücretsiz deneyin',
@@ -196,7 +196,7 @@ const COPY: Record<Locale, Copy> = {
     toolLabel: 'QR code generator',
     next: {
       title: 'Let your QR code take customers to a rating page',
-      body: 'This code opens one link. A QR code in your Buaze account asks for a rating first. Whatever the rating, the next screen is the same: a review button and a private note to you. The customer can use either, or both. You get an instant e-mail for low ratings.',
+      body: 'This code opens one link. A QR code in your Buaze account asks for a rating first: at or above the threshold you set, your review page opens; below it, the customer can write to you first and the public review link stays on the same screen. You get an instant e-mail for low ratings.',
       facts: [...TRIAL_FACTS.en],
       primary: 'Start free trial',
       secondary: 'See how it works',
@@ -256,9 +256,9 @@ const COPY: Record<Locale, Copy> = {
       ],
       accountTitle: 'A QR code in your Buaze account',
       accountItems: [
-        'The customer scans the QR code and gives a rating, which reaches your panel at once.',
-        'Then, whatever the rating, they see the review button of your chosen platform and a private note to you.',
-        'The code opens your Buaze page, so you can change the default platform in the panel without reprinting.',
+        'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens.',
+        'Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+        'The code opens your Buaze page, so you can change the default platform or the threshold in the panel without reprinting.',
         'Every 1–3★ piece of feedback sends you an instant e-mail, and you can add a table or room label to each code.',
       ],
       primary: 'Start free trial',

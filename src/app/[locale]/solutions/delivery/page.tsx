@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Paket servis için QR ile müşteri geri bildirimi',
       description:
-        'Poşete QR kodu: müşteri evde puan verir, yorum yazar ya da size özel not bırakır. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
+        'Poşete QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
     },
     h1: 'Paket servis için QR ile müşteri geri bildirimi ve yorum bağlantıları',
     lead:
-      'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+      'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
       title: 'Paket siparişte QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Müşteri evde puan verir',
           body:
-            'Müşteri yemeğini yedikten sonra QR kodu okutur ve 1–5 yıldız verir. Puan ne olursa olsun sonraki ekran aynıdır: kartın sabitlendiği platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+            'Müşteri yemeğini yedikten sonra QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) kartın sabitlendiği platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
         },
         {
           title: 'Sorunu aynı gün konuşun',
@@ -84,7 +84,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Bozuk bağlantıya müşteri gitmez',
           body:
-            'Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarınız her gün otomatik olarak test edilir. Son 24 saatte bozuk çıkan bağlantı QR akışında atlanır; çalışan başka bir platform bağlantınız varsa yorum düğmesi onu açar.',
+            'Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarınız her gün otomatik olarak test edilir. Son 24 saatte bozuk çıkan bağlantı QR akışında atlanır; çalışan başka bir platform bağlantınız varsa müşteri oraya yönlendirilir.',
         },
         {
           title: 'Gecikme şikâyetine yanıt taslağı',
@@ -147,7 +147,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren müşteri platformda yorum yazabilir mi?',
-          a: 'Evet. Her müşteri, puanı ne olursa olsun aynı ekranı görür: kartın sabitlendiği platformun yorum düğmesi ve size özel not alanı. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Eşiğin altında puan veren müşteri önce size özel geri bildirim yazabilir; aynı ekranda kartın sabitlendiği platformun yorum bağlantısı görünür ve müşteri isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Müşterinin adresi veya telefonu Buaze’ye gelir mi?',
@@ -162,11 +162,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback for food delivery',
       description:
-        'Bag QR cards: customers rate the order at home, post a review or leave you a private note. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
+        'Bag QR cards: customers rate the order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
     },
     h1: 'QR codes for customer feedback and review links in food delivery',
     lead:
-      'When customers open their order, they scan the QR code on the card in the bag and rate it. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.',
+      'When customers open their order, they scan the QR code on the card in the bag and rate it. At or above your threshold, your chosen platform’s review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
     flow: {
       title: 'How do you collect feedback on delivery orders with a QR code?',
       steps: [
@@ -178,7 +178,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The customer rates at home',
           body:
-            'After eating, the customer scans the QR code and gives 1–5 stars. Whatever the rating, the next screen is the same: a review button for the platform pinned to that card and a private note to you. The customer can use either, or both.',
+            'After eating, the customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), the review page of the platform pinned to that card opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
         },
         {
           title: 'Talk it through the same day',
@@ -294,7 +294,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a customer who gives a low rating still post on the platform?',
-          a: 'Yes. Every customer sees the same screen, whatever the rating: a review button for the platform pinned to the card and a private note to you. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. A customer who rates below your threshold can first send you private feedback; the review link of the platform pinned to the card is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
         },
         {
           q: 'Does Buaze receive the customer’s address or phone number?',

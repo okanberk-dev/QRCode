@@ -52,7 +52,7 @@ import {
 import {
   computePlatformLinkStatus,
   formatRelativeTime,
-  describeReviewButton,
+  describeRouting,
   type LatestCheckLite,
 } from '@/lib/platform-link-status';
 import { localizeCheckError } from '@/lib/platform-link-messages';
@@ -67,6 +67,7 @@ export type ProviderRestaurantInfo = {
   googlePlaceId: string | null;
   externalPlatformsEnabled: boolean;
   defaultRedirectPlatform: string | null;
+  redirectMinRating: number | null;
   // Stage 97 — opt-in WhatsApp channel for low-rating customers on the
   // public review surface (CLAUDE.md §19.1).
   whatsappReviewEnabled?: boolean;
@@ -546,8 +547,8 @@ export default function PlatformProviderWizard({
         : 'Filled in for you when you pick your business above.'
       : isReview
         ? isTr
-          ? 'Müşterinin puan verdikten sonra yorum yazacağı sayfa.'
-          : 'The page where a customer writes a review after rating.'
+          ? 'Yüksek puan veren müşterinin yorum bırakacağı sayfa.'
+          : 'The page where a customer with a high rating leaves a review.'
         : isTr
           ? 'Müşteri sayfanızda simge olarak görünür.'
           : 'Shown as an icon on your customer page.';
@@ -895,8 +896,8 @@ export default function PlatformProviderWizard({
       {/* Business-level routing lives on the overview (#yonlendirme); the
           provider page only summarises it and offers "make default". */}
       {isReview && currentUrl && (
-        <PlatformCard titleId="pl-routing-title" title={isTr ? 'Müşterinin gördüğü yorum düğmesi' : 'The review button customers see'}>
-          <p className="text-[14px] leading-[1.6] text-pn-muted">{describeReviewButton(selectedRestaurant, checks, locale)}</p>
+        <PlatformCard titleId="pl-routing-title" title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}>
+          <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(selectedRestaurant, checks, locale)}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {canMakeDefault && (
               <button

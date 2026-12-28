@@ -2,16 +2,15 @@
 
 /**
  * Rating volume chart shared by Panel and Analytics (CLAUDE.md §58): thin
- * stacked bars per day (weekly for long windows): private notes, opened
- * review pages and ratings alone; hover tooltip with counts and the day's
- * average. The recharts
+ * stacked bars per day (weekly for long windows), redirects vs private
+ * feedback, hover tooltip with counts and the day's average. The recharts
  * body loads on demand; the card, legend and totals render immediately.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { MeasuredChart } from './MeasuredChart';
 import { peakPoint, type VolumePoint } from '@/lib/volume-series';
-import { VOLUME_SERIES, VOLUME_SERIES_COLOR, VOLUME_SERIES_LABEL } from './volume-colors';
+import { VOLUME_SERIES_COLOR } from './volume-colors';
 
 const VolumeChartCanvas = dynamic(() => import('./VolumeChartCanvas'), {
   ssr: false,
@@ -55,18 +54,14 @@ export function VolumeChart({
   const totals = useMemo(
     () =>
       points.reduce(
-        (a, p) => ({
-          feedback: a.feedback + p.feedback,
-          redirects: a.redirects + p.redirects,
-          ratingOnly: a.ratingOnly + p.ratingOnly,
-        }),
-        { feedback: 0, redirects: 0, ratingOnly: 0 },
+        (a, p) => ({ feedback: a.feedback + p.feedback, redirects: a.redirects + p.redirects }),
+        { feedback: 0, redirects: 0 },
       ),
     [points],
   );
   const peak = peakPoint(points);
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
-  const empty = totals.feedback + totals.redirects + totals.ratingOnly === 0;
+  const empty = totals.feedback + totals.redirects === 0;
 
   const chart = empty ? (
     <p className="rounded-[18px] bg-pn-canvas px-4 py-10 text-center text-[14px] text-pn-muted">
@@ -119,14 +114,16 @@ export function VolumeChart({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-pn-muted">
-        {/* "Rated only" appears once there is such a rating. */}
-        {VOLUME_SERIES.filter((key) => key !== 'ratingOnly' || totals.ratingOnly > 0).map((key) => (
-          <span key={key} className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="pn-legend-dot" style={{ background: VOLUME_SERIES_COLOR[key] }} />
-            {isTr ? VOLUME_SERIES_LABEL[key].tr : VOLUME_SERIES_LABEL[key].en}
-            <span className="font-medium text-pn-ink">{fmt(totals[key])}</span>
-          </span>
-        ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="pn-legend-dot" style={{ background: VOLUME_SERIES_COLOR.redirects }} />
+          {isTr ? 'Platforma yönlendirme' : 'Sent to a platform'}
+          <span className="font-medium text-pn-ink">{fmt(totals.redirects)}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="pn-legend-dot" style={{ background: VOLUME_SERIES_COLOR.feedback }} />
+          {isTr ? 'Geri bildirim' : 'Feedback'}
+          <span className="font-medium text-pn-ink">{fmt(totals.feedback)}</span>
+        </span>
       </div>
 
       <div className="mt-4">{chart}</div>

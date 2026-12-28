@@ -15,8 +15,9 @@ yorumlara düzenli yanıt vermesini sağlar.**
   paket servis yapan işletmeler.
 - Neyi çözer: müşteri memnun ya da memnun değil, işletme bunu ancak Google'da
   okuyunca öğreniyor; profil eksik kalıyor; yorumlar yanıtsız birikiyor.
-- Nasıl: masadaki QR kodu → puan → her puanda aynı ekran (platformun yorum
-  düğmesi + işletmeye özel not) → tek gelen kutusu, düşük puanda anında e-posta → istendiğinde
+- Nasıl: masadaki QR kodu → puan → eşik ve üzerinde yorum sayfası, eşiğin
+  altında önce işletmeye özel geri bildirim (herkese açık bağlantı aynı
+  ekranda) → tek gelen kutusu, düşük puanda anında e-posta → istendiğinde
   Pulse AI yanıt taslağı. Panelde Google İşletme Profili sayfası profili ve
   "Google işletme sağlığı" skorunu gösterir.
 - Rakiplerden farkı: tek ürün içinde QR geri bildirim, 10 yorum platformu
@@ -53,7 +54,7 @@ gerektirmemelidir.
 3. **Kurulum**: panel ana sayfasındaki kurulum listesi (profil → Google
    bağlantısı → QR indirme → QR'ı basma → ilk puan). Hedef: ilk gün QR
    indirilsin, ilk hafta ilk puan gelsin.
-4. **İlk değer anı**: ilk düşük puan e-postası ya da ilk açılan yorum sayfası. Bu an
+4. **İlk değer anı**: ilk düşük puan e-postası ya da ilk yönlendirme. Bu an
    gelmezse `first-feedback-tips` ve `qr-not-downloaded` e-postaları devreye
    girer.
 5. **Ödeme**: deneme bitmeden paket seçimi (kartla, Türk lirası, otomatik
@@ -118,8 +119,9 @@ gerektirmemelidir.
 ## 6. Mesaj kuralları
 
 **Yap**
-- Akışı tek doğru biçimde anlat: puan ne olursa olsun sonraki ekran aynıdır;
-  yorum düğmesi ve işletmeye özel not.
+- Akışı tek doğru biçimde anlat: eşik ve üzerinde yorum sayfası; eşiğin
+  altında önce işletmeye özel geri bildirim, herkese açık bağlantı aynı
+  ekranda.
 - Davranışı yaz: "Buaze yorum silmez, gizlemez, değiştirmez; yorum karşılığı
   ödül vermez."
 - Doğrulanabilir bilgiler: 10 yorum platformu, 14 gün deneme, kredi kartı

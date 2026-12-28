@@ -50,7 +50,7 @@ const COPY = {
   tr: {
     connectTitle: "İşletmenizi Google'da bulun",
     connectBody:
-      'Adını yazın, listeden seçin. Puanınız hemen gelir, müşterileriniz bu işletmenin yorum sayfasını açabilir. Google hesabına giriş gerekmez.',
+      'Adını yazın, listeden seçin. Puanınız hemen gelir, yüksek puan veren müşteriye bu işletmenin yorum sayfası açılır. Google hesabına giriş gerekmez.',
     unmatched:
       "Google yorum linkiniz kayıtlı ama Google'daki işletmeyle eşleşmedi. İşletmenizi seçerseniz link otomatik güncellenir ve puanınızı hemen görürsünüz.",
     manualTitle: 'Google yorum linki',
@@ -73,7 +73,7 @@ const COPY = {
   en: {
     connectTitle: 'Find your business on Google',
     connectBody:
-      'Type its name and pick it from the list. Your rating appears right away, and your customers can open this listing’s review page. No Google sign-in needed.',
+      'Type its name and pick it from the list. Your rating appears right away, and customers who rate you highly get this listing’s review page. No Google sign-in needed.',
     unmatched:
       'Your Google review link is saved but not matched to a Google listing. Pick your business and the link updates automatically.',
     manualTitle: 'Google review link',

@@ -60,9 +60,9 @@ const COPY = {
       {
         title: 'Müşteri puan verir',
         body:
-          'Müşteri QR kodu okutur ve puan verir. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+          'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
         details: [
-          'Puan, yıldıza dokunulduğu anda kaydedilir',
+          'Eşik 4 ya da 5 yıldız olabilir',
           'Form, müşterinin tarayıcı diline göre Türkçe ya da İngilizce açılır',
           'KVKK aydınlatma ve açık rıza onayı; geri bildirim formunda kampanya izni sorulmaz',
         ],
@@ -78,12 +78,12 @@ const COPY = {
         ],
       },
     ],
-    sameScreenTitle: 'Neden her puanda aynı ekran açılır?',
-    sameScreenBody: [
-      'Google, yalnızca memnun müşterilerden yorum istemeyi yasaklar. Bu yüzden Buaze’de bir yıldız da beş yıldız da aynı ekrana gider: önce yorum düğmesi, altında size özel not alanı. Yorum sayfası kendiliğinden açılmaz, nerede yazacağına müşteri karar verir.',
+    thresholdTitle: 'Eşik ne işe yarar, ne yapmaz',
+    thresholdBody: [
+      'Eşik, yorum sayfasının hangi puanda kendiliğinden açılacağını belirler. Eşiğin altında puan veren müşteri de herkese açık yorum bağlantısını aynı ekranda görür ve istediği yere yorum yazabilir.',
       'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz.',
     ],
-    sameScreenLink: 'Google yorum kuralları ve Buaze akışı',
+    thresholdLink: 'Google yorum kuralları ve Buaze akışı',
     faqTitle: 'Kurulum ve kullanım hakkında',
     faqs: [
       {
@@ -99,8 +99,8 @@ const COPY = {
         a: 'Her şubeyi ayrı bir işletme olarak eklersiniz. Panelde işletmeler arasında tek tıkla geçer, işletmeler tablosunda son 30 günün yorum sayısını, puanını ve bağlantı durumunu yan yana görürsünüz.',
       },
       {
-        q: 'Yorum düğmesinin açtığı platformu sonradan değiştirebilir miyim?',
-        a: 'Evet. Varsayılan platformu panelden istediğiniz zaman değiştirebilirsiniz; QR kodlarınızı yeniden basmanız gerekmez.',
+        q: 'Eşiği sonradan değiştirebilir miyim?',
+        a: 'Evet. Eşiği panelden 4 ya da 5 yıldız olarak istediğiniz zaman değiştirebilirsiniz; QR kodlarınızı yeniden basmanız gerekmez.',
       },
     ],
     ctaTitle: 'Buaze’yi 14 gün ücretsiz deneyin',
@@ -138,9 +138,9 @@ const COPY = {
       {
         title: 'The customer gives a rating',
         body:
-          'The customer scans the QR code and gives a rating. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.',
+          'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
         details: [
-          'The rating is saved the moment a star is tapped',
+          'The threshold can be 4 or 5 stars',
           'The form opens in Turkish or English, following the browser language',
           'KVKK notice and explicit consent. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box',
         ],
@@ -156,12 +156,12 @@ const COPY = {
         ],
       },
     ],
-    sameScreenTitle: 'Why is the screen the same at every rating?',
-    sameScreenBody: [
-      'Google forbids asking only happy customers for reviews. So in Buaze one star and five stars lead to the same screen: the review button first, a private note to you below it. The review page never opens on its own; the customer decides where to write.',
+    thresholdTitle: 'What the threshold does, and what it does not',
+    thresholdBody: [
+      'The threshold sets the rating at which the review page opens on its own. A customer who rates below it still sees the public review link on the same screen and can post a review wherever they like.',
       'Buaze does not delete, hide or change reviews; it does not write fake reviews and offers no discount, gift or reward for a review.',
     ],
-    sameScreenLink: 'Google review rules and the Buaze flow',
+    thresholdLink: 'Google review rules and the Buaze flow',
     faqTitle: 'About setup and daily use',
     faqs: [
       {
@@ -177,8 +177,8 @@ const COPY = {
         a: 'Add each location as a separate business. You switch between businesses in one click, and the businesses table shows each one’s last 30 days of reviews, rating and link status side by side.',
       },
       {
-        q: 'Can I change the platform the review button opens later?',
-        a: 'Yes. You can change the default platform in the panel at any time; you do not need to reprint your QR codes.',
+        q: 'Can I change the threshold later?',
+        a: 'Yes. You can switch the threshold between 4 and 5 stars in the panel at any time; you do not need to reprint your QR codes.',
       },
     ],
     ctaTitle: 'Try Buaze free for 14 days',
@@ -246,14 +246,14 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
           ))}
         </ol>
 
-        <section aria-labelledby="hiw-same-screen-title" className={FEATURE_SECTION_Y}>
+        <section aria-labelledby="hiw-threshold-title" className={FEATURE_SECTION_Y}>
           <div className="rt-container">
             <div className="rt-panel">
-              <AnswerBlock id="hiw-same-screen-title" title={copy.sameScreenTitle} answer={copy.sameScreenBody[0]}>
-                <p>{copy.sameScreenBody[1]}</p>
+              <AnswerBlock id="hiw-threshold-title" title={copy.thresholdTitle} answer={copy.thresholdBody[0]}>
+                <p>{copy.thresholdBody[1]}</p>
                 <p>
                   <Link href={`${base}/google-compliance`} className="rt-link-arrow">
-                    {copy.sameScreenLink}
+                    {copy.thresholdLink}
                   </Link>
                 </p>
               </AnswerBlock>

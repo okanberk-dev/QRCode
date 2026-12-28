@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { canAccessRestaurant } from '@/lib/panel-access';
 import { readAll } from '@/lib/db-batch';
-import { OPENED_REVIEW_PAGE } from '@/lib/feedback-metrics';
 import { lastDaysWindow } from '@/lib/period-window';
 import { buildQrPerformance, parseQrPerformanceDays } from '@/lib/qr-performance';
 import { withServerTiming } from '@/lib/server-timing';
@@ -47,7 +46,7 @@ async function handleGET(req: NextRequest, { params }: { params: Promise<{ id: s
       }),
       prisma.feedback.groupBy({
         by: ['tableNumber'],
-        where: { ...feedbackWhere, ...OPENED_REVIEW_PAGE },
+        where: { ...feedbackWhere, redirected: true },
         _count: { _all: true },
       }),
       prisma.feedback.groupBy({

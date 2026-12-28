@@ -84,7 +84,7 @@ const COPY: Record<Locale, Copy> = {
         },
         {
           title: 'QR kodla müşteri puanı toplayın',
-          body: 'Buaze’deki QR kod müşteriye önce puan sorar. Puan ne olursa olsun sonraki ekran aynıdır: Google yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+          body: 'Buaze’deki QR kod müşteriye önce puan sorar: belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.',
         },
         {
           title: 'Profilinizi panelden takip edin',
@@ -170,7 +170,7 @@ const COPY: Record<Locale, Copy> = {
         },
         {
           title: 'Collect customer ratings with a QR code',
-          body: 'The Buaze QR code asks for a rating first. Whatever the rating, the next screen is the same: a review button for Google and a private note to you. The customer can use either, or both.',
+          body: 'The Buaze QR code asks for a rating first: at or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen.',
         },
         {
           title: 'Keep an eye on your profile in the panel',

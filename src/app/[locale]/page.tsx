@@ -43,12 +43,12 @@ const META = {
   tr: {
     title: 'QR kod ile Google yorum toplama ve geri bildirim',
     description:
-      'QR kodla geri bildirim ve Google yorumu toplayın. Müşteriniz puan verir, yorum yazar ya da size özel not bırakır. 14 gün ücretsiz deneyin.',
+      'QR kodla geri bildirim ve Google yorumu toplayın. Her müşteri yorum bağlantınızı görür; eşiğin altındaki puanlarda önce size yazabilir. 14 gün ücretsiz.',
   },
   en: {
     title: 'Collect Google reviews and feedback with QR codes',
     description:
-      'Collect feedback and Google reviews with QR codes. Customers rate you, post a review or leave you a private note. Free 14-day trial.',
+      'Collect feedback and Google reviews with QR codes. Every customer sees your review link; below your threshold, they can write to you first. Free 14-day trial.',
   },
 } as const;
 
