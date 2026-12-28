@@ -1397,6 +1397,13 @@
   }
 }
 
+/* A bar stuck to the bottom (wizard steps, unsaved changes) must not cover the
+ * field that takes the focus: the scrolling box keeps that much room. */
+:root:has(:is([data-wizard-bar], [data-save-bar]):not([hidden] *)),
+:root:has(:is([data-wizard-bar], [data-save-bar]):not([hidden] *)) :has(> #panel-main-content) {
+  scroll-padding-bottom: 100px;
+}
+
 /* ── Dock and menu (below 1024px) ───────────────────────────────────────
  * The daily pages share one white bar; a single black pill slides to the
  * page you are on. "Menü" is its own round

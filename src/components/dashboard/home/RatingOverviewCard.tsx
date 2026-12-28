@@ -87,14 +87,16 @@ export function RatingOverviewCard({
         </Link>
       </header>
 
-      {/* Phones: the average, then one row per count. From sm: four columns
-          that share the bottom line. */}
-      <dl className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
-        <div className="min-w-0 pb-5 sm:pb-0 sm:pr-5">
+      {/* By the card's own width, not the screen's (the side menu may be open):
+          narrow — the average, then one row per count; middle — the average
+          over three columns; wide — four columns that share the bottom line. */}
+      <div className="@container">
+      <dl className="flex flex-col @min-[440px]:grid @min-[440px]:grid-cols-3 @min-[620px]:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+        <div className="min-w-0 pb-5 @min-[440px]:col-span-3 @min-[620px]:col-span-1 @min-[620px]:pb-0 @min-[620px]:pr-5">
           {label(average)}
           {/* Whole number and decimal in one colour: in a rating the decimal
               is the part that moves. */}
-          <dd className="pn-num mt-1.5 text-[56px] leading-none text-pn-ink sm:text-[64px]">{average.value}</dd>
+          <dd className="pn-num mt-1.5 text-[56px] leading-none text-pn-ink @min-[440px]:text-[64px]">{average.value}</dd>
           <dd className="mt-3 flex min-h-[26px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-pn-muted">
             {average.change ? <ChangePill change={average.change} /> : average.caption}
             {average.change && <span>{comparedTo}</span>}
@@ -103,18 +105,19 @@ export function RatingOverviewCard({
         {stats.map((stat) => (
           <div
             key={stat.key}
-            className="flex min-h-[48px] min-w-0 items-center border-t border-pn-line sm:min-h-0 sm:flex-col sm:items-start sm:justify-end sm:border-l sm:border-t-0 sm:pl-4"
+            className="flex min-h-[48px] min-w-0 items-center border-t border-pn-line @min-[440px]:min-h-0 @min-[440px]:flex-col @min-[440px]:items-start @min-[440px]:justify-end @min-[440px]:border-l @min-[440px]:border-t-0 @min-[440px]:pl-4 @max-[620px]:[&:nth-child(2)]:border-l-0 @max-[620px]:[&:nth-child(2)]:pl-0"
           >
             {label(stat)}
-            <dd className="ml-auto text-[20px] font-medium leading-none text-pn-ink sm:ml-0 sm:mt-2 sm:text-[32px]">
+            <dd className="ml-auto text-[20px] font-medium leading-none text-pn-ink @min-[440px]:ml-0 @min-[440px]:mt-2 @min-[440px]:text-[32px]">
               <PanoNumber value={stat.value} locale={locale} />
             </dd>
-            <dd className="flex min-w-[84px] justify-end text-[13px] leading-snug text-pn-muted sm:mt-3 sm:min-h-[26px] sm:min-w-0 sm:justify-start">
+            <dd className="flex min-w-[84px] justify-end text-[13px] leading-snug text-pn-muted @min-[440px]:mt-3 @min-[440px]:min-h-[26px] @min-[440px]:min-w-0 @min-[440px]:justify-start">
               {stat.change ? <ChangePill change={stat.change} /> : stat.caption}
             </dd>
           </div>
         ))}
       </dl>
+      </div>
 
       <VolumeChart
         bare

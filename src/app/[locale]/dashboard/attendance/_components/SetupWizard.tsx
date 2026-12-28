@@ -126,9 +126,17 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
 
       <div hidden={step !== 0}>
         <WizardPanel title={w.hoursTitle} description={w.hoursLead} headingId="setup-hours" headingRef={(el) => void (headings.current[0] = el)}>
-          <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-            <HoursEditor locale={locale} value={week} onChange={setWeek} />
-            <GraceChoice locale={locale} value={grace} onChange={setGrace} className="max-lg:mt-5 max-lg:border-t max-lg:border-pn-line max-lg:pt-5 lg:pt-3" />
+          {/* Side by side only when the card itself is wide enough for the seven rows. */}
+          <div className="@container">
+            <div className="grid gap-x-14 @min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+              <HoursEditor locale={locale} value={week} onChange={setWeek} />
+              <GraceChoice
+                locale={locale}
+                value={grace}
+                onChange={setGrace}
+                className="mt-5 border-t border-pn-line pt-5 @min-[720px]:mt-0 @min-[720px]:border-t-0 @min-[720px]:pt-3"
+              />
+            </div>
           </div>
         </WizardPanel>
       </div>

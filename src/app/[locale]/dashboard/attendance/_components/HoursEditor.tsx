@@ -32,7 +32,8 @@ export function HoursEditor({
           const issue = dayIssue(day);
           return (
             <li key={name} className="py-1">
-              <div className="flex min-h-[44px] items-center gap-2">
+              {/* Too narrow for both: the times go under the day's name, never over it. */}
+              <div className="flex min-h-[44px] flex-wrap items-center gap-x-2">
                 {/* The day's name switches it too: a thumb-sized target. */}
                 <APSwitch
                   size="sm"
@@ -40,10 +41,10 @@ export function HoursEditor({
                   onChange={(open) => change(index, { open })}
                   ariaLabel={t.dayOpen(name)}
                   label={<span className={day.open ? '' : 'font-normal text-pn-muted'}>{name}</span>}
-                  className="min-h-[44px] min-w-0 flex-1"
+                  className="min-h-[44px] min-w-max flex-1"
                 />
                 {day.open ? (
-                  <span className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                  <span className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
                     <ClockField value={day.start} onChange={(start) => change(index, { start })} label={t.dayStart(name)} invalid={issue !== null} />
                     <span aria-hidden="true" className="text-pn-muted">
                       –

@@ -42,22 +42,24 @@ export default function Loading() {
         <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="bz-card min-w-0 p-5 sm:p-6">
             <SkBox className="mb-6 h-6 w-32" />
-            <div className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
-              <div className="pb-5 sm:pb-0 sm:pr-5">
+            <div className="@container">
+            <div className="flex flex-col @min-[440px]:grid @min-[440px]:grid-cols-3 @min-[620px]:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+              <div className="pb-5 @min-[440px]:col-span-3 @min-[620px]:col-span-1 @min-[620px]:pb-0 @min-[620px]:pr-5">
                 <SkBox className="h-[18px] w-24" />
-                <SkBox className="mt-2 h-14 w-28 sm:h-16" />
+                <SkBox className="mt-2 h-14 w-28 @min-[440px]:h-16" />
                 <SkBox className="mt-3 h-[26px] w-44 max-w-full rounded-full" />
               </div>
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="flex min-h-[48px] min-w-0 items-center justify-between gap-3 border-t border-pn-line sm:min-h-0 sm:flex-col sm:items-start sm:justify-end sm:gap-0 sm:border-l sm:border-t-0 sm:pl-4"
+                  className="flex min-h-[48px] min-w-0 items-center justify-between gap-3 border-t border-pn-line @min-[440px]:min-h-0 @min-[440px]:flex-col @min-[440px]:items-start @min-[440px]:justify-end @min-[440px]:gap-0 @min-[440px]:border-l @min-[440px]:border-t-0 @min-[440px]:pl-4 @max-[620px]:[&:nth-child(2)]:border-l-0 @max-[620px]:[&:nth-child(2)]:pl-0"
                 >
                   <SkBox className="h-[18px] w-20" />
-                  <SkBox className="h-5 w-10 sm:mt-2 sm:h-8" />
-                  <SkBox className="h-[26px] w-16 rounded-full sm:mt-3" />
+                  <SkBox className="h-5 w-10 @min-[440px]:mt-2 @min-[440px]:h-8" />
+                  <SkBox className="h-[26px] w-16 rounded-full @min-[440px]:mt-3" />
                 </div>
               ))}
+            </div>
             </div>
             <SkBox className="mt-6 h-[180px] w-full sm:h-[240px]" />
             <SkBox className="mt-2 h-[18px] w-48" />

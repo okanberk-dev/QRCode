@@ -132,8 +132,8 @@ export function ReplySettingsDialog({
           {error && <AlertBanner kind="warn">{error}</AlertBanner>}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Ton' : 'Tone'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-medium text-pn-muted">{isTr ? 'Ton' : 'Tone'}</span>
               <PulseSelect
                 value={settings.tone}
                 onChange={(v) => update('tone', v as GoogleReplySettings['tone'])}
@@ -142,11 +142,12 @@ export function ReplySettingsDialog({
                   { value: 'formal', label: isTr ? 'Resmi' : 'Formal' },
                 ]}
                 ariaLabel={isTr ? 'Ton' : 'Tone'}
+                className="w-full"
                 disabled={!canWrite}
               />
             </label>
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Uzunluk' : 'Length'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-medium text-pn-muted">{isTr ? 'Uzunluk' : 'Length'}</span>
               <PulseSelect
                 value={settings.length}
                 onChange={(v) => update('length', v as GoogleReplySettings['length'])}
@@ -156,11 +157,12 @@ export function ReplySettingsDialog({
                   { value: 'long', label: isTr ? 'Uzun' : 'Long' },
                 ]}
                 ariaLabel={isTr ? 'Uzunluk' : 'Length'}
+                className="w-full"
                 disabled={!canWrite}
               />
             </label>
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-medium text-pn-muted">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
               <PulseSelect
                 value={settings.addressForm}
                 onChange={(v) => update('addressForm', v as GoogleReplySettings['addressForm'])}
@@ -169,6 +171,7 @@ export function ReplySettingsDialog({
                   { value: 'sen', label: isTr ? 'Sen' : 'Sen (informal)' },
                 ]}
                 ariaLabel={isTr ? 'Hitap şekli' : 'Address form'}
+                className="w-full"
                 disabled={!canWrite}
               />
             </label>
@@ -182,8 +185,8 @@ export function ReplySettingsDialog({
             sublabel={isTr ? 'Google’da görünen ilk ad kullanılır, soyadı asla.' : 'Uses the first name shown on Google, never the surname.'}
           />
 
-          <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'İmza' : 'Signature'}</span>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-pn-muted">{isTr ? 'İmza' : 'Signature'}</span>
             <input
               className="bz-input text-[16px] sm:text-[14px]"
               value={settings.signature}
@@ -194,8 +197,8 @@ export function ReplySettingsDialog({
             />
           </label>
 
-          <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yasaklı ifadeler' : 'Banned phrases'}</span>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-pn-muted">{isTr ? 'Yasaklı ifadeler' : 'Banned phrases'}</span>
             <textarea
               className="bz-input min-h-[88px] text-[16px] sm:text-[14px]"
               value={banned}
@@ -206,7 +209,7 @@ export function ReplySettingsDialog({
               placeholder={isTr ? 'Her satıra bir ifade (ör. indirim, ücretsiz)' : 'One phrase per line (e.g. discount, free)'}
               disabled={!canWrite}
             />
-            <span className="block text-[12px] text-pn-muted">
+            <span className="mt-1 block text-[12px] text-pn-muted">
               {isTr
                 ? `En çok ${MAX_BANNED_PHRASES} ifade. Bu ifadeleri içeren yanıt gönderilmez; AI da kullanmaz.`
                 : `Up to ${MAX_BANNED_PHRASES} phrases. A reply containing them cannot be sent; the AI avoids them too.`}

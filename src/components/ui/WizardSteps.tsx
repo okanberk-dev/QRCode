@@ -414,6 +414,9 @@ export const WIZARD_NEXT_CLASS =
  * every width (inside a card). `modal`: pinned to the bottom of a Modal body
  * (px-6 / sm:px-7). `inline`: a plain row at the end of a card.
  *
+ * From 640px the `page` bar stands on a strip of the page's own colour: the
+ * rows that scroll under it fade out instead of showing up again below it.
+ *
  * `page` and `float` replace the phone tab bar while they are shown (pano.css
  * `[data-wizard-bar]`), so a wizard inside a hidden tab must sit under `hidden`.
  */
@@ -436,13 +439,17 @@ export function WizardFooter({
       ? 'sticky bottom-0 z-20 -mx-6 -mb-5 border-t border-pn-line bg-white px-6 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:-mx-7 sm:px-7 sm:pb-4'
       : variant === 'inline'
         ? 'mt-6 border-t border-pn-line pt-4'
-        : 'sticky bottom-0 z-30 -mx-4 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:bottom-3 sm:mx-0 sm:rounded-[28px] sm:border-0 sm:p-2 sm:shadow-[0_14px_36px_-16px_rgba(17,17,16,0.28)]';
+        : 'sticky bottom-0 z-30 -mx-4 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:mx-0 sm:border-0 sm:bg-pn-canvas sm:p-0 sm:pb-3 sm:before:pointer-events-none sm:before:absolute sm:before:inset-x-0 sm:before:bottom-full sm:before:h-5 sm:before:bg-gradient-to-t sm:before:from-pn-canvas sm:before:to-transparent';
+  // The white pill itself (`page` from 640px; the other variants are their own box).
+  const pill = variant === 'page' ? 'sm:rounded-[28px] sm:bg-white sm:p-2 sm:shadow-[0_14px_36px_-16px_rgba(17,17,16,0.28)]' : undefined;
   return (
     // `data-wizard-bar`: on phones the panel's tab bar steps aside while this bar is on
     // screen (pano.css); it used to cover the buttons.
     <div data-wizard-bar={variant === 'page' || variant === 'float' ? '' : undefined} className={`${shell} ${className}`}>
-      {top && <div className={`mb-2.5 sm:mb-2 ${variant === 'float' ? 'px-2 pt-1' : 'sm:px-2 sm:pt-1'}`}>{top}</div>}
-      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">{children}</div>
+      <div className={pill}>
+        {top && <div className={`mb-2.5 sm:mb-2 ${variant === 'float' ? 'px-2 pt-1' : 'sm:px-2 sm:pt-1'}`}>{top}</div>}
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">{children}</div>
+      </div>
     </div>
   );
 }
@@ -546,7 +553,7 @@ export function WizardFooterSkeleton({ buttons = 2 }: { buttons?: number }) {
     <div
       aria-hidden="true"
       data-wizard-bar=""
-      className="-mx-4 flex items-center gap-2 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:mx-0 sm:rounded-[28px] sm:border-0 sm:p-2"
+      className="-mx-4 flex items-center gap-2 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:mx-0 sm:mb-3 sm:rounded-[28px] sm:border-0 sm:p-2"
     >
       <div className="h-11 flex-1 rounded-full bg-pn-line sm:w-28 sm:flex-none" />
       <div className="hidden flex-1 sm:block" />

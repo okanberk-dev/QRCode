@@ -49,7 +49,8 @@ const COPY = {
  * whatever the (collapsible) sidebar width is, and because it is in flow
  * it reserves its own space, so nothing is hidden behind it. Below lg it
  * floats above the shell's floating bottom nav (`--dash-bottom-nav-h`,
- * which already carries the safe-area inset; 0 from lg up).
+ * which already carries the safe-area inset; 0 from lg up). From lg it stands
+ * on a strip of the page colour, so rows do not show up again below it.
  *
  * - Cmd/Ctrl+S → preventDefault + onSave.
  * - `beforeunload` → standard browser prompt while dirty.
@@ -115,9 +116,10 @@ export function UnsavedChangesBar({
       role="region"
       aria-live="polite"
       aria-label={copy.region}
+      data-save-bar={visible ? "" : undefined}
       className={
         visible
-          ? "sticky bottom-[calc(var(--dash-bottom-nav-h,96px)+12px)] z-30 pt-1 lg:bottom-4 bz-fade-in"
+          ? "sticky bottom-[calc(var(--dash-bottom-nav-h,96px)+12px)] z-30 pt-1 bz-fade-in lg:bottom-0 lg:bg-pn-canvas lg:pb-4 lg:before:pointer-events-none lg:before:absolute lg:before:inset-x-0 lg:before:bottom-full lg:before:h-5 lg:before:bg-gradient-to-t lg:before:from-pn-canvas lg:before:to-transparent"
           : undefined
       }
     >

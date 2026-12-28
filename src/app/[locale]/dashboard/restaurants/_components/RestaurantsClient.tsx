@@ -497,7 +497,7 @@ export default function RestaurantsClient({
         <button
           type="button"
           onClick={() => toggleSort(key)}
-          className={`-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${activeSort ? 'text-pn-ink' : ''}`}
+          className={`-mx-1 inline-flex items-center gap-1 rounded px-1 text-left py-0.5 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${activeSort ? 'text-pn-ink' : ''}`}
         >
           {label}
           <Icon size={12} aria-hidden="true" className={activeSort ? '' : 'opacity-50'} />
@@ -519,6 +519,7 @@ export default function RestaurantsClient({
         <span className="flex min-w-0 items-center gap-2">
           <Link
             href={`/${locale}/dashboard/restaurants/${restaurant.id}`}
+            title={restaurant.name}
             className="block truncate rounded-[6px] text-[15px] font-medium text-pn-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
           >
             {restaurant.name}
@@ -625,9 +626,11 @@ export default function RestaurantsClient({
         </div>
       ) : (
         <>
-          {/* Desktop table (§23.6 — card list below lg). */}
-          <div className="bz-card hidden overflow-x-auto lg:block">
-            <table className="bz-table">
+          {/* Table or cards by the width there is, not by the screen: the open
+              side menu used to push the row menu out of the table. */}
+          <div className="@container">
+          <div className="bz-card hidden overflow-x-auto @min-[860px]:block">
+            <table className="bz-table @max-[1040px]:[&_th]:whitespace-normal [&_:is(td,th)]:px-2.5 @min-[1040px]:[&_:is(td,th)]:px-4 [&_:is(td,th):first-child]:pl-4">
               <thead>
                 <tr>
                   {sortHeader('name', isTr ? 'İşletme' : 'Business')}
@@ -635,7 +638,7 @@ export default function RestaurantsClient({
                   {sortHeader('rating', isTr ? 'Ortalama' : 'Average')}
                   {sortHeader('unread', isTr ? 'Düşük puan' : 'Low ratings')}
                   <th scope="col">{isTr ? 'Yorum sayfaları' : 'Review pages'}</th>
-                  <th scope="col" className="hidden xl:table-cell">
+                  <th scope="col" className="hidden @min-[1160px]:table-cell">
                     {isTr ? 'Son puan' : 'Last rating'}
                   </th>
                   <th scope="col" className="text-right">
@@ -649,12 +652,12 @@ export default function RestaurantsClient({
                   if (!restaurant) return null;
                   return (
                     <tr key={row.id} className={!row.isActive ? 'text-pn-muted' : undefined}>
-                      <td className="max-w-[300px]">{nameCell(restaurant)}</td>
-                      <td>{activity(row, 'w-[120px]')}</td>
+                      <td className="w-full max-w-0">{nameCell(restaurant)}</td>
+                      <td>{activity(row, 'w-[88px] @min-[1040px]:w-[120px]')}</td>
                       <td>{rating(row.avgRating30d)}</td>
                       <td>{lowCell(row)}</td>
                       <td>{platformCell(row)}</td>
-                      <td className="hidden whitespace-nowrap text-[13px] text-pn-muted xl:table-cell">
+                      <td className="hidden whitespace-nowrap text-[13px] text-pn-muted @min-[1160px]:table-cell">
                         {row.lastFeedbackAt ? formatRelativeTime(row.lastFeedbackAt, locale, nowMs) : '—'}
                       </td>
                       <td>
@@ -670,8 +673,7 @@ export default function RestaurantsClient({
             </table>
           </div>
 
-          {/* Mobile / tablet cards. */}
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden" role="list">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 @min-[860px]:hidden" role="list">
             {visible.map((row) => {
               const restaurant = byId.get(row.id);
               if (!restaurant) return null;
@@ -701,6 +703,7 @@ export default function RestaurantsClient({
               );
             })}
           </ul>
+          </div>
           {statusFilter === 'passive' && visible.some((row) => byId.get(row.id)?.suspendedByAdmin) && (
             <p className="px-1 text-[13px] leading-[1.5] text-pn-muted">{suspendedByAdminMessage(locale)}</p>
           )}
