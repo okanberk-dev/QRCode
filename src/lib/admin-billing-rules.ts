@@ -35,6 +35,25 @@ export function adminFreePlanSubscriptionRefusal(
   return 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz kullanıma almak için önce faturalandırmada aboneliği iptal edin.';
 }
 
+/** Error code when an admin picks "Aylık" / "Yıllık" without a package. */
+export const PLAN_NEEDS_PACKAGE = 'plan_needs_package';
+
+/**
+ * "Aylık" and "Yıllık" are payment periods, not packages. Set alone, the owner
+ * read "Yıllık, etkin" in Faturalama and "no active plan" in Modüller, with
+ * every module left on (src/lib/account-status.ts). True when the save would
+ * leave a running monthly / yearly period without a package; a row that was
+ * already like that can still be saved unchanged (address, note, amount).
+ */
+export function needsPackage(
+  next: { plan: string | null | undefined; status: string | null | undefined; subscriptionPlanId: string | null | undefined },
+  before: { plan: string | null; subscriptionPlanId: string | null } | null | undefined,
+): boolean {
+  if (next.plan !== 'monthly' && next.plan !== 'yearly') return false;
+  if (next.subscriptionPlanId || next.status === 'canceled') return false;
+  return !(before && before.plan === next.plan && !before.subscriptionPlanId);
+}
+
 /** Extra businesses typed in the admin form → whole number ≥ 0 (anything else → 0). */
 export function parseAdminExtras(value: string | number | null | undefined): number {
   const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : 0;

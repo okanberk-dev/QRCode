@@ -6,11 +6,13 @@ import { hasPermission } from '@/lib/rbac';
 import { loadAdminMemberDetail } from '@/lib/admin-member-detail';
 import {
   ADMIN_FREE_PLAN_REFUSED,
+  PLAN_NEEDS_PACKAGE,
   adminFreePlanSubscriptionRefusal,
   isMoveToFreePlan,
 } from '@/lib/admin-billing-rules';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
-import { applyModuleSwitchesInTx, isPaidUserPlan, openMembershipModules } from '@/lib/plan-modules';
+import { ASSIGNABLE_PLANS } from '@/lib/admin-members';
+import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
 // GET /api/admin/members/[id] — full detail for the member detail page.
@@ -58,7 +60,6 @@ export async function PUT(
     const body = await req.json();
     const { plan, isActive, trialEndsAt } = body;
 
-    const validPlans = ['trial', 'monthly', 'yearly', 'free'];
     const data: Prisma.UserUpdateInput = {};
 
     // Capture before-state for the audit payload so we can diff later if
@@ -71,7 +72,14 @@ export async function PUT(
     // The quick edit re-sends the current plan on every save: an unchanged
     // plan (for example 'expired', which an admin cannot pick) is left alone.
     if (plan !== undefined && plan !== before?.plan) {
-      if (!validPlans.includes(plan)) {
+      // A paid plan is a package with a period: Faturalandırma sets both.
+      if (plan === 'monthly' || plan === 'yearly') {
+        return NextResponse.json(
+          { error: 'Aylık ya da yıllık için Faturalandırma penceresinden paket seçin.', code: PLAN_NEEDS_PACKAGE },
+          { status: 400 },
+        );
+      }
+      if (!(ASSIGNABLE_PLANS as readonly unknown[]).includes(plan)) {
         return NextResponse.json({ error: 'Geçersiz plan değeri' }, { status: 400 });
       }
       data.plan = plan;
@@ -131,12 +139,6 @@ export async function PUT(
     }
     const user = outcome.user;
     for (const slug of outcome.slugs) revalidatePublicMenu(slug);
-    // A paid plan set here has no package: what every membership includes opens all the same.
-    if (data.plan !== undefined && isPaidUserPlan(user.plan)) {
-      await openMembershipModules(id).catch((err) =>
-        console.error('[MEMBERS PUT] membership modules not opened', { userId: id, error: (err as Error).name }),
-      );
-    }
 
     // Force-logout the owner when the admin flips them to inactive.
     // Without this the owner's existing user_token cookie keeps working

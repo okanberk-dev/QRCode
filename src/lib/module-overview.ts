@@ -15,6 +15,8 @@
  * - Active card-paid package: in the package → `included`; otherwise
  *   `not_sold`.
  * - Active manual (admin-billed) package: `included`, or `not_sold` + write to us.
+ * - Opened by our team without a package (`account: 'unassigned'`): there is
+ *   no plan to be "in", so every module that is on reads `active`.
  * - Package paid during the trial (User.trialEndsAt still ahead): the package
  *   starts at the trial end, so `isTrial` stays true and the modules outside
  *   it are `trial` ("on until the trial ends; then …").
@@ -49,7 +51,8 @@ import { buildAddonsPayload } from '@/lib/billing/addon-offers';
 import { buildModuleBasket, type BasketPlan, type ModuleBasket } from '@/lib/module-basket';
 import { contactSalesPlan, formatMonthlyPrice, inEveryPlan, joinPlanNames, plansByPrice, plansFor } from '@/lib/plan-offer';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
-import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { FREE_TIER } from '@/lib/free-tier';
+import { accountStanding, type AccountStatus } from '@/lib/account-status';
 import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 
 export type ModuleRowStatus =
@@ -92,11 +95,8 @@ export interface ModuleOverviewRow {
 
 export type ModuleOverviewRole = 'owner' | 'team' | 'viewer';
 
-/**
- * Where the account stands: on the trial, on free use, paying by card, a card
- * payment that failed (grace period), billed by us, or with nothing running.
- */
-export type ModuleOverviewAccount = 'trial' | 'free' | 'card' | 'past_due' | 'contract' | 'none';
+/** Where the account stands (src/lib/account-status.ts, the same answer as Faturalama). */
+export type ModuleOverviewAccount = AccountStatus;
 
 export interface ModuleOverview {
   role: ModuleOverviewRole;
@@ -179,7 +179,18 @@ export interface ModuleOverviewInput {
 }
 
 type Locale = 'tr' | 'en';
+/** What opens modules: the trial, a package paid by card, one we bill, or nothing. */
 type AccountKind = 'trial' | 'card' | 'manual' | 'none';
+
+const KIND: Record<AccountStatus, AccountKind> = {
+  trial: 'trial',
+  card: 'card',
+  past_due: 'card',
+  contract: 'manual',
+  free: 'none',
+  unassigned: 'none',
+  none: 'none',
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -238,23 +249,6 @@ function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
-}
-
-/** Same precedence as /api/billing/summary and /api/billing/plan-context. */
-function accountKind(input: ModuleOverviewInput, now: Date): { kind: AccountKind; trialEnd: Date | null; isFree: boolean } {
-  const sub = input.subscription;
-  const userPlan = input.user?.plan ?? null;
-  const isFree = userPlan === FREE_PLAN && sub?.status !== 'active';
-  const planKey = isFree ? FREE_PLAN : sub?.plan ?? userPlan ?? 'trial';
-  const trialEnd = toDate(sub?.trialEndsAt ?? input.user?.trialEndsAt ?? null);
-  if (planKey === 'trial') {
-    // No end date stored: still the onboarding trial (the panel keeps it open).
-    return { kind: !trialEnd || trialEnd.getTime() > now.getTime() ? 'trial' : 'none', trialEnd, isFree };
-  }
-  if (!isFree && sub && (sub.status === 'active' || sub.status === 'past_due')) {
-    return { kind: sub.source === 'paynkolay' ? 'card' : 'manual', trialEnd: null, isFree };
-  }
-  return { kind: 'none', trialEnd: null, isFree };
 }
 
 function perMonth(locale: Locale): string {
@@ -434,7 +428,8 @@ const OWNER_CHOOSES: Record<Locale, string> = {
 export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview {
   const { locale } = input;
   const now = input.now ?? new Date();
-  const { kind, trialEnd, isFree } = accountKind(input, now);
+  const { status: account, trialEnd } = accountStanding({ user: input.user, subscription: input.subscription, now });
+  const kind = KIND[account];
   const isOwner = input.role === 'owner';
 
   // Paid package: what it includes and which add-ons it holds.
@@ -594,7 +589,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
   const planName =
     kind === 'card' || kind === 'manual'
       ? current?.name ?? null
-      : isFree
+      : account === 'free'
         ? locale === 'tr'
           ? FREE_TIER.nameTr
           : FREE_TIER.nameEn
@@ -605,16 +600,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
 
   return {
     role: input.role,
-    account:
-      kind === 'manual'
-        ? 'contract'
-        : kind === 'card'
-          ? input.subscription?.status === 'past_due'
-            ? 'past_due'
-            : 'card'
-          : kind === 'none' && isFree
-            ? 'free'
-            : kind,
+    account,
     isTrial,
     trialDaysLeft,
     planName,

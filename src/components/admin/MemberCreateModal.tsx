@@ -19,13 +19,14 @@ const ERROR_LABELS: Record<string, string> = {
   invalid_email: 'Geçerli bir email adresi girin.',
   invalid_name: 'İsim 200 karakteri aşamaz.',
   email_taken: 'Bu email adresi zaten kayıtlı.',
+  plan_needs_package: 'Ücretli paket hesap açıldıktan sonra Faturalandırma penceresinden seçilir.',
   forbidden: 'Yetkisiz erişim.',
 };
 
 export default function MemberCreateModal({ onClose, onCreated }: MemberCreateModalProps) {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
-  const [plan, setPlan] = useState<'trial' | 'monthly' | 'yearly' | 'free'>('trial');
+  const [plan, setPlan] = useState<'trial' | 'free'>('trial');
   const [locale, setLocale] = useState<'tr' | 'en'>('tr');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -190,10 +191,11 @@ export default function MemberCreateModal({ onClose, onCreated }: MemberCreateMo
                 className="bz-input w-full"
               >
                 <option value="trial">Deneme (14 gün)</option>
-                <option value="monthly">Aylık</option>
-                <option value="yearly">Yıllık</option>
                 <option value="free">Ücretsiz</option>
               </select>
+              <p className="text-[12px] leading-[1.5] text-pn-muted">
+                Ücretli paketi hesabı açtıktan sonra Faturalandırma penceresinden seçersiniz.
+              </p>
             </div>
             <div className="space-y-1.5">
               <label className="text-[13px] font-medium text-pn-muted">Panel dili</label>

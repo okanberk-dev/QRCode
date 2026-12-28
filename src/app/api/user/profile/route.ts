@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { accountStanding } from '@/lib/account-status';
 import bcrypt from 'bcryptjs';
 import { BCRYPT_COST } from '@/lib/bcrypt-config';
 import { getPanelActorFromRequest, getUserFromRequest } from '@/lib/auth';
@@ -53,6 +54,28 @@ async function handleGET(req: NextRequest) {
       return NextResponse.json({ error: 'Kullanıcı bulunamadı' }, { status: 404 });
     }
 
+    // What "Üyelik" reads: the package's name, never the bare plan label
+    // (src/lib/account-status.ts). A team seat has no plan of its own.
+    const subscription =
+      user.role === 'team_member'
+        ? null
+        : await prisma.billingSubscription.findUnique({
+            where: { userId: user.id },
+            select: {
+              plan: true,
+              status: true,
+              source: true,
+              subscriptionPlanId: true,
+              trialEndsAt: true,
+              subscriptionPlan: { select: { nameTr: true, nameEn: true } },
+            },
+          });
+    const membership = {
+      status: accountStanding({ user, subscription }).status,
+      nameTr: subscription?.subscriptionPlan?.nameTr ?? null,
+      nameEn: subscription?.subscriptionPlan?.nameEn ?? null,
+    };
+
     // User.role='team_member' ise TeamMember.role'ü de döndür — frontend
     // role-based UI gate'leri için (viewer butonları disabled vb.). Diğer
     // rol'lerde (restaurant_owner) `teamRole` null kalır; UI tüm yetkileri
@@ -71,7 +94,7 @@ async function handleGET(req: NextRequest) {
     // partition) + 60s fresh + 5dk SWR (mutation rare; profile edit
     // owner günlük flow değil). §38.100 paterni reuse.
     return NextResponse.json(
-      { ...user, teamRole },
+      { ...user, teamRole, membership },
       {
         headers: {
           'Cache-Control': 'private, s-maxage=60, stale-while-revalidate=300',

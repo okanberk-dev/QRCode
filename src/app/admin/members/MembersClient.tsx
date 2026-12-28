@@ -859,7 +859,8 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
             <div className="space-y-2">
               <label className="text-[13px] font-medium text-pn-muted">Plan</label>
               <div className="grid grid-cols-2 gap-2">
-                {(['trial', 'monthly', 'yearly', 'free'] as const).map((p) => (
+                {/* A paid plan needs a package (Faturalandırma); the current label stays selectable. */}
+                {[...new Set([editingMember.plan, 'trial', 'free'])].map((p) => (
                   <button
                     key={p}
                     type="button"
@@ -874,6 +875,20 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                   </button>
                 ))}
               </div>
+              <p className="text-[12px] leading-[1.5] text-pn-muted">
+                Ücretli paket atamak için{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBillingMember(editingMember);
+                    setEditingMember(null);
+                  }}
+                  className="font-medium text-pn-ink underline underline-offset-2"
+                >
+                  Faturalandırma
+                </button>{' '}
+                penceresini açın.
+              </p>
             </div>
 
             {/* Trial End Date */}

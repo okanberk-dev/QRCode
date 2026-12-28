@@ -110,6 +110,7 @@ const ERROR_LABELS: Record<string, string> = {
   invalid_admin_notes: 'Admin notu 2000 karakteri aşamaz.',
   invalid_extra_businesses: 'Ek işletme 0 ile 1000 arasında bir tam sayı olmalı.',
   free_plan_refused: 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz kullanıma almak için önce aboneliği iptal edin.',
+  plan_needs_package: 'Aylık ya da yıllık için önce yukarıdan bir paket seçin.',
   forbidden: 'Yetkisiz erişim.',
   user_not_found: 'Kullanıcı bulunamadı.',
 };

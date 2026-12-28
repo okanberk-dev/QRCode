@@ -110,6 +110,15 @@ export const BILLING_COPY = {
   'hero.periodEnd': { tr: 'Süre bitişi: {date}', en: 'Period ends: {date}' },
   'hero.nextBill': { tr: 'Bir sonraki fatura: {date}', en: 'Next bill: {date}' },
   'hero.noRenewal': { tr: 'Bitiş tarihi yok', en: 'No renewal scheduled' },
+  // An account our team opened without a package (src/lib/account-status.ts).
+  'hero.unassigned': {
+    tr: 'Açık olan modülleri ekibimiz açtı. Bitiş tarihi yok.',
+    en: 'Our team turned your modules on. There is no end date.',
+  },
+  'hero.unassignedUntil': {
+    tr: 'Açık olan modülleri ekibimiz açtı. Bir sonraki fatura: {date}',
+    en: 'Our team turned your modules on. Next bill: {date}',
+  },
   'price.perMonth': { tr: '/ ay', en: '/ mo' },
   'price.perYear': { tr: '/ yıl', en: '/ yr' },
 

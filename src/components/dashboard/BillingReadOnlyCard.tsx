@@ -14,6 +14,7 @@ import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
 import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import { PLAN_LABELS } from '@/lib/constants';
+import { UNASSIGNED_PLAN } from '@/lib/account-status';
 import { FREE_TIER } from '@/lib/free-tier';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { canAddExtraBusiness, planExtrasCopy } from '@/components/dashboard/billing/plan-extras';
@@ -177,10 +178,15 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   // Free plan (CLAUDE.md §15.2): an ended trial or card period moved the owner
   // to it; a stale subscription row may still name the old paid plan.
   const isFree = summary?.status === 'free';
+  // Opened by our team without a package: no plan name, no period (the
+  // Modüller page says the same, src/lib/account-status.ts).
+  const isUnassigned = summary?.status === 'unassigned';
   const modulesOn = new Set(Array.isArray(summary?.modulesOn) ? summary.modulesOn : []);
   const planName = summary
     ? isFree
       ? (isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn)
+      : isUnassigned
+      ? UNASSIGNED_PLAN[isTr ? 'tr' : 'en']
       : (summary.tier?.name ?? PLAN_LABELS[summary.plan]?.[isTr ? 'tr' : 'en'] ?? summary.planLabel)
     : isTr ? 'Deneme' : 'Trial';
   const [notice, setNotice] = useState<{ kind: 'success' | 'danger'; message: string } | null>(null);
@@ -325,7 +331,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         { label: billingText('usage.team', locale), used: usage.teamCount, limit: null },
       ]
     : [];
-  const isTrial = summary?.status === 'trial' || summary?.plan === 'trial';
+  const isTrial = summary?.status === 'trial';
   const status = summary?.status ?? 'active';
   // Franchise (contact sales, CLAUDE.md §15.2): renewed through a meeting, not by card.
   const onContactPlan = !isFree && summary?.tier?.contactSales === true;
@@ -462,6 +468,10 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             <p className="mt-4 text-[13px] text-pn-muted">
               {isTrial
                 ? billingText('hero.trialPick', locale)
+                : isUnassigned
+                ? summary?.renewsAt
+                  ? billingText('hero.unassignedUntil', locale, { date: dateFormat(summary.renewsAt) })
+                  : billingText('hero.unassigned', locale)
                 : summary?.renewsAt
                   ? billingText(paidByCard ? 'hero.periodEnd' : 'hero.nextBill', locale, { date: dateFormat(summary.renewsAt) })
                   : billingText('hero.noRenewal', locale)}

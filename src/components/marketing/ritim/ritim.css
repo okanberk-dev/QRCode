@@ -576,6 +576,8 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
 .rt-stepper button:disabled { color: #a3a3a3; cursor: not-allowed; }
 .rt-stepper output { min-width: 2.4ch; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rt-plan__pay { display: grid; gap: 14px; }
+/* Oturumlu sahibe: bu pakete geçince kapanacak modüller. */
+.rt-plan__off { font-size: 15px; line-height: 23px; color: var(--rt-ink-900); text-wrap: pretty; }
 .rt-plan__total { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-top: 1px solid var(--rt-ink-900); padding: 20px 0 6px; font-size: 17px; line-height: 24px; }
 .rt-plan__total > span small { display: block; font-size: 14px; line-height: 21px; color: var(--rt-ink-500); }
 .rt-plan__total strong { font-family: var(--rt-font-display); font-weight: 500; font-size: 40px; line-height: 42px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

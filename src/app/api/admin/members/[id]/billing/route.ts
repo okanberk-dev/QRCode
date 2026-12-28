@@ -5,8 +5,10 @@ import { getAdminFromRequest } from '@/lib/auth';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
 import {
   ADMIN_FREE_PLAN_REFUSED,
+  PLAN_NEEDS_PACKAGE,
   adminFreePlanSubscriptionRefusal,
   isMoveToFreePlan,
+  needsPackage,
 } from '@/lib/admin-billing-rules';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
@@ -274,6 +276,16 @@ export async function PUT(
 
   // ── Upsert + audit (single transaction) ──
   const before = await prisma.billingSubscription.findUnique({ where: { userId } });
+
+  const refused = needsPackage(
+    {
+      plan: plan ?? before?.plan,
+      status: status ?? before?.status ?? 'active',
+      subscriptionPlanId: subscriptionPlanId !== undefined ? subscriptionPlanId : before?.subscriptionPlanId,
+    },
+    before,
+  );
+  if (refused) return NextResponse.json({ error: PLAN_NEEDS_PACKAGE }, { status: 400 });
 
   // The card billing anchor day (billing spec §11.1) describes the current period end, plan and cycle. An admin
   // change of any of them leaves it stale, so it is cleared; the next card payment derives a fresh one.

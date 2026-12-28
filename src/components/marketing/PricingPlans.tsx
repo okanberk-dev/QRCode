@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { FRANCHISE_CONTACT_PATH, businessCountLabel, extraBusinessYearlyPrice } from '@/lib/plan-catalog';
-import { effectiveMonthlyPrice, extrasNeeded, formatMoney } from '@/lib/plan-offer';
+import { effectiveMonthlyPrice, extrasNeeded, formatMoney, planIncludes } from '@/lib/plan-offer';
+import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
 
@@ -38,6 +39,7 @@ const COPY = {
     toPanel: 'Panele dönün',
     teamNote: 'Ödemeyi hesap sahibi yapar.',
     contractNote: 'Paketinizi ve ödemenizi ekibimiz düzenliyor.',
+    turnsOff: (names: string) => `Bu pakete geçince kapanır: ${names}. Verileri silinmez.`,
     tooSmall: (owned: number, max: number) => `${owned} işletmeniz var; bu paket en çok ${max} işletme kapsar`,
     businessCount: 'İşletme sayısı',
     fewer: 'Bir işletme azalt',
@@ -82,6 +84,7 @@ const COPY = {
     toPanel: 'Back to your panel',
     teamNote: 'Only the account owner can pay.',
     contractNote: 'Our team arranges your plan and payment.',
+    turnsOff: (names: string) => `Turns off with this plan: ${names}. The data is kept.`,
     tooSmall: (owned: number, max: number) =>
       `You have ${owned} businesses; this plan covers ${max === 1 ? '1 business' : `up to ${max}`}`,
     businessCount: 'Businesses',
@@ -339,6 +342,11 @@ export default function PricingPlans({ locale, plans, lira }: Props) {
           // Same rule as the checkout route (?payment=plan_too_small).
           const tooSmall = ownerMode && needed == null;
           const tooSmallId = `plan-${p.id}-too-small`;
+          // What the owner uses now and this plan does not have (same list as
+          // the plan choice in the panel).
+          const turnsOff = ownerMode && !contract
+            ? PLAN_MODULES.filter((m) => auth.account?.modulesOn.includes(m.key) && !planIncludes(p, m.key)).map((m) => m[locale])
+            : [];
           const primaryClass = `rt-btn rt-btn--block ${p.isFeatured ? 'rt-btn--primary' : 'rt-btn--solid'}`;
           const contactLabel = yearly ? copy.yearlyContact : copy.contactFallback;
 
@@ -447,6 +455,7 @@ export default function PricingPlans({ locale, plans, lira }: Props) {
                 ) : null}
 
                 <div className="rt-plan__pay">
+                  {turnsOff.length > 0 ? <p className="rt-plan__off">{copy.turnsOff(turnsOff.join(', '))}</p> : null}
                   {canAddBusinesses ? (
                     <div className="rt-plan__total" aria-live="polite">
                       <span>

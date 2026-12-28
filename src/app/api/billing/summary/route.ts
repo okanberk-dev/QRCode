@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { resolveOwnerUserId } from '@/lib/panel-access';
 import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
+import { UNASSIGNED_PLAN, accountStanding } from '@/lib/account-status';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
 import { FREE_PLAN, FREE_TIER, freeTierCoveredBusinesses } from '@/lib/free-tier';
 import { MODULE_SWITCH_SELECT, modulesOnInUse, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
@@ -75,10 +76,10 @@ async function handleGET(req: NextRequest) {
 
   if (!user) return NextResponse.json({ error: 'user_not_found' }, { status: 404 });
 
-  // BillingSubscription is source of truth once present; fall back to User.plan
-  // for trial users who haven't hit checkout yet.
-  // Free plan (CLAUDE.md §15.2): an ended trial or card period moved the owner to it.
-  const isFree = user.plan === FREE_PLAN && subscription?.status !== 'active';
+  // Where the account stands: one answer for this card and the Modüller page
+  // (src/lib/account-status.ts).
+  const account = accountStanding({ user, subscription }).status;
+  const isFree = account === 'free';
   const plan = isFree ? FREE_PLAN : subscription?.plan ?? user.plan ?? 'trial';
   const locale = user.locale === 'en' ? 'en' : 'tr';
   // §15.2 canonical billing label öncelik: gerçek tier ismi (Starter/Growth/Pro)
@@ -93,6 +94,8 @@ async function handleGET(req: NextRequest) {
     ? locale === 'en'
       ? FREE_TIER.nameEn
       : FREE_TIER.nameTr
+    : account === 'unassigned'
+      ? UNASSIGNED_PLAN[locale]
     : tierName ?? PLAN_LABELS[plan]?.[locale] ?? plan;
   const renewsAt = subscription?.renewsAt ?? null;
 
@@ -125,7 +128,7 @@ async function handleGET(req: NextRequest) {
   // Prefer the subscription's own trial end (payment provider will set it
   // once checkout succeeds), fall back to the User's onboarding trial.
   const trialEnd = subscription?.trialEndsAt ?? user.trialEndsAt ?? null;
-  const isTrial = plan === 'trial';
+  const isTrial = account === 'trial';
 
   // Usage: feedback rows this month across every restaurant of the owner.
   const restaurantIds = restaurants.map((r) => r.id);
@@ -179,12 +182,14 @@ async function handleGET(req: NextRequest) {
     {
       plan,
       planLabel,
-      // A trial is never "active": no row yet, or an admin-made trial row.
-      status: isFree
-        ? 'free'
-        : isTrial && (!subscription || subscription.status === 'active')
-          ? 'trial'
-          : subscription?.status ?? (user.plan === 'expired' ? 'expired' : 'active'),
+      // Free use, the trial and an account without a package are their own
+      // states, never "active"; the rest follows the subscription row.
+      status:
+        isFree || isTrial || account === 'unassigned'
+          ? account
+          : plan === 'trial'
+            ? 'expired'
+            : (subscription?.status ?? 'expired'),
       // Free plan limits (src/lib/free-tier.ts): the businesses the owner kept, at least one; null on other plans.
       free: isFree ? { maxBusinesses: freeTierCoveredBusinesses(restaurantIds.length) } : null,
       trialDaysLeft: isTrial ? trialDaysLeft(trialEnd) : null,

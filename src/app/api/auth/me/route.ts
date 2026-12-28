@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { accountStanding } from '@/lib/account-status';
+import { modulesClosingOn } from '@/lib/module-overrides';
+import { MODULE_SWITCH_SELECT, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 // Stage 83 §38.163 — lightweight auth probe for marketing surface.
 //
@@ -26,6 +29,8 @@ import { prisma } from '@/lib/prisma';
 //     pricing stepper starts their own plan at those extras and "continue"
 //     never drops a paid extra by itself (same rule as the panel's plan
 //     choice, buildModuleBasket in src/lib/module-basket.ts).
+//     `modulesOn`: the modules on in the owner's businesses that a plan
+//     without them turns off, so the cards can say so before a payment.
 //   - Cache-Control: `private, no-store` — the plan changes right after a
 //     card payment, so the answer must not be reused.
 //
@@ -65,18 +70,22 @@ export async function GET(req: NextRequest) {
     currentPlanId: string | null;
     extraBusinesses: number;
     contract: boolean;
+    modulesOn: PlanModuleKey[];
   } | null = null;
   if (userId) {
     try {
-      const [user, businessCount, sub] = await prisma.$transaction([
+      const [user, businesses, sub] = await prisma.$transaction([
         prisma.user.findUnique({
           where: { id: userId },
           select: { role: true, plan: true, trialEndsAt: true },
         }),
-        prisma.restaurant.count({ where: { userId } }),
+        prisma.restaurant.findMany({
+          where: { userId },
+          select: { ...MODULE_SWITCH_SELECT, isActive: true, moduleOverrides: true },
+        }),
         prisma.billingSubscription.findUnique({
           where: { userId },
-          select: { source: true, status: true, subscriptionPlanId: true, extraBusinesses: true },
+          select: { plan: true, source: true, status: true, subscriptionPlanId: true, trialEndsAt: true, extraBusinesses: true },
         }),
       ]);
       if (user) {
@@ -86,11 +95,12 @@ export async function GET(req: NextRequest) {
           role: user.role,
           plan: user.plan,
           trialEndsAt: user.trialEndsAt ? user.trialEndsAt.toISOString() : null,
-          businessCount,
+          businessCount: businesses.length,
           currentPlanId: card?.subscriptionPlanId ?? null,
           extraBusinesses: card ? Math.max(0, card.extraBusinesses ?? 0) : 0,
           // A card payment would replace the period our team already invoiced.
-          contract: user.plan !== 'trial' && sub?.source === 'manual' && sub.status === 'active' && !!sub.subscriptionPlanId,
+          contract: sub?.status === 'active' && accountStanding({ user, subscription: sub }).status === 'contract',
+          modulesOn: modulesClosingOn(businesses, []),
         };
       }
     } catch (error) {

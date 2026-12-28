@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Stage 83 §38.163 — marketing surface auth state probe (client-side).
@@ -43,6 +44,8 @@ export interface MarketingAccount {
   extraBusinesses: number;
   /** Our team arranges the plan and payment (active admin-billed plan): no card button. */
   contract: boolean;
+  /** Modules on now that a plan without them turns off. */
+  modulesOn: PlanModuleKey[];
 }
 
 export interface MarketingAuthState {
@@ -76,6 +79,7 @@ export function readAccount(value: unknown): MarketingAccount | null {
         ? a.extraBusinesses
         : 0,
     contract: a.contract === true,
+    modulesOn: normalizeModuleKeys(Array.isArray(a.modulesOn) ? a.modulesOn : []),
   };
 }
 

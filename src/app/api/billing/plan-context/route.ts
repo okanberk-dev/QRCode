@@ -6,6 +6,7 @@ import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import type { UpsellRole } from '@/lib/plan-upsell';
 import { withServerTiming } from '@/lib/server-timing';
 import { FREE_PLAN } from '@/lib/free-tier';
+import { accountStanding } from '@/lib/account-status';
 import { normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
@@ -89,6 +90,8 @@ async function handleGET(req: NextRequest) {
         select: {
           plan: true,
           status: true,
+          source: true,
+          subscriptionPlanId: true,
           trialEndsAt: true,
           addonModules: true,
           subscriptionPlan: {
@@ -105,14 +108,11 @@ async function handleGET(req: NextRequest) {
       prisma.restaurant.count({ where: { userId: ownerId } }),
     ]);
 
-    // Same precedence as /api/billing/summary: the subscription row wins once
-    // present, the user's onboarding trial otherwise.
-    const planKey = subscription?.plan ?? user?.plan ?? 'trial';
-    const trialEnd = subscription?.trialEndsAt ?? user?.trialEndsAt ?? null;
+    const standing = accountStanding({ user, subscription });
     const tier = subscription?.subscriptionPlan ?? null;
 
-    body.isTrial = planKey === 'trial';
-    body.trialEndsAt = body.isTrial && trialEnd ? trialEnd.toISOString() : null;
+    body.isTrial = standing.status === 'trial';
+    body.trialEndsAt = body.isTrial && standing.trialEnd ? standing.trialEnd.toISOString() : null;
     body.ownedBusinesses = ownedBusinesses;
     body.plan = tier
       ? {

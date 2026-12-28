@@ -27,6 +27,8 @@ export interface ListMembersParams {
 }
 
 export const VALID_PLANS = ['trial', 'monthly', 'yearly', 'free'] as const;
+/** What an admin may set without a package; a paid plan goes through billing (src/lib/admin-billing-rules.ts). */
+export const ASSIGNABLE_PLANS = ['trial', 'free'] as const;
 export const VALID_ATTENTIONS = ['trial_expiring', 'trial_expired', 'stale'] as const;
 
 export const DEFAULT_PER_PAGE = 25;

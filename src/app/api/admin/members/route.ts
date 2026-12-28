@@ -9,8 +9,9 @@ import {
   generateInviteCode,
   hashInviteCode,
   parseListMembersParams,
-  VALID_PLANS,
+  ASSIGNABLE_PLANS,
 } from '@/lib/admin-members';
+import { PLAN_NEEDS_PACKAGE } from '@/lib/admin-billing-rules';
 import { sendPasswordResetEmail } from '@/lib/email';
 import bcrypt from 'bcryptjs';
 import { BCRYPT_COST } from '@/lib/bcrypt-config';
@@ -125,7 +126,10 @@ export async function POST(req: NextRequest) {
   if (name.length > 200) {
     return NextResponse.json({ error: 'invalid_name' }, { status: 400 });
   }
-  const plan = (VALID_PLANS as readonly string[]).includes(planRaw) ? planRaw : 'trial';
+  if (planRaw === 'monthly' || planRaw === 'yearly') {
+    return NextResponse.json({ error: PLAN_NEEDS_PACKAGE }, { status: 400 });
+  }
+  const plan = (ASSIGNABLE_PLANS as readonly string[]).includes(planRaw) ? planRaw : 'trial';
   const locale = VALID_LOCALES.has(localeRaw) ? localeRaw : 'tr';
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });

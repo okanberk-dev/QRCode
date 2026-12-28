@@ -1,5 +1,6 @@
 // Client-safe, pure (no React, no Prisma): tests/module-account-state.test.ts.
 import type { ModuleOverview } from '@/lib/module-overview';
+import { UNASSIGNED_PLAN } from '@/lib/account-status';
 
 /** Where the owner goes when there is no plan to choose on the page. */
 export type AccountAction = 'billing' | 'meeting' | 'write';
@@ -51,6 +52,7 @@ export function accountState(data: ModuleOverview, locale: 'tr' | 'en'): Account
       en: 'The business owner manages the plan and payments.',
     };
     if (data.isTrial) return pick(trialTitle(data.trialDaysLeft), say(openNow, owner));
+    if (data.account === 'unassigned') return pick(UNASSIGNED_PLAN, owner);
     return pick(plan ? yourPlan : { tr: 'Paket yok', en: 'No plan' }, owner);
   }
 
@@ -124,6 +126,20 @@ export function accountState(data: ModuleOverview, locale: 'tr' | 'en'): Account
           tr: 'Paketinizi ve ödemenizi ekibimiz düzenliyor. Değiştirmek isterseniz bize yazın.',
           en: 'Our team arranges your plan and payment. Write to us to change it.',
         },
+        'write',
+      );
+    case 'unassigned':
+      return pick(
+        UNASSIGNED_PLAN,
+        data.basket
+          ? {
+              tr: 'Açık olan modülleri ekibimiz açtı. Paket seçerseniz yalnız o paketteki modüller açık kalır; kapanacak olanlar her paketin altında yazar.',
+              en: 'Our team turned your modules on. If you choose a plan, only the modules in it stay on; the ones that turn off are listed under each plan.',
+            }
+          : {
+              tr: 'Açık olan modülleri ekibimiz açtı. Paket seçmek için bize yazın.',
+              en: 'Our team turned your modules on. Write to us to choose a plan.',
+            },
         'write',
       );
     case 'none':

@@ -5,7 +5,8 @@ import { Check, Loader2 } from "lucide-react";
 import { AlertBanner, Avatar, Field, PulseSelect } from "@/components/ui";
 import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
 import { PLAN_LABELS } from "@/lib/constants";
-import { FREE_PLAN, FREE_TIER } from "@/lib/free-tier";
+import { UNASSIGNED_PLAN, type AccountStatus } from "@/lib/account-status";
+import { FREE_TIER } from "@/lib/free-tier";
 import { resolveDisplayTimeZone } from "@/lib/timezone";
 import type { Locale } from "@/lib/translations";
 
@@ -13,18 +14,26 @@ interface BusinessProfileSettingsProps {
   locale?: Locale;
 }
 
-/** Plan names of accounts without a plan tier (src/lib/constants.ts). */
-function planText(plan: string | null, trialEndsAt: string | null, isTr: boolean): string | null {
+interface Membership {
+  status: AccountStatus;
+  nameTr: string | null;
+  nameEn: string | null;
+}
+
+/** The membership line: the same standing as Faturalama and Modüller. */
+function planText(plan: string | null, trialEndsAt: string | null, membership: Membership | null, isTr: boolean): string | null {
   const lang = isTr ? "tr" : "en";
-  if (plan === "trial") {
+  if (plan === "team") return isTr ? "Ekip üyesi" : "Team member";
+  if (membership?.status === "trial") {
     const days = trialEndsAt ? Math.max(0, Math.ceil((Date.parse(trialEndsAt) - Date.now()) / 86_400_000)) : null;
     if (days === null) return PLAN_LABELS.trial[lang];
     if (isTr) return `Deneme, ${days} gün kaldı`;
     return `Trial, ${days} ${days === 1 ? "day" : "days"} left`;
   }
-  if (plan === FREE_PLAN) return isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn;
-  if (plan === "team") return isTr ? "Ekip üyesi" : "Team member";
-  return plan ? (PLAN_LABELS[plan]?.[lang] ?? null) : null;
+  if (membership?.status === "free") return isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn;
+  if (membership?.status === "unassigned") return UNASSIGNED_PLAN[lang];
+  if (!membership || membership.status === "none") return null;
+  return (isTr ? membership.nameTr : membership.nameEn) || membership.nameTr;
 }
 
 /**
@@ -69,7 +78,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
         setSaved({
           name: data.name ?? "",
           email: data.email ?? "",
-          plan: planText(data.plan ?? null, data.trialEndsAt ?? null, isTr),
+          plan: planText(data.plan ?? null, data.trialEndsAt ?? null, data.membership ?? null, isTr),
           since: data.createdAt
             ? new Date(data.createdAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", {
                 year: "numeric",
