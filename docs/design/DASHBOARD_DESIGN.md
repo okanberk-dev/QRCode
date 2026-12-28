@@ -158,8 +158,8 @@ Sayfa başlığı başka boyda yazılmaz; kendi h1'ini çizen sayfa
   Çıkış.
 - **Daraltma** (`panel-menu.ts`): 1440 px'ten genişte açık, altında daraltılmış
   başlar; kişinin seçimi `localStorage` `buaze:panel:sidebar`'da kalır.
-  Daraltılmış menüde ad ipucunda görünür (admin'de her grup tek düğmedir,
-  sayfaları yana açılır) ve **üst satır** (`PanelTopNav`)
+  Daraltılmış menüde ad ipucunda görünür (`RailTip`: fare ve klavye odağı,
+  Esc kapatır; admin'de her grup tek düğmedir, sayfaları yana açılır) ve **üst satır** (`PanelTopNav`)
   belirir: günlük sayfaların hapları, arama, bildirim.
   Menü açıkken üst satır çizilmez, sayfa yukarıdan başlar.
 - Pencere 950 px'ten kısaysa satırlar sıklaşır; yine sığmazsa liste kendi
@@ -207,6 +207,10 @@ Büyük harf üst etiket ve ayrı "geri dön" bağlantısı yoktur.
   bağlantı satırı hover'da iki yana 12 px taşan yuvarlak şerit olur.
 - `pn-row`: tek başına duran bir-üç satır (ikon dairesi + ad + değer).
 - `pn-share`: satırın altında ince pay çubuğu.
+- **Kutu genişliği**: yan menü açık ya da dar olabildiği için kart içindeki
+  sütunlar ekrana değil kutuya bakar (`@container` + `@min-[620px]:…`).
+  `RatingOverviewCard` 440 / 620 px'te, işletmeler tablosu 860 px'te (altında
+  kart listesi) düzen değiştirir. Yeni çok sütunlu kartta `sm:` / `lg:` yazma.
 - Boş durum (`EmptyState`) kart içindeyse kendi kutusunu çizmez; her zaman ne
   yapılacağını söyler.
 
@@ -266,6 +270,8 @@ beyaz kart (20 px başlık + tek satır gri yardım); seçim satırları gri, se
 olan açık lime + 1,5 px siyah halka + siyah tik; özet adımı döküm satırları.
 Alt çubuk: gri "Geri" + siyah ana hap; telefonda tam genişlik, alta yapışık,
 güvenli alan boşluklu, `data-wizard-bar` taşır (alt menü ona yer açar).
+640 px'ten itibaren sayfa renginde bir şeridin üstünde durur: altından kayan
+satırlar çubuğun altında yeniden görünmez. Kaydırma alanı 100 px pay bırakır.
 - **Geri hareketi** (`useStepHistory`): telefonun geri hareketi ve tarayıcının
   geri düğmesi bir önceki adıma döner, sihirbazdan çıkarmaz. Son adım
   kaydedilince önce `leave()`, sonra yönlendirme.
@@ -345,7 +351,7 @@ mobilde tam ekran.
 | Dosya | İçerik |
 |---|---|
 | `src/components/panel/pano/pano.css` | Panel kapsamı: tokenlar, yazı tipi, `bz-*` yeniden tanımı, `pn-*` parçalar, hareket, güvenlik ağı |
-| `src/components/panel/pano/PanelRail.tsx` | Etiketli, daraltılabilir sol menü (`RailSection`) |
+| `src/components/panel/pano/PanelRail.tsx` | Etiketli, daraltılabilir sol menü (`RailSection`); dar menüde adlar `RailTip.tsx` |
 | `src/components/panel/pano/panel-menu.ts` | Menü açık mı, daraltılmış mı (cihazdaki seçim + ekran genişliği) |
 | `src/components/panel/pano/PanelTopNav.tsx` | Menü daraltılınca üst satır, `MenuLinks` |
 | `src/components/panel/pano/PanelMobileNav.tsx` | Telefon ve tablet: üst bar, alt menü (`pn-dock`), menü penceresi (`pn-menu`) |

@@ -195,7 +195,7 @@ export function BusinessWebsiteSettings({
             <button
               type="button"
               onClick={handleCopy}
-              className="bz-btn bz-btn-sm min-h-[44px] shrink-0 sm:min-h-0"
+              className="bz-btn bz-btn-sm min-h-[44px] shrink-0 sm:min-h-9"
             >
               {copied ? (
                 <>

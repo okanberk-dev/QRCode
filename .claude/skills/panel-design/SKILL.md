@@ -15,6 +15,7 @@ Bu dosya yazarken bakılacak kısa kural listesidir.
 4. Gezinme: günlük ana sayfa → `UserDashboardShell` `navItems` (menünün başlıksız ilk bölümü, en çok 4: Panel, Yorumlar, QR, Analitik); yönetim/araç sayfası → menü bölümü (`railSections`); hesap → menünün altındaki kullanıcı kartı; admin → `admin-nav.ts`. Telefonda aynı liste alt menüye (`pn-dock`) ve menü penceresine (`pn-menu`) kendiliğinden dağılır. Aynı konunun ikinci kaynağı (ör. Google yorumları) ayrı sayfa değil, sayfa içi seçicidir. Kabuğa menü, sayfaya işletme seçici ekleme.
 
 ## Sayfa başı
+- Sekme başlığı: `export const generateMetadata = panelTitle('Yorumlar', 'Reviews')` (`src/lib/panel-title.ts`); `'use client'` sayfada klasörün `layout.tsx`'ine.
 - `PageHeader`: `title` + **tek** `actions` (ana eylem). İkincil işler `more` dizisi (indir, yazdır, arşivle). Durum cümlesi `subtitle`; açıklama `description` (telefonda gizli). `trail` yalnız iç sayfada.
 - Kendi h1'ini çizen sayfa `PAGE_TITLE_CLASS` kullanır.
 
@@ -47,6 +48,7 @@ Müşterinin seçtiği renkler (işletme rengi, menü vurgusu, sadakat kartı, Q
 - Sayfanın en önemli verisi → tek beyaz ana kart (`RatingOverviewCard`). Aynı sayıyı sayfada iki kez yazma.
 - Gerçek liste → `pn-list` + `pn-list-row` (ince çizgi). Tek başına bir-üç satır → `pn-row` (gri).
 - Seçim kartı (tema, şablon, durum) → beyaz; seçili olan 2 px siyah halka + `bg-pn-accent-soft`.
+- Kart içi sütunlar kutunun genişliğine bakar (`@container` + `@min-[…px]:`), `sm:` / `lg:` ekranı ölçer ve yan menü açıkken yanılır.
 - Boş durum ne yapılacağını söyler ve tek düğmesi vardır.
 
 ## Sihirbaz

@@ -2,7 +2,13 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-12-24
+Son güncelleme: 2026-12-28
+
+## Karar bekleyen öneriler (2026-12-28, CLAUDE.md §38.319)
+
+- [ ] **İki adımlı doğrulama ve oturum süresi.** 2FA'nın sunucu tarafı hazır (`/api/account/2fa/*`), ekranı yok. Öneri: Güvenlik bölümünde aç / kapat + yedek kodlar; 30 gün kullanılmayan oturumu kendiliğinden kapat, listede yalnız son 90 günün cihazlarını göster.
+- [ ] **"Siz onaylamadan hiçbir yanıt gönderilmez" cümlesi.** Google'da işletmenin açtığı otomatik yanıt bunun istisnası. Öneri: "Pulse AI taslağı siz göndermeden gitmez. Google yorumlarında otomatik yanıtı isterseniz siz açarsınız." Yerler: ana sayfa Pulse AI, /features/pulse-ai, SSS, nasıl çalışır, Google uyumu, sektör sayfaları, giriş ekranı.
+- [ ] **Puana göre yönlendirme ve Google'ın seçici yorum isteme kuralı.** Öneri: her puandan sonra aynı ekran (herkese açık yorum bağlantısı + işletmeye özel not), yüksek puanda kendiliğinden yönlendirme yerine düğme. Dönüşüm düşebilir; önce bir işletmede ölçülmeli. Küçük düzeltme: eşik 5 iken 4 yıldızın altındaki "Google'da paylaşır mısın?" ipucu yanlış.
 
 ## Süren iş: owner sayfalarının ikinci turu (2026-12-24)
 
