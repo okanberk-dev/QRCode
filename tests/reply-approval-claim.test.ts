@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { getLegalTemplateDefault } from '../src/lib/legal/templates';
 
 /**
  * The site may not promise that no reply ever goes out without the owner:
@@ -57,4 +58,18 @@ test('the Pulse AI page, the questions and the policy page name Google auto-repl
     assert.match(text, /otomatik yanıt/i, file);
     assert.match(text, /automatic replies/i, file);
   }
+});
+
+test('the privacy policy and the migration name the exception with the same sentence', () => {
+  const sql = readFileSync('prisma/migrations/20261228120000_reply_approval_wording/migration.sql', 'utf8');
+  const changes = [...sql.matchAll(/UPDATE "legal_documents"\nSET "content" = replace\("content",\n {2}'(.+)',\n {2}'(.+)'\)/g)].map((m) => [
+    m[1].replace(/''/g, "'"),
+    m[2].replace(/''/g, "'"),
+  ]);
+  assert.equal(changes.length, 2);
+  (['tr', 'en'] as const).forEach((locale, i) => {
+    const { content } = getLegalTemplateDefault('gizlilik-politikasi', locale);
+    assert.ok(content.includes(changes[i][1]), locale);
+    assert.ok(!content.includes(changes[i][0]), locale);
+  });
 });

@@ -87,7 +87,7 @@ Bu ayrım, GDPR Art. 4(7) "controller" ve Art. 4(8) "processor" tanımlarıyla p
 
 **Eriştiğimiz veriler:** Yalnızca Google İşletme Profili yönetim yetkisi (https://www.googleapis.com/auth/business.manage) kapsamında; Google hesabınıza bağlı işletme hesapları ve konumları, konumlarınızın ortalama puanı ve toplam yorum sayısı, yorumlar (yorum kimliği, yorumu yazanın Google'daki görünen adı ve profil fotoğrafı bağlantısı, yıldız puanı, yorum metni, oluşturulma ve güncellenme zamanı) ile bu yorumlara verdiğiniz yanıtlar.
 
-**Nasıl kullanırız:** Yalnızca yorumlarınızı panelde göstermek, yorum widget'ını sitenize eklediğinizde orada göstermek, yanıt taslağı hazırlamanıza yardımcı olmak ve sizin onayınızla yazdığınız yanıtı Google'a iletmek için. Yorum metinlerini değiştirmeyiz. Yanıt, siz gönder düğmesine basmadan Google'a gönderilmez.
+**Nasıl kullanırız:** Yalnızca yorumlarınızı panelde göstermek, yorum widget'ını sitenize eklediğinizde orada göstermek, yanıt taslağı hazırlamanıza yardımcı olmak ve sizin onayınızla yazdığınız yanıtı Google'a iletmek için. Yorum metinlerini değiştirmeyiz. Yanıt, siz gönder düğmesine basmadan Google'a gönderilmez; tek istisna, sorumluluğunu onaylayarak kendinizin açtığı otomatik yanıttır. Otomatik yanıt açıkken, açtığınız andan sonra yazılan yorumlara hazırlanan yanıtlar işletmeniz adına kendiliğinden gönderilir; bu ayarı istediğiniz an kapatabilirsiniz.
 
 **Paylaşım:** Google kullanıcı verisini satmayız, reklam veya profilleme amacıyla kullanmayız ve üçüncü taraflara aktarmayız. Yorum widget'ı, Google'da zaten herkese açık olan yorumlarınızı yalnızca siz siteye eklediğinizde gösterir. Yapay zekâ ile yanıt taslağı hazırlanırken yorum metni, taslağı üreten hizmet sağlayıcıya yalnızca o istek için iletilir.
 
@@ -180,7 +180,7 @@ You can optionally connect your Google account to Buaze to view and reply to you
 
 **Data we access:** Only within the Google Business Profile management scope (https://www.googleapis.com/auth/business.manage): the business accounts and locations linked to your Google account, your locations' average rating and total review count, the reviews (review ID, the reviewer's Google display name and profile photo link, star rating, review text, creation and update time) and the replies you have posted to those reviews.
 
-**How we use it:** Solely to show your reviews in the dashboard, to show them in the review widget when you add it to your site, to help you prepare reply drafts, and to send the reply you have written to Google with your approval. We do not change review text. A reply is never sent to Google until you press send.
+**How we use it:** Solely to show your reviews in the dashboard, to show them in the review widget when you add it to your site, to help you prepare reply drafts, and to send the reply you have written to Google with your approval. We do not change review text. A reply is not sent to Google until you press send; the only exception is automatic replies, which you turn on yourself after accepting responsibility for them. While they are on, replies prepared for reviews written after you turned them on are sent in your business's name on their own; you can turn this off at any time.
 
 **Sharing:** We do not sell Google user data, use it for advertising or profiling, or transfer it to third parties. The review widget shows your reviews, which are already public on Google, only where you add it to your site. When an AI reply draft is prepared, the review text is sent to the service provider that generates the draft for that request only.
 

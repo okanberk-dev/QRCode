@@ -117,7 +117,7 @@ const POSTS: PillarPost[] = [
 <li><strong>Tekrarlayan temaları yakalayın:</strong> "Servis yavaş" beş kez tekrar ediyorsa bu bir tesadüf değil, bir süreç sorunudur.</li>
 </ul>
 
-<p>Buaze'de QR'dan gelen geri bildirim anında gelen kutusuna düşer, düşük puanlarda e-posta uyarısı gider ve Pulse AI yanıt için bir taslak hazırlar; siz metni görüp onaylamadan hiçbir şey gönderilmez. Bu akışı <a href="/tr/features">özellikler sayfamızda</a> ayrıntılı inceleyebilirsiniz.</p>
+<p>Buaze'de QR'dan gelen geri bildirim anında gelen kutusuna düşer, düşük puanlarda e-posta uyarısı gider ve Pulse AI yanıt için bir taslak hazırlar; taslak siz göndermeden gitmez. Bu akışı <a href="/tr/features">özellikler sayfamızda</a> ayrıntılı inceleyebilirsiniz.</p>
 
 <h2>Sık yapılan hatalar</h2>
 
@@ -243,7 +243,7 @@ const POSTS: PillarPost[] = [
 
 <h3>2. Yanıt süresini kısaltma</h3>
 
-<p>Hangi platformu kimin, ne sıklıkla yanıtlayacağını belirlemek ve sık gelen konular için hazır yanıt şablonları yazmak, yanıt sürenizi kısaltır. Buaze, kendi QR akışınızdan gelen geri bildirimler için Pulse AI ile yanıt taslağı hazırlar; siz onaylamadan hiçbir şey gönderilmez. Buaze diğer platformlardaki yorumları içeri aktarmaz. Ayrıntılar <a href="/tr/features/pulse-ai">Pulse AI sayfamızda</a>.</p>
+<p>Hangi platformu kimin, ne sıklıkla yanıtlayacağını belirlemek ve sık gelen konular için hazır yanıt şablonları yazmak, yanıt sürenizi kısaltır. Buaze, kendi QR akışınızdan gelen geri bildirimler için Pulse AI ile yanıt taslağı hazırlar; taslak siz göndermeden gitmez. Buaze diğer platformlardaki yorumları içeri aktarmaz. Ayrıntılar <a href="/tr/features/pulse-ai">Pulse AI sayfamızda</a>.</p>
 
 <h3>3. Bütünsel itibar görünümü</h3>
 
