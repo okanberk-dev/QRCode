@@ -86,7 +86,7 @@ const BLOG_POSTS_TR = [
         <p>Çoğu işletmenin yaptığı hata, yorumu mesai sonunda toplu mesajla istemektir. O an müşterinin enerjisi düşmüştür, deneyim hafızada solmaya başlamıştır. En yüksek dönüşüm <em>tatlı sonrası, hesap masaya geldiğinde</em> alınır; çünkü deneyim hâlâ tazedir, masa hâlâ memnundur. Bunu her servise sığdıracak araç ise minimal bir QR kod standı: müşteri telefonunu açıp tarar, deneyimini birkaç saniyede paylaşır.</p>
 
         <h2>Buaze nerede devreye giriyor?</h2>
-        <p>Buaze QR'ı tarayan müşteriye yıldız sorusu sorulur ve hangi yıldızı verirse versin önce kamuya açık platform yorumu önerilir; sonra dilerse aynı akışta restorana özel bir not da bırakabilir. Yıldıza göre yol ayrımı yapmaz, müşteriyi sansürlemez — Google politikalarıyla uyumlu kalır. Aldığınız her geri bildirim panele yapılandırılmış veri olarak düşer; düşük puanlı bir not geldiğinde yönetici saniyeler içinde haberdar olur ve sorunu büyümeden çözer.</p>
+        <p>Buaze QR'ı tarayan müşteri puan verir; belirlediğiniz eşik ve üzerinde seçtiğiniz platformun yorum sayfası açılır, altında müşteri size özel geri bildirim yazar. Aldığınız her geri bildirim panele yapılandırılmış veri olarak düşer; düşük puanlı bir not geldiğinde yönetici saniyeler içinde haberdar olur ve sorunu büyümeden çözer.</p>
 
         <p>Sonuç olarak Google yorumlarını artırmak gizemli bir iş değil. Müşteriye doğru anda sormak, gelen sinyali hızlı işlemek ve süreci günlük rutine dönüştürmek yeterli. Yıldızlar bu disiplinin sonucudur, başlangıcı değil.</p>
       `,
@@ -125,7 +125,7 @@ const BLOG_POSTS_TR = [
         <h2>Yanıt yetmediğinde: krizi baştan önlemek</h2>
         <p>İyi bir yanıt çerçevesinden sonra atılacak en doğru adım, sorunları müşteri hâlâ mekândayken çözmek. Müşterinin masada memnuniyetsiz olduğu anda hatırını sormak, çayı tekrar getirmek ya da hesabı düzeltmek — bu küçük adımlar sorunu çoğu zaman yerinde çözer. Bu amaca yönelik en pratik araç, müşteriye dilerse işletmeye özel geri bildirim bırakma imkânı da sunan bir QR akışıdır.</p>
 
-        <p><strong>Buaze</strong> tam bu noktada operasyonel bir köprü kuruyor. QR'ı tarayan müşteriye önce kamuya açık platform yorumu sunulur — yıldıza göre yol ayrımı yapılmaz, çünkü bu uygulama Google politikalarına aykırı. Misafir aynı akışta size özel bir not da bırakabilir. Düşük puanlı bir geri bildirim panele anlık alarm olarak düşer; yönetici müşteri henüz kapıdan çıkmadan iletişime geçer. Herkese açık yorum yolu her zaman açık kalır; özel geri bildirime hızlı yanıt vermek sorunu çözme şansını artırır.</p>
+        <p><strong>Buaze</strong> tam bu noktada operasyonel bir köprü kuruyor. QR'ı tarayan müşteri puan verir; belirlediğiniz eşik ve üzerinde seçtiğiniz platformun yorum sayfası açılır, altında müşteri size özel geri bildirim yazar. Düşük puanlı bir geri bildirim panele anlık alarm olarak düşer; yönetici müşteri henüz kapıdan çıkmadan iletişime geçer. Özel geri bildirime hızlı yanıt vermek sorunu çözme şansını artırır.</p>
 
         <h2>Sonuç</h2>
         <p>Olumsuz yoruma profesyonel yanıt vermek bir reaktif disiplin değil, gelecekteki müşteri deneyiminin bir parçası. Yanıtın tonu yorumu yumuşatır, yanıt hızı güveni inşa eder, operasyonel arka plan sorunları hızla çözmeye yardım eder. Bu üç sıralamayı doğru kuran işletmeler tek bir yıldızlı yorumla bile büyümeye devam ediyor — çünkü potansiyel müşteri yıldıza değil, sizin yıldızı nasıl yönettiğinize bakıyor.</p>
@@ -168,7 +168,7 @@ const BLOG_POSTS_TR = [
         <p>Check-out'tan iki saat sonra gönderilen kısa bir WhatsApp mesajı; misafirin adını, kaldığı oda numarasını ve şehre dönüş yolundayken hatırlanan bir detayı içerebilir. Bu mesajda yer alan kişisel link, dönüşüm oranını jenerik bir mass mailing'e kıyasla belirgin şekilde yükseltiyor — özellikle Tripadvisor üzerinde.</p>
 
         <h2>Buaze ile profesyonel otel itibar yönetimi</h2>
-        <p>Buaze QR'ı tarayan her misafire önce Google yorum bağlantısı sunulur. İsteyen misafir aynı akışta otel yönetimine özel geri bildirim de bırakır — yıldıza göre dallandırma yapılmaz. Böylece kamuya açık yorum yolu her zaman açık kalırken operasyonel sinyal de hızlıca yönetime ulaşır. Düşük puanlı bir geri bildirim panele anlık alarm olarak düşer; resepsiyon görevlisi misafir henüz lobide iken iletişime geçer ve sorunu çözer.</p>
+        <p>Buaze QR'ı tarayan misafir puan verir; belirlediğiniz eşik ve üzerinde seçtiğiniz platformun yorum sayfası açılır, altında misafir size özel geri bildirim yazar. Düşük puanlı bir geri bildirim panele anlık alarm olarak düşer; resepsiyon görevlisi misafir henüz lobide iken iletişime geçer ve sorunu çözer.</p>
 
         <p>Otelin spa, restoran ve oda servisi gibi farklı departmanları için ayrı kampanyalar tanımlanabilir. Departman bazlı NPS rakamları yöneticinin haftalık toplantıda hangi alanda hangi şefin güçlü olduğunu görmesini sağlar.</p>
 
@@ -208,7 +208,7 @@ const BLOG_POSTS_TR = [
         <p>Bunu yapan işletmelerin ortak özelliği şu: yorum talebini her servise sıkıştırılmış küçük bir adıma indirgemiş olmaları. Hesap geldiği anda masada duran QR'ı taramak, müşteri için on saniyelik bir hareket. Çalışanın ekstra mesai harcamasına gerek yok. Bu rutin bir kez yerleştiğinde, profilinizdeki "tazelik" sinyali kendi kendine beslenir.</p>
 
         <h2>Operasyonun parçası olunca işin doğası değişir</h2>
-        <p>Buaze tam bu noktada devreye giriyor. QR'ı tarayan müşteriye önce platform yorumu sunulur — yıldıza göre yol ayrımı yapılmadan. İsteyen müşteri aynı akışta size özel bir not da bırakabilir. Düşük puanlı geri bildirimler operasyon paneline anlık alarm olarak düşer; yönetici şikâyeti müşteri kapıdan çıkmadan görür ve çoğu zaman aynı saat içinde çözüme kavuşturur.</p>
+        <p>Buaze tam bu noktada devreye giriyor. QR'ı tarayan müşteri puan verir; belirlediğiniz eşik ve üzerinde seçtiğiniz platformun yorum sayfası açılır, altında müşteri size özel geri bildirim yazar. Düşük puanlı geri bildirimler operasyon paneline anlık alarm olarak düşer; yönetici şikâyeti müşteri kapıdan çıkmadan görür ve çoğu zaman aynı saat içinde çözüme kavuşturur.</p>
 
         <p>Yorum sayınız zamanla artar, ortalama puanınız doğal olarak yükselir, son yorum tarihi her gün yenilenir. Yerel sıralamayı belirleyen üç parametre de aynı sistemden besleniyor olur. Yıldız avlamak yerine, yıldızların gelmesini doğal kılan bir akış kurmuş olursunuz.</p>
 
@@ -288,7 +288,7 @@ const BLOG_POSTS_EN = [
         <p>The most common mistake is asking for reviews via mass message at the end of the day. By then the diner's energy is low and the experience has begun to fade. The highest conversion happens <em>right after dessert, when the bill arrives</em> — the experience is fresh, the table is content. The tool that fits into every service without friction is a minimal QR stand: the customer opens their phone, scans, and shares within seconds.</p>
 
         <h2>Where Buaze fits in</h2>
-        <p>When a diner scans a Buaze QR, they are first offered the public review link regardless of how many stars they would give; if they wish, they can also leave a private note for the restaurant in the same flow. There is no rating-based gating, which keeps the experience aligned with Google's policies. Every piece of feedback lands in your panel as structured data; a low-rated note triggers an immediate alert, so a manager can intervene before the issue grows.</p>
+        <p>A diner who scans a Buaze QR gives a rating; at or above the threshold you set, the review page of your chosen platform opens, and below it the diner writes to you privately. Every piece of feedback lands in your panel as structured data; a low-rated note triggers an immediate alert, so a manager can intervene before the issue grows.</p>
 
         <p>Earning Google reviews is not a mystery. Ask the diner at the right moment, process incoming signals quickly, and turn the practice into a daily routine. Stars are the result of that discipline, not its starting point.</p>
       `,
@@ -327,7 +327,7 @@ const BLOG_POSTS_EN = [
         <h2>When the reply isn't enough: prevention upstream</h2>
         <p>The most useful next step after a strong reply framework is resolving issues while the customer is still on site. Asking after the meal whether everything is fine, bringing fresh tea, adjusting the bill — these small interventions often solve the problem on the spot. The most practical tool for that purpose is a QR flow that also gives the customer the option to share private feedback with the business.</p>
 
-        <p><strong>Buaze</strong> bridges that gap operationally. A customer who scans the QR is offered the public review platform first — without rating-based gating, because such gating violates Google policy. They can also leave a private note for the venue in the same flow. A low-rated note drops into the operations panel as an instant alert; the manager often reaches out before the customer leaves. The public review path always stays open; replying quickly to private feedback improves the chance of resolving the issue.</p>
+        <p><strong>Buaze</strong> bridges that gap operationally. A customer who scans the QR gives a rating; at or above the threshold you set, the review page of your chosen platform opens, and below it the customer writes to you privately. A low-rated note drops into the operations panel as an instant alert; the manager often reaches out before the customer leaves. Replying quickly to private feedback improves the chance of resolving the issue.</p>
 
         <h2>The takeaway</h2>
         <p>Replying to a negative review professionally is not a reactive discipline; it's part of the next customer's experience. Tone softens the complaint, speed builds trust, and the operational backstop helps resolve issues quickly. Operators who get all three right keep growing even with the occasional one-star review — because future customers don't judge the rating, they judge how you manage it.</p>
@@ -370,7 +370,7 @@ const BLOG_POSTS_EN = [
         <p>A short WhatsApp note sent two hours after check-out — addressing the guest by name, mentioning their room number, recalling a small detail from their stay — reaches them while they are still on the road home. The personalized link inside that message converts noticeably better than a generic mass mail, particularly on Tripadvisor.</p>
 
         <h2>Buaze for professional hotel reputation management</h2>
-        <p>A guest who scans a Buaze QR is first offered the public Google review link — no rating-based gating. They can also leave a private note for hotel management in the same flow. The public review path stays open while the operational signal reaches the team quickly. A low-rated note drops into the panel as an instant alert; reception staff can reach the guest while they are still in the lobby and resolve the issue.</p>
+        <p>A guest who scans a Buaze QR gives a rating; at or above the threshold you set, the review page of your chosen platform opens, and below it the guest writes to you privately. A low-rated note drops into the panel as an instant alert; reception staff can reach the guest while they are still in the lobby and resolve the issue.</p>
 
         <p>Separate campaigns can be set up for the spa, restaurant and room service. Per-department NPS lets the manager see in the weekly review which area has the strongest performer.</p>
 
@@ -410,7 +410,7 @@ const BLOG_POSTS_EN = [
         <p>The businesses that pull this off share one trait: they have shrunk the ask into a tiny step that fits inside every service. The customer scans a QR at the table when the bill arrives and shares their experience in ten seconds. Staff lose no extra minutes. Once the routine takes hold, your "recency" signal sustains itself.</p>
 
         <h2>When it lives inside operations, the work changes</h2>
-        <p>This is where Buaze fits in. A diner who scans the QR is offered the public review link first, with no gating based on the rating they would give; in the same flow, anyone can also leave a private note for the venue. Low-rated feedback drops into the operations panel as a real-time alert, so a manager often resolves the issue before the customer leaves the building.</p>
+        <p>This is where Buaze fits in. A diner who scans the QR gives a rating; at or above the threshold you set, the review page of your chosen platform opens, and below it the diner writes to you privately. Low-rated feedback drops into the operations panel as a real-time alert, so a manager often resolves the issue before the customer leaves the building.</p>
 
         <p>Volume rises naturally, average rating drifts upward, and the date of the last review refreshes daily. The three signals that govern local ranking all draw from the same source. Instead of chasing stars, you build a flow that makes stars inevitable.</p>
 

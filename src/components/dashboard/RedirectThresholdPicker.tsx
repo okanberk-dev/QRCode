@@ -26,7 +26,7 @@ const COPY = {
     label: (n: RedirectMinRating) => (n === 5 ? '5 yıldız verene' : '4 ve 5 yıldız verene'),
     below: (n: RedirectMinRating) => (n === 5 ? '1-4 yıldız' : '1-3 yıldız'),
     note: (below: string) =>
-      `${below} verene önce size özel form açılır. Herkese açık yorum linki de aynı ekranda durur; müşteri dilediğini kullanır.`,
+      `${below} verene size özel form açılır; yorum sayfası linki gösterilmez.`,
     saved: 'Kaydedildi',
     saveError: 'Ayar kaydedilemedi. Tekrar deneyin.',
     groupLabel: 'Yönlendirme eşiği',
@@ -35,7 +35,7 @@ const COPY = {
     label: (n: RedirectMinRating) => (n === 5 ? 'After 5 stars' : 'After 4 or 5 stars'),
     below: (n: RedirectMinRating) => (n === 5 ? '1-4 stars' : '1-3 stars'),
     note: (below: string) =>
-      `With ${below}, your private form opens first. The public review link stays on the same screen; the customer picks either.`,
+      `With ${below}, your private form opens; no link to the review page is shown.`,
     saved: 'Saved',
     saveError: 'Could not save the setting. Try again.',
     groupLabel: 'Rating threshold',

@@ -16,8 +16,7 @@ yorumlara düzenli yanıt vermesini sağlar.**
 - Neyi çözer: müşteri memnun ya da memnun değil, işletme bunu ancak Google'da
   okuyunca öğreniyor; profil eksik kalıyor; yorumlar yanıtsız birikiyor.
 - Nasıl: masadaki QR kodu → puan → eşik ve üzerinde yorum sayfası, eşiğin
-  altında önce işletmeye özel geri bildirim (herkese açık bağlantı aynı
-  ekranda) → tek gelen kutusu, düşük puanda anında e-posta → istendiğinde
+  altında işletmeye özel geri bildirim → tek gelen kutusu, düşük puanda anında e-posta → istendiğinde
   Pulse AI yanıt taslağı. Panelde Google İşletme Profili sayfası profili ve
   "Google işletme sağlığı" skorunu gösterir.
 - Rakiplerden farkı: tek ürün içinde QR geri bildirim, 10 yorum platformu
@@ -120,8 +119,8 @@ gerektirmemelidir.
 
 **Yap**
 - Akışı tek doğru biçimde anlat: eşik ve üzerinde yorum sayfası; eşiğin
-  altında önce işletmeye özel geri bildirim, herkese açık bağlantı aynı
-  ekranda.
+  altında işletmeye özel geri bildirim (bu ekranda yorum bağlantısı yok,
+  olduğunu yazma).
 - Davranışı yaz: "Buaze yorum silmez, gizlemez, değiştirmez; yorum karşılığı
   ödül vermez."
 - Doğrulanabilir bilgiler: 10 yorum platformu, 14 gün deneme, kredi kartı

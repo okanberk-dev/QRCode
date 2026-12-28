@@ -78,7 +78,7 @@ const COPY = {
   tr: {
     title: 'Yorum platformu bağlantıları',
     lead:
-      'Google, Yemeksepeti, Booking.com ve diğer platformlardaki yorum sayfalarınızın bağlantılarını tek panelde tutun. Müşteri QR kodu okuttuğunda seçtiğiniz platformun yorum bağlantısını görür; bağlantılar her gün otomatik kontrol edilir.',
+      'Google, Yemeksepeti, Booking.com ve diğer platformlardaki yorum sayfalarınızın bağlantılarını tek panelde tutun. Eşiğinizde ve üzerinde puan veren müşteri seçtiğiniz platforma gider; bağlantılar her gün otomatik kontrol edilir.',
     heroPrimary: 'Ücretsiz deneyin',
     heroSecondary: 'Nasıl çalışır',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} yorum platformu, dört grupta`,
@@ -93,7 +93,7 @@ const COPY = {
       },
       {
         title: 'Her QR koda bir platform',
-        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
+        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında size özel form açılır.',
       },
       {
         title: 'Her gün otomatik kontrol',
@@ -163,7 +163,7 @@ const COPY = {
       },
       {
         title: 'One platform per QR code',
-        body: 'You choose a default platform and, if you like, pin each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
+        body: 'You choose a default platform and, if you like, pin each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; below it, your private form opens.',
       },
       {
         title: 'Checked every day',

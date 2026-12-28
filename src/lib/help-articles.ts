@@ -72,7 +72,7 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  * structured data all show it.
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
-  'quick-start': '2026-12-24',
+  'quick-start': '2026-12-28',
   'dashboard-tour': '2026-12-28',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
@@ -85,13 +85,13 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'qr-print-kit': '2026-12-22',
   'qr-point-report': '2026-12-20',
   'qr-scan-rate-optimization': '2026-12-22',
-  'handle-negative-feedback': '2026-11-29',
+  'handle-negative-feedback': '2026-12-28',
   'reply-workflow-ai': '2026-12-28',
   'notification-emails': '2026-12-22',
   'csv-export-bi': '2026-12-23',
   'phone-notifications': '2026-12-20',
   'google-review-link': '2026-12-28',
-  'delivery-platform-links': '2026-11-30',
+  'delivery-platform-links': '2026-12-28',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
   'google-rating-goal': '2026-12-23',
@@ -99,7 +99,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'plans-trial-upgrade': '2026-12-24',
   'invoices-cancelation': '2026-12-24',
   'annual-vs-monthly-plans': '2026-12-24',
-  'kvkk-consent-data': '2026-12-23',
+  'kvkk-consent-data': '2026-12-28',
   'security-best-practices': '2026-11-29',
   'incident-response-basics': '2026-11-29',
   'brand-colors-logo': '2026-12-22',
@@ -113,6 +113,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'staff-panel-guide': '2026-12-24',
   'export-and-pii': '2026-12-23',
   'data-retention-anonymization': '2026-12-23',
+  'redirect-threshold': '2026-12-28',
 };
 
 /* ------------------------------------------------------------------ */
@@ -296,7 +297,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'QR kodunu okutun; işletmenizin adının yer aldığı puan ekranı açılmalı.',
               'Eşik ve üzerindeki bir puan verin (varsayılan eşik 5 yıldızdır): seçtiğiniz platformun yorum sayfası açılmalı.',
-              '1 ile 3 arasında bir puan verin: işletmenize özel geri bildirim formu açılmalı, platformun herkese açık yorum bağlantısı da aynı ekranda görünmeli.',
+              '1 ile 3 arasında bir puan verin: işletmenize özel geri bildirim formu açılmalı.',
               'Formu gönderin: geri bildirim **Yorumlar** sayfasına düşmeli, düşük puan uyarısı da bildirim e-postanıza gelmeli.',
             ],
           },
@@ -358,7 +359,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Scan the QR code; a rating screen showing your business name should open.',
               'Give a rating at or above your threshold (5 stars by default): your chosen platform’s review page should open.',
-              'Give a rating from 1 to 3: your private feedback form should open, with the platform’s public review link on the same screen.',
+              'Give a rating from 1 to 3: your private feedback form should open.',
               'Submit the form: the feedback should appear on the **Reviews** page and the low-rating alert should reach your notification e-mail.',
             ],
           },
@@ -1596,7 +1597,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Geri bildirim size nasıl ulaşır?',
             paragraphs: [
-              'Müşteri QR kodunu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1–3 yıldızlı her yeni geri bildirimde bildirim e-postanıza anında uyarı gider.',
+              'Müşteri QR kodunu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar. 1–3 yıldızlı her yeni geri bildirimde bildirim e-postanıza anında uyarı gider.',
             ],
           },
           {
@@ -1626,7 +1627,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze yorum silmez, gizlemez veya değiştirmez. Düşük puan veren müşteri de herkese açık yorum bağlantısını görür; müşteriyi yorum yazmaktan caydıracak bir dil kullanmayın.',
+          'Buaze yorum silmez, gizlemez veya değiştirmez. Müşteriyi platformda yorum yazmaktan caydıracak bir dil kullanmayın.',
         checklist: [
           'Düşük puan uyarısı açık.',
           'Geri bildirim okundu ve gerekiyorsa işaretlendi.',
@@ -1636,7 +1637,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Düşük puan veren müşteri Google’a yorum yazabilir mi?',
-            a: 'Evet. Eşiğin altındaki puanlarda müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür ve müşteri dilediği yerde yorum yazabilir.',
+            a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri Google’da işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar.',
           },
           {
             q: 'Yüksek puanlı geri bildirimlere yanıt verebilir miyim?',
@@ -1662,7 +1663,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'How does feedback reach you?',
             paragraphs: [
-              'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen. Every new 1–3 star feedback triggers an instant alert to your notification e-mail.',
+              'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately. Every new 1–3 star feedback triggers an instant alert to your notification e-mail.',
             ],
           },
           {
@@ -1692,7 +1693,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze does not delete, hide or edit reviews. Customers who give a low rating also see the public review link, so avoid any wording that discourages them from posting a review.',
+          'Buaze does not delete, hide or edit reviews. Avoid any wording that discourages a customer from posting a review on a platform.',
         checklist: [
           'Low-rating alerts are on.',
           'The feedback has been read and flagged if needed.',
@@ -1702,7 +1703,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Can a customer who gave a low rating still post on Google?',
-            a: 'Yes. Below your threshold, the customer can write to you first; the public review link is on the same screen and the customer can post a review wherever they like.',
+            a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on Google and post there. After a rating below your threshold, the QR flow opens your private form, not the review page.',
           },
           {
             q: 'Can I reply to high-rated feedback?',
@@ -2649,7 +2650,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Müşteri QR kodunu okutup puan verdiğinde ne göreceğini iki ayar belirler: yönlendirme eşiği ve varsayılan platform. İkisi de **Platform bağlantıları** sayfasındadır.',
         keyInsight:
-          'Eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+          'Eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
         sections: [
           {
             title: 'Akış adım adım',
@@ -2657,8 +2658,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Müşteri QR kodunu okutur ve 1 ile 5 yıldız arasında puan verir.',
               'Puan eşiğinizde veya üzerindeyse seçtiğiniz platformun yorum sayfası kısa bir geçişle açılır.',
-              'Puan eşiğin altındaysa işletmenize özel geri bildirim formu açılır; aynı ekranda “… üzerinde yorum yaz” bağlantısı da görünür.',
-              'Müşteri formu gönderirse geri bildirim **Yorumlar** sayfanıza düşer; isterse herkese açık bağlantıdan yorum yazar.',
+              'Puan eşiğin altındaysa işletmenize özel geri bildirim formu açılır; bu ekranda yorum sayfası bağlantısı gösterilmez.',
+              'Müşteri formu gönderirse geri bildirim **Yorumlar** sayfanıza düşer.',
             ],
           },
           {
@@ -2676,17 +2677,17 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze yorum silmez, gizlemez veya değiştirmez; yorum karşılığında indirim, hediye veya ödül sunmaz. Herkese açık yorum bağlantısı her puanda gösterilir ve her müşteri dilediği yerde yorum yazabilir.',
+          'Buaze yorum silmez, gizlemez veya değiştirmez; yorum karşılığında indirim, hediye veya ödül sunmaz. Google, yalnızca memnun müşterilerden yorum istemeyi yasaklar; eşiği seçerken bunu göz önünde bulundurun.',
         checklist: [
           'Eşik bilinçli olarak seçildi.',
           'Varsayılan platform seçildi ve bağlantısı çalışıyor.',
           'Akış yüksek ve düşük puanla telefonda denendi.',
-          'Düşük puan formunun altında herkese açık bağlantı görünüyor.',
+          'Düşük puanda size özel form açılıyor.',
         ],
         faq: [
           {
             q: 'Eşiğin altında puan veren müşteri herkese açık yorum yazabilir mi?',
-            a: 'Evet. Herkese açık yorum bağlantısı özel geri bildirim formuyla aynı ekranda görünür; müşteri formu doldurmadan da bağlantıyı kullanabilir.',
+            a: 'Evet. Buaze kimseyi engellemez; müşteri platformda işletmenizi bulup yorum yazabilir. QR akışı eşiğin altında bu bağlantıyı göstermez.',
           },
           {
             q: 'Eşiği değiştirince QR kodlarını yeniden basmam gerekir mi?',
@@ -2707,7 +2708,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Two settings decide what customers see after they scan your QR code and give a rating: the redirect threshold and the default platform. Both are on the **Platform links** page.',
         keyInsight:
-          'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+          'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately.',
         sections: [
           {
             title: 'The flow step by step',
@@ -2715,7 +2716,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'The customer scans the QR code and gives a rating from 1 to 5 stars.',
               'If the rating is at or above your threshold, your chosen platform’s review page opens after a short transition.',
-              'If the rating is below the threshold, your private feedback form opens, with a “Write a review on …” link on the same screen.',
+              'If the rating is below the threshold, your private feedback form opens; no link to the review page is shown on this screen.',
               'If the customer submits the form, the feedback lands on your **Reviews** page; they can also write a public review through the link.',
             ],
           },
@@ -2734,17 +2735,17 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
         ],
         policyNote:
-          'Buaze does not delete, hide or edit reviews, and does not offer discounts, gifts or rewards for reviews. The public review link is shown for every rating and every customer can post a review wherever they like.',
+          'Buaze does not delete, hide or edit reviews, and does not offer discounts, gifts or rewards for reviews. Google does not allow asking only happy customers for reviews; keep this in mind when you choose the threshold.',
         checklist: [
           'The threshold was chosen on purpose.',
           'A default platform is selected and its link works.',
           'The flow was tested on a phone with a high and a low rating.',
-          'The public link is visible under the low-rating form.',
+          'A low rating opens your private form.',
         ],
         faq: [
           {
             q: 'Can a customer who rates below the threshold still write a public review?',
-            a: 'Yes. The public review link is on the same screen as the private feedback form, and the customer can use it without filling in the form.',
+            a: 'Yes. Buaze does not stop anyone; the customer can find your business on the platform and write there. The QR flow does not show this link below your threshold.',
           },
           {
             q: 'Do I need to reprint my QR codes after changing the threshold?',
@@ -2779,7 +2780,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Paketteki QR kodu',
             paragraphs: [
-              'Paket servis için ayrı bir QR oluşturun, masa etiketine örneğin PAKET yazın ve QR’ı ilgili platforma sabitleyin. Eşik ve üzerinde puan veren müşteri o platformun yorum sayfasına gider; daha düşük puan veren müşteri önce size yazabilir ve aynı ekranda o platformun herkese açık yorum bağlantısını görür.',
+              'Paket servis için ayrı bir QR oluşturun, masa etiketine örneğin PAKET yazın ve QR’ı ilgili platforma sabitleyin. Eşik ve üzerinde puan veren müşteri o platformun yorum sayfasına gider; daha düşük puan veren müşteri size özel geri bildirim yazar.',
             ],
           },
           {
@@ -2830,7 +2831,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The QR code on the bag',
             paragraphs: [
-              'Create a separate QR code for delivery, put something like DELIVERY in the table label and pin the QR code to the right platform. Customers who rate at or above your threshold go to that platform’s review page; customers who rate lower can write to you first and see that platform’s public review link on the same screen.',
+              'Create a separate QR code for delivery, put something like DELIVERY in the table label and pin the QR code to the right platform. Customers who rate at or above your threshold go to that platform’s review page; customers who rate lower write to you privately.',
             ],
           },
           {
@@ -4127,7 +4128,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Formda hangi bilgiler istenir?',
             paragraphs: [
-              'Özel geri bildirim formunda müşteri yorumunu yazar; adını ve e-posta adresini bırakması isteğe bağlıdır. Herkese açık yorum bağlantısını açmak için kişisel veri gerekmez. Anketlerde ayrıca telefon numarası istenebilir.',
+              'Özel geri bildirim formunda müşteri yorumunu yazar; adını ve e-posta adresini bırakması isteğe bağlıdır. Yalnız puan vermek için kişisel veri gerekmez. Anketlerde ayrıca telefon numarası istenebilir.',
             ],
           },
           {
@@ -4177,7 +4178,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'What does the form ask for?',
             paragraphs: [
-              'In the private feedback form, the customer writes their comment; leaving a name and e-mail address is optional. Opening the public review link needs no personal data. Surveys can also ask for a phone number.',
+              'In the private feedback form, the customer writes their comment; leaving a name and e-mail address is optional. Giving a rating alone needs no personal data. Surveys can also ask for a phone number.',
             ],
           },
           {

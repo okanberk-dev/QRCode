@@ -16,7 +16,7 @@ import {
   WHATSAPP_BRAND_GREEN,
 } from '@/lib/whatsapp';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
-import { PlatformChip, PLATFORMS } from '@/components/ui';
+import { PlatformChip } from '@/components/ui';
 import { initialOf } from '@/lib/initial';
 import type { PublicRestaurant } from '@/lib/public-restaurant';
 import { submitErrorMessage } from './review-locale';
@@ -39,15 +39,15 @@ const RATING_HINTS: Record<Locale, string[]> = {
     'Bize anlat, düzeltelim',
     'Eksiklerimizi söyle',
     'Birkaç notunu alalım',
-    'Google\'da paylaşır mısın?',
-    'Google\'da paylaşır mısın?',
+    'Neyi daha iyi yapalım?',
+    'Teşekkürler!',
   ],
   en: [
     'Tell us, we\'ll fix it',
     'What was off?',
     'A short note will help',
-    'Share it on Google?',
-    'Share it on Google?',
+    'What could be better?',
+    'Thank you!',
   ],
 };
 
@@ -583,7 +583,7 @@ export default function ReviewClient({
                         {labels[visibleRating - 1]}
                       </span>
                       <span className="text-[13px] text-[#666666]">
-                        {hints[visibleRating - 1]}
+                        {visibleRating >= redirectMinRating ? hints[4] : hints[visibleRating - 1]}
                       </span>
                     </>
                   ) : (
@@ -779,33 +779,9 @@ export default function ReviewClient({
 
                 <RecaptchaNotice locale={locale} className="mt-3 text-center" />
 
-                {/* Public platform link — offered in the low-rating flow TOO.
-                    Buaze's compliance stance (/google-compliance) says every
-                    customer is offered the public platform links; this block
-                    keeps that true and closes the Google review-gating risk
-                    (CLAUDE.md §19.1.1). Deliberately secondary: the primary
-                    action is private feedback; a public review is the
-                    customer's own choice, no nudging. */}
-                {targetPlatformUrl && (
-                  <div className="mt-5 border-t border-[#EBEBEB] pt-5 text-center">
-                    <p className="text-[13px] leading-[1.5] text-[#737373]">
-                      {locale === 'tr'
-                        ? 'Görüşünü herkese açık olarak da paylaşmak istersen:'
-                        : 'If you would also like to share your feedback publicly:'}
-                    </p>
-                    <a
-                      href={targetPlatformUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-[#111110] underline decoration-[#E3F4A6] decoration-2 underline-offset-4 transition-colors duration-200 hover:decoration-[#111110] ${FOCUS_RING}`}
-                    >
-                      {locale === 'tr'
-                        ? `${PLATFORMS[fallbackPlatformId]?.label ?? 'Google'} üzerinde yorum yaz`
-                        : `Write a review on ${PLATFORMS[fallbackPlatformId]?.label ?? 'Google'}`}
-                      <span aria-hidden>→</span>
-                    </a>
-                  </div>
-                )}
+                {/* No link to a public review page here (kullanıcı kararı,
+                    2026-12-28, CLAUDE.md §19.1.3): only a rating at or above
+                    the owner's threshold opens it. */}
               </div>
             </div>
           )}
@@ -932,8 +908,9 @@ export default function ReviewClient({
 
               {/* Other community platforms the owner enabled (per-platform
                   URL + enabled flag + externalPlatformsEnabled master gate).
-                  Shown in every thanks state — the customer's own choice. */}
+                  Never after a rating below the threshold (§19.1.3). */}
               {(() => {
+                if (isLow) return null;
                 const externalEnabled = restaurant.externalPlatformsEnabled !== false;
                 const showTripadvisor =
                   externalEnabled &&

@@ -47,7 +47,7 @@ Kayıt: `SITE_IMAGES` (`media.ts`). Özellik ve sektör sayfalarının görselle
 | `sektor-kuafor.jpg` + EN | 1600×1200 | Kuaför tezgâhında bakım şişelerinin yanında siyah QR puan kartı, arkada berber koltuğu | Güzellik salonları |
 | `sektor-magaza.jpg` + EN | 1600×1200 | Mağaza kasasında ödeme cihazı ve alışveriş çantasının yanında QR puan kartı | Perakende mağazalar |
 | `sektor-paket.jpg` + EN | 1600×1200 | Üzerinde “Siparişinizi puanlayın” QR çıkartması olan paket servis çantası | Paket servis |
-| `esit-baglanti.jpg` + EN | 1600×1200 | Bir yıldızdan beş yıldıza beş kart; hepsinde aynı “Herkese açık yorum yaz” düğmesi var | Google uyumu sayfası (her puanda aynı bağlantı) |
+| `esit-baglanti.jpg` + EN (kullanılmıyor: akış artık her puanda bağlantı göstermez, §19.1.3) | 1600×1200 | Bir yıldızdan beş yıldıza beş kart; hepsinde aynı “Herkese açık yorum yaz” düğmesi var | Google uyumu sayfası (her puanda aynı bağlantı) |
 | `dort-yontem.jpg` + EN | 1600×1200 | Ahşap masada kâğıt anket formu, basılı tablo, QR çıkartması ve Buaze paneli açık telefon | Karşılaştırma sayfası (kâğıt form, tablo, tek QR, Buaze) |
 | `adisyon-kabi.jpg` + EN | 1600×1200 | Adisyon kabında fişin üzerinde duran QR kodlu “Yemeğiniz nasıldı?” kartı | "Nasıl çalışır" adımı, Çözümler sayfası |
 | `hakkimizda.jpg` | 1600×1200 | Limon yeşili zeminde üç boyutlu Buaze logosu: içinde nabız çizgisi olan yorum balonu | Hakkımızda |

@@ -245,8 +245,8 @@ export async function renderRoiCustomerReport(
     ? 'Seçtiğiniz platformun yorum sayfası açılır; müşteri yorumunu orada, kendi hesabıyla yazar.'
     : 'Your chosen platform’s review page opens; the customer writes the review there, with their own account.';
   const flowLow = isTr
-    ? 'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.'
-    : 'The customer can first send you private feedback; the public review link is shown on the same screen. Feedback rated 1-3 stars sends you an instant e-mail.';
+    ? 'Müşteri size özel geri bildirim yazar. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.'
+    : 'The customer writes to you privately. Feedback rated 1-3 stars sends you an instant e-mail.';
   const flowBlock = `
     <h2 style="margin:0 0 8px;text-wrap:balance;font-family:${FONTS.heading};font-size:18px;line-height:1.3;letter-spacing:-0.01em;color:${PULSE.graphite};font-weight:600;">${isTr ? 'Buaze QR akışı nasıl çalışır' : 'How the Buaze QR flow works'}</h2>
     <p style="margin:0 0 16px;font-family:${FONTS.body};font-size:13.5px;line-height:1.65;color:${PULSE.n500};">${escapeHtml(flowIntro)}</p>

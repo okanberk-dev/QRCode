@@ -60,7 +60,7 @@ const COPY = {
       {
         title: 'Müşteri puan verir',
         body:
-          'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+          'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
         details: [
           'Eşik 4 ya da 5 yıldız olabilir',
           'Form, müşterinin tarayıcı diline göre Türkçe ya da İngilizce açılır',
@@ -80,7 +80,7 @@ const COPY = {
     ],
     thresholdTitle: 'Eşik ne işe yarar, ne yapmaz',
     thresholdBody: [
-      'Eşik, yorum sayfasının hangi puanda kendiliğinden açılacağını belirler. Eşiğin altında puan veren müşteri de herkese açık yorum bağlantısını aynı ekranda görür ve istediği yere yorum yazabilir.',
+      'Eşik, yorum sayfasının hangi puanda kendiliğinden açılacağını belirler. Eşiğin altındaki puanlarda size özel form açılır; müşterinin yazdığı panelinize düşer.',
       'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz.',
     ],
     thresholdLink: 'Google yorum kuralları ve Buaze akışı',
@@ -138,7 +138,7 @@ const COPY = {
       {
         title: 'The customer gives a rating',
         body:
-          'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+          'The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately.',
         details: [
           'The threshold can be 4 or 5 stars',
           'The form opens in Turkish or English, following the browser language',
@@ -158,7 +158,7 @@ const COPY = {
     ],
     thresholdTitle: 'What the threshold does, and what it does not',
     thresholdBody: [
-      'The threshold sets the rating at which the review page opens on its own. A customer who rates below it still sees the public review link on the same screen and can post a review wherever they like.',
+      'The threshold sets the rating at which the review page opens on its own. Below it, your private form opens, and what the customer writes reaches your panel.',
       'Buaze does not delete, hide or change reviews; it does not write fake reviews and offers no discount, gift or reward for a review.',
     ],
     thresholdLink: 'Google review rules and the Buaze flow',

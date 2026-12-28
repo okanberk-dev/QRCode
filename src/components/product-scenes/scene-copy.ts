@@ -17,11 +17,11 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
   'qr-flow': {
     tr: {
       title: 'QR ile puan',
-      body: 'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşikte (varsayılan 5★) seçtiğiniz platformun yorum sayfası açılır; daha düşük puanda müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda kalır.',
+      body: 'Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşikte (varsayılan 5★) seçtiğiniz platformun yorum sayfası açılır; daha düşük puanda müşteri size özel geri bildirim yazar.',
     },
     en: {
       title: 'Rating by QR',
-      body: 'The customer scans the QR code and gives a rating. At your threshold (5★ by default) the review page of the platform you chose opens; below it the customer can write to you first, and the public review link stays on the same screen.',
+      body: 'The customer scans the QR code and gives a rating. At your threshold (5★ by default) the review page of the platform you chose opens; below it the customer writes to you privately.',
     },
   },
   'reply-inbox': {

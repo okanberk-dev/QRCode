@@ -189,12 +189,12 @@ export const GLOSSARY: readonly GlossaryGroup[] = [
         tr: {
           term: 'Yönlendirme eşiği',
           definition:
-            'Puan veren müşterinin önce hangi ekranı göreceğini belirleyen yıldız sayısıdır. Buaze’de 4 ya da 5 olarak ayarlanır: eşik ve üzerinde seçilen platformun yorum sayfası açılır, altında müşteri önce işletmeye yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.',
+            'Puan veren müşterinin önce hangi ekranı göreceğini belirleyen yıldız sayısıdır. Buaze’de 4 ya da 5 olarak ayarlanır: eşik ve üzerinde seçilen platformun yorum sayfası açılır, altında müşteri işletmeye özel geri bildirim yazar.',
         },
         en: {
           term: 'Rating threshold',
           definition:
-            'The number of stars that decides which screen a customer sees first after rating. In Buaze it is 4 or 5: at or above it the review page of the chosen platform opens; below it the customer can write to the business first, with the public review link on the same screen.',
+            'The number of stars that decides which screen a customer sees first after rating. In Buaze it is 4 or 5: at or above it the review page of the chosen platform opens; below it the customer writes to the business privately.',
         },
         link: { path: '/help/redirect-threshold', tr: 'Eşik nasıl ayarlanır?', en: 'How to set the threshold' },
       },

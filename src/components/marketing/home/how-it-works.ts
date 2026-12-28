@@ -16,7 +16,7 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'Müşteri puan verir',
-        body: 'Belirlediğiniz eşikte ve üzerinde (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altında müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda durur.',
+        body: 'Belirlediğiniz eşikte ve üzerinde (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altında müşteri size özel geri bildirim yazar.',
         photo: 'masa-karti-kafe-dikey',
         focus: '50% 88%',
       },
@@ -43,7 +43,7 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'The customer rates you',
-        body: 'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can write to you first; the public review link stays on the same screen.',
+        body: 'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately.',
         photo: 'masa-karti-kafe-dikey',
         focus: '50% 88%',
       },

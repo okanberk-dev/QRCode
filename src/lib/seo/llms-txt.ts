@@ -260,8 +260,7 @@ all feedback in one panel, which includes:
 1. The customer scans the QR code and gives a rating from 1 to 5.
 2. If the rating meets or exceeds the threshold the business sets (5 stars by default,
    optionally 4), the review page of the business's chosen platform opens.
-3. Below that threshold, the customer can first send private feedback to the business.
-   The public review link is shown on the same screen.
+3. Below that threshold, the customer writes to the business through a private form.
 
 ## What Buaze does not do
 ${BUAZE_LIMITS.en.map((item) => wrapText(`- ${item}`, 88, '  ')).join('\n')}
@@ -376,16 +375,16 @@ drafts and analytics.
 → https://www.buaze.com/en
 
 ### Does Buaze hide, filter or delete negative reviews?
-No. Buaze cannot edit or remove reviews on any platform and does not try to. Every customer
-sees the public review link. Below the rating threshold the business sets, the customer can
-first write to the business privately.
+No. Buaze cannot edit or remove reviews on any platform and does not try to. Below the rating
+threshold the business sets, the QR flow opens a private form instead of the review page; the
+customer can still find the business on the platform and write there.
 → https://www.buaze.com/en/google-compliance
 
 ### Which platforms does Buaze work with?
 Buaze keeps the public review links of 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol
 Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. When a rating is at or above the
-business's threshold, the review page of the platform it chose opens; below it, the same link stays
-under the private form. It does not import those platforms' reviews.
+business's threshold, the review page of the platform it chose opens; below it, a
+private form opens. It does not import those platforms' reviews.
 → https://www.buaze.com/en/integrations
 
 ### How does Buaze handle personal data?

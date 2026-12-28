@@ -21,12 +21,12 @@ const META = {
   tr: {
     title: 'Google yorum kuralları ve QR yorum akışı',
     description:
-      'Google’ın sahte yorum, teşvik ve seçici yorum isteme kuralları ile Buaze’nin müşteri akışı: herkese açık yorum bağlantısı her puanda gösterilir.',
+      'Google’ın sahte yorum, teşvik ve seçici yorum isteme kuralları ile Buaze’nin müşteri akışı: hangi puanda hangi ekran açılır, adım adım.',
   },
   en: {
     title: 'Google review rules and our QR review flow',
     description:
-      'Google’s rules on fake reviews, incentives and selective review requests, and how the Buaze flow works: the public review link is shown at every rating.',
+      'Google’s rules on fake reviews, incentives and selective review requests, and what happens after each rating in the Buaze flow, step by step.',
   },
 } as const;
 
@@ -71,7 +71,7 @@ const COPY = {
       title: 'Buaze bunları yapar',
       items: [
         'QR koduyla her müşteriye puan verme imkânı sunar.',
-        'Herkese açık yorum bağlantısını her puanda gösterir; belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfasını kendiliğinden açar.',
+        'Belirlediğiniz eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfasını açar; eşiğin altında size özel geri bildirim formunu açar.',
         'Özel geri bildirimleri panelinizde toplar; 1–3 yıldızlık her geri bildirimde size e-posta gönderir.',
         'Pulse AI ile yanıt taslağı hazırlar; geri bildirim taslağı siz göndermeden gitmez, Google yorumlarına otomatik yanıt yalnız siz açarsanız çalışır.',
       ],
@@ -102,8 +102,8 @@ const COPY = {
         body: 'Puan, belirlediğiniz eşik ve üzerindeyse (varsayılan 5 yıldız, isterseniz 4 yıldız) seçtiğiniz platformun yorum sayfası açılır. Müşteri yorumunu orada, kendi hesabıyla yazar.',
       },
       {
-        title: 'Eşiğin altında özel form ve herkese açık bağlantı',
-        body: 'Puan eşiğin altındaysa müşteri önce size özel geri bildirim yazabilir. Formun altında, aynı ekranda “Google üzerinde yorum yaz” gibi bir bağlantı görünür; müşteri isterse oradan herkese açık yorum yazar.',
+        title: 'Eşiğin altında size özel form açılır',
+        body: 'Puan eşiğin altındaysa müşteri size özel geri bildirim yazar. Bu ekranda yorum sayfası bağlantısı yoktur; müşteri isterse platformda işletmenizi bulup yorumunu orada yazabilir.',
       },
       {
         title: 'Geri bildirim panelinize düşer',
@@ -128,11 +128,11 @@ const COPY = {
       },
       {
         q: 'Eşiğin altında puan veren müşteri Google’a yorum yazabilir mi?',
-        a: 'Evet. Müşteri önce size özel geri bildirim yazabilir; aynı ekranda seçtiğiniz platformun yorum bağlantısı görünür ve müşteri istediği yere yorum yazabilir.',
+        a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri Google’da işletmenizi bulup yorum yazabilir. QR akışı ise eşiğin altındaki puandan sonra yorum sayfasını değil, size özel formu açar.',
       },
       {
         q: 'Eşik neyi değiştirir?',
-        a: 'Eşik yalnızca yorum sayfasının hangi puanda kendiliğinden açılacağını belirler. Panelde 4 ya da 5 yıldız seçebilirsiniz; varsayılan 5 yıldızdır. Herkese açık yorum bağlantısı her puanda gösterilir.',
+        a: 'Eşik, yorum sayfasının hangi puanda açılacağını belirler; altında size özel form açılır. Panelde 4 ya da 5 yıldız seçebilirsiniz; varsayılan 5 yıldızdır. Google, yorumu yalnızca memnun müşterilerden istemeyi yasakladığı için eşiği seçerken yukarıdaki kuralları göz önünde bulundurun.',
       },
       {
         q: 'Buaze yorum karşılığında kupon veya indirim sunuyor mu?',
@@ -188,7 +188,7 @@ const COPY = {
       title: 'What Buaze does',
       items: [
         'Gives every customer a way to leave a rating through a QR code.',
-        'Shows the public review link at every rating, and opens the review page on its own at or above the threshold you set.',
+        'Opens the review page of your chosen platform at or above the threshold you set, and your private feedback form below it.',
         'Collects private feedback in your panel and e-mails you about every 1–3 star piece of feedback.',
         'Drafts replies with Pulse AI; a feedback draft goes nowhere until you send it, and automatic replies to Google reviews only run if you turn them on.',
       ],
@@ -219,8 +219,8 @@ const COPY = {
         body: 'If the rating is at or above the threshold you set (5 stars by default, or 4 if you prefer), your chosen platform’s review page opens. The customer writes the review there, with their own account.',
       },
       {
-        title: 'Below the threshold, a private form and the public link',
-        body: 'If the rating is below the threshold, the customer can first send you private feedback. Under the form, on the same screen, a link such as “Write a review on Google” is shown; the customer can post a public review from there if they wish.',
+        title: 'Below the threshold, your private form opens',
+        body: 'If the rating is below the threshold, the customer writes to you privately. This screen has no link to the review page; the customer can still find your business on the platform and write there.',
       },
       {
         title: 'The feedback reaches your panel',
@@ -245,11 +245,11 @@ const COPY = {
       },
       {
         q: 'Can a customer who rates below the threshold post on Google?',
-        a: 'Yes. The customer can first send you private feedback; the review link for your chosen platform is shown on the same screen, and the customer can post a review wherever they like.',
+        a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on Google and post there. After a rating below the threshold, the QR flow opens your private form, not the review page.',
       },
       {
         q: 'What does the threshold change?',
-        a: 'The threshold only sets the rating at which the review page opens on its own. You choose 4 or 5 stars in the panel; the default is 5 stars. The public review link is shown at every rating.',
+        a: 'The threshold sets the rating at which the review page opens; below it, your private form opens. You choose 4 or 5 stars in the panel; the default is 5 stars. Google does not allow asking only happy customers for reviews, so keep the rules above in mind when you choose it.',
       },
       {
         q: 'Does Buaze offer coupons or discounts for reviews?',
@@ -281,7 +281,7 @@ export default async function GoogleCompliancePage({ params }: { params: Promise
     path: '/google-compliance',
     name: copy.title,
     description: META[locale].description,
-    photo: 'esit-baglanti',
+    photo: 'yorum-linki',
     crumbs: [{ name: copy.crumb }],
     faqs: copy.faqs,
   });
@@ -291,7 +291,7 @@ export default async function GoogleCompliancePage({ params }: { params: Promise
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={locale} />
       <main id="main-content">
-        <PhotoHero locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} photo="esit-baglanti" titleId="gc-title">
+        <PhotoHero locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} photo="yorum-linki" titleId="gc-title">
           <div className="rt-btn-group">
             <a href="#akis" className="rt-btn rt-btn--solid">
               {copy.heroPrimary}

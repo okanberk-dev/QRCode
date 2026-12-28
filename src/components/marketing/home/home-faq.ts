@@ -42,7 +42,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: "Buaze, Google'ın yorum kurallarına göre nasıl çalışır?",
-      a: 'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz. Herkese açık yorum bağlantısı her puanda gösterilir: eşik ve üzerindeki puanlarda yorum sayfası açılır, eşiğin altında ise bağlantı özel geri bildirim formuyla aynı ekranda yer alır. Eşiği 4 ya da 5 yıldız olarak siz belirlersiniz.',
+      a: 'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz. Eşik ve üzerindeki puanlarda yorum sayfası, eşiğin altında size özel form açılır. Kimsenin platformda yorum yazmasını engellemez. Eşiği 4 ya da 5 yıldız olarak siz belirlersiniz.',
     },
     {
       q: 'Buaze’yi nasıl kurarım?',
@@ -68,7 +68,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: "How does Buaze work with Google's review rules?",
-      a: 'Buaze does not delete, hide or edit reviews, does not write fake reviews and offers no discount, gift or reward in exchange for a review. The public review link is shown at every rating: at or above your threshold the review page opens, and below it the link appears on the same screen as the private feedback form. You set the threshold at 4 or 5 stars.',
+      a: 'Buaze does not delete, hide or edit reviews, does not write fake reviews and offers no discount, gift or reward in exchange for a review. At or above your threshold the review page opens; below it, your private form does. It does not stop anyone from writing a review on the platform. You set the threshold at 4 or 5 stars.',
     },
     {
       q: 'How do I set it up?',

@@ -13,8 +13,8 @@ Bu dosya, gelecek AI oturumlarının (Claude veya başka) bu projeyi **doğru va
 ### Ana akış
 1. Müşteri masada QR'ı okutur → `/r/:slug?table=...&platform=...`
 2. Puan verir (+ opsiyonel açıklama)
-3. Yüksek puan → seçilen platforma yönlendirilir (Google/Yemeksepeti/Getir/Trendyol)
-4. Düşük puan → dahili form, restoran sahibi admin panelinde görür
+3. Eşik ve üzeri (varsayılan 5★, isteğe bağlı 4★) → seçilen platforma yönlendirilir (Google/Yemeksepeti/Getir/Trendyol)
+4. Eşiğin altı → yalnız dahili form, yorum sayfası bağlantısı gösterilmez; restoran sahibi panelinde görür (§19.1.3)
 
 ---
 
@@ -1052,7 +1052,15 @@ Response `meta.degraded: { joins, tags } | null` döner. UI amber banner ile "DB
 
 **Yap:** Marketing checkbox'a açıklayıcı label + açık link ile "İletişim iznini oku" modal — bilinçli onay görünür olsun.
 
-**Düşük puan formu (2026-11-28, kullanıcı kararı)**: tek ekran — "Üzgünüz. Ne oldu?" başlığı (yorum kutusunun etiketi), tek yorum kutusu, ad (isteğe bağlı), e-posta (isteğe bağlı; "İşletme sana yalnızca bu adresten yanıt verebilir."), KVKK onayı, gönder, reCAPTCHA notu, herkese açık platform bağlantısı. Kaldırılanlar (geri ekleme): konu etiketleri (`aspectTags` hiçbir yerde okunmuyordu), hazır cümle çipleri, alıntılı "Söyle, neyi yanlış yaptık?" kartı, karakter sayacı, kampanya izni kutusu.
+**Düşük puan formu (2026-11-28, kullanıcı kararı)**: tek ekran — "Üzgünüz. Ne oldu?" başlığı (yorum kutusunun etiketi), tek yorum kutusu, ad (isteğe bağlı), e-posta (isteğe bağlı; "İşletme sana yalnızca bu adresten yanıt verebilir."), KVKK onayı, gönder, reCAPTCHA notu (herkese açık platform bağlantısı 2026-12-28'de kalktı, §19.1.3). Kaldırılanlar (geri ekleme): konu etiketleri (`aspectTags` hiçbir yerde okunmuyordu), hazır cümle çipleri, alıntılı "Söyle, neyi yanlış yaptık?" kartı, karakter sayacı, kampanya izni kutusu.
+
+### 19.1.3 Hangi puanda hangi ekran (kanonik, 2026-12-28, kullanıcı kararı)
+
+- **Eşik ve üzeri** (`restaurants.redirect_min_rating`: 5 varsayılan, isteğe bağlı 4): `RedirectingOverlay` → 1,5 sn sonra seçilen platformun yorum sayfası. Ekranda düğme yok.
+- **Eşiğin altı**: yalnız "Üzgünüz. Ne oldu?" formu. Bu müşteriye hiçbir ekranda yorum sayfası bağlantısı ya da "Google'da paylaş" sözü gösterilmez (form, teşekkür ekranındaki Tripadvisor / Yandex kutusu, yıldız altı ipucu). Reddedilen alternatif ("her puandan sonra aynı ekran") `43579a6` ile geri alındı; istenirse o commit'i geri almak yeter.
+- **Risk (kullanıcı biliyor)**: Google "yalnız olumlu yorumları seçerek istemeyi" yasaklar; `/r`'nin noindex olması bu kuralı değiştirmez. Bu bölüm §19.1.1 ve §22.4'teki "düşük puanı platformdan uzak tutma" yasağının ürün akışı için kullanıcı kararıyla kaldırılmasıdır.
+- **Site gerçeği yazar**: hiçbir yerde "yorum bağlantısı her puanda gösterilir", "her müşteri bağlantıyı görür", "yıldıza göre ayrım yapmaz" ya da "Google kurallarına uyumlu" denmez. `/google-compliance` Google'ın kuralını ve eşiğin ne yaptığını olduğu gibi anlatır. `tests/rating-screen.test.ts` ekranı da metinleri de denetler.
+
 
 ### 19.1.1 Compliance copy parity (2026-05 audit fix)
 
@@ -2453,7 +2461,7 @@ Buaze yardım merkezi **hybrid** veri kaynağıyla çalışır: Prisma `HelpArti
 
 ### 22.4 Google policy uyumluluğu
 
-Buaze akışı **review gating yapmaz**: yüksek puan platforma yönlendirilirken düşük puan dahili form'a düşse de, müşteri yine de istediği yere yorum yazma hakkına sahiptir. Akış müşteriyi kandırmaz, zorlamaz veya belirli bir yıldıza yönlendirmez.
+Akış puana göre ayrılır (§19.1.3): eşik ve üzeri platforma gider, altı özel forma. Yardım metni bunu olduğu gibi anlatır; "review gating yapmaz" ya da "uyumlu" demez. Müşteri kandırılmaz, zorlanmaz ve platformda kendi başına yorum yazması engellenmez.
 
 **Yasak pattern'ler** (hiçbir makalede önerilmemeli):
 - ❌ Sahte yorum üretimi
@@ -4716,6 +4724,8 @@ GitHub PR referansı.
 - **Chat prompt history (Stage 237)**: 2026-12-28 kullanıcı: *"Buaze (buaze.com) canlı sitede test edildi, aşağıdaki sorunlar bulundu. Bunları düzelt. […] 5. Paket bilgisi çelişkili (ÖNCE ARAŞTIR, KOD YAZMA) […] Bölüm 5: Kod yazma, yalnız öneri sun […] en son maine gönder"*; plan sunulduktan sonra *"ayrıca google direkt googledan bilgi yorum çekiyoruz ya normal google işletme bulmayla o kısım karışık o kısmı basitleştir sadeleştir en son maine de gönder ve önerdiklerini yap."* Yorum: "önerdiklerini yap" = plandaki 1–19 için önerilen çözümler (madde 5'in dört adımı dahil) + planda bulunan ek hatalar (paylaşım linki, ⌘K e-posta araması, Google araması, mesai gün adları); Bölüm 5 (iki adımlı doğrulama, oturum süresi, gelen kutusunun yeri, "onaysız gönderilmez" cümlesi, puana göre yönlendirme) yalnız öneri olarak kaldı (`docs/KALANLAR.md`). Hukuki/disipline override yok.
 - §38.320 — Stage 238 (`claude/clever-keller-hxbt0x`) "Siz onaylamadan hiçbir yanıt gönderilmez" cümlesi düzeltildi: Google otomatik yanıtı (§54) açıkken doğru değildi. Ana sayfa, Pulse AI, SSS, nasıl çalışır, Google uyumu, hakkımızda, ROI (sayfa + rapor metni), giriş ekranı, üç sektör sayfası, özellik kataloğu, yardım makalesi, `llms.txt`, Modüller ve Pulse AI ayarları; kural §51, test `tests/reply-approval-claim.test.ts`. Paket kartındaki madde yalnız geri bildirim taslağını anlattığı için kaldı. Gizlilik Politikası §11 ve altı blog yazısı göç `20261228120000_reply_approval_wording` ile (politikada tek istisna olarak işletmenin açtığı otomatik yanıt yazar).
 - **Chat prompt history (Stage 238)**: 2026-12-28 kullanıcı: *""onaysız gönderilmez" cümlesini düzelt ve maine gönder"* (§38.319 Bölüm 5, madde 22 önerisinin onayı); politika ve blog göçü için ayrıca soruldu: *"evet, migration'ı maine gönder ve çalıştır"*. Hukuki/disipline override yok.
+- §38.321 — Stage 239 (`claude/clever-keller-hxbt0x` → main) Değerlendirme sayfası: eşiğin altında yorum sayfası bağlantısı, Tripadvisor / Yandex kutusu ve "Google'da paylaşır mısın?" ipucu kalktı; 5★ (isteğe bağlı 4★) eskisi gibi doğrudan platforma gider (§19.1.3). Sitede ~150 cümle (TR + EN), 12 SSS cevabı, yardım makaleleri, sahneler, `llms.txt`, ROI ve ilk QR maili gerçek akışa göre düzeltildi. Aynı gün hazırlanan "her puandan sonra aynı ekran" sürümü (`c28fe2e`, `2667549`) yayına çıkmadan geri alındı. **Disipline**: akış değişince aynı sözü veren metinler aynı commit'te değişir; veritabanındaki metinler (blog) ayrı göçle ve onayla.
+- **Chat prompt history (Stage 239)**: 2026-12-28 kullanıcı: *"puan ekranı önerisini de yap, maine gönder"*; hazırlık sürerken *"ayrıca 1-2-3 ve isteğe göre 4 puan google'da yoru myaz vs demesin ve 5 olunca direkt google'a aktarsın değerlendirme sayfasında öyle buton vs. olmasın ki müşteri direkt google'a gitmesin"*, *"sen sitede direkt düzgün şekilde yap ama değerlendirme sayfalrı no index olacağı için dediğim gibi yap"*, *"öncesinde zaten istediğim gibiydi ona da bakablirsin bilgin olsun"*. Yorum: son mesajlar geçerli; "sitede düzgün" = site akışı doğru anlatır (yapılmayan bir şey vaat edilmez). **Disipline override**: §19.1.1, §22.4 ve §51 D1'deki "bağlantı her puanda durur" kuralı ürün akışında kullanıcı kararıyla kalktı; risk kullanıcıya bildirildi.
 - **Chat prompt history (Stage 232–235)**: 2026-12-23 kullanıcı: *"Owner panel, yani müşteri panelini ve Owner paneli, müşteri paneli, yani iki ayrı paneli geliştir sonsuza kadar. Ayrıca giriş çıkış yapması için QR kodla onlara, müşterilere ya da kolayca personel tanımlama yap işletmeye, yani personelleri kolayca tanımlayabilsin, maillerine yollasın ya da şifre belirleyip verebilsin. Ayrıca tüm Owner paneli ve personel paneli ve müşteri panelini baştan sona incele, en estetik şekilde yap…"*; *"Ayrıca min üyrlik 600 tl olsun ve dolar karşılığı da marketin golarak en iyisini dene diğer paketleri vs de güncelle en önerdiğn gibi"*; *"Limit bitti sonraki yenilemeye otomatik devam kur ve devam et"*. Yorum: "personel paneli" yoktu, yeni kuruldu; "min üyelik" = en ucuz ücretli paket, ücretsiz kullanım kaldı. **Disipline override**: Stage 215'teki "Genel + tek tek modül" satışı kullanıcı isteğiyle kalktı; §63 üst sekme satırı açık menüde gösterilmiyor.
 - **Chat prompt history (Stage 216)**: 2026-12-14 kullanıcı: *"birden fazla işletmesi olanlar da Genel'de kalsın ve maine gönded"*. Yorum: mevcut işletmelerin hepsi açık ve ücretsiz kalır (QR kodları bozulmasın diye hiçbiri duraklatılmaz); yeni işletme ve modül ödemeleri işletme başı kuralla tüm işletmeleri kapsar. **Disipline override**: Stage 210 / 215'teki "birden çok işletmede panel kapanır" kuralı kullanıcı kararıyla kalktı.
 - **Chat prompt history (Stage 214)**: 2026-12-02 kullanıcı: *"sitedeki tüm marketing sayfalarını google ve google politikalar ile AI uyumlu yap taramada vs. üst sayfalarda çıkart ve gönder gerekenleri maine"*; ara mesaj *"devam et extra mod ile"*. Yorum: üst sıra garanti edilemez; teknik engeller kaldırıldı, Bing/Yandex'e IndexNow eklendi, Google için Search Console adımları kullanıcıya söylendi.
@@ -6216,7 +6226,7 @@ Pazarlama sitesinde yalnız iki sahne vardı: `pulse-field` (alt bilgi üst band
 Pazarlama sitesi (alt bilgi, menü, ana sayfa, özellik, sektör, ticari, şirket ve yardım sayfaları) 2026-11'de baştan yazıldı. Amaç: her cümle bugünkü ürün için doğru olsun, Google uydurma içerik görmesin, sayfalar statik üretilsin.
 
 **İçerik kuralları (her yeni metin için):**
-- **Yorum akışı (D1)** tek anlatım: müşteri QR'ı okutup puan verir; işletmenin belirlediği eşik (varsayılan 5★, isteğe göre 4★) ve üzerindeki puanda seçilen platformun yorum sayfası açılır; eşiğin altında müşteri önce işletmeye özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur. "Düşük puanları filtreler / Google'dan uzak tutar" deme.
+- **Yorum akışı (D1)** tek anlatım: müşteri QR'ı okutup puan verir; işletmenin belirlediği eşik (varsayılan 5★, isteğe göre 4★) ve üzerindeki puanda seçilen platformun yorum sayfası açılır; eşiğin altında müşteri işletmeye özel geri bildirim yazar ve bu ekranda yorum sayfası bağlantısı yoktur (§19.1.3). "Yorum bağlantısı her puanda gösterilir" ya da "Google kurallarına uyumlu" deme; düşük puanı Google'dan uzak tutmayı kazanç gibi de satma.
 - **Uyum (D2)** davranışla anlatılır ("yorumları düzenlemez, gizlemez, silmez; yorum karşılığında ödül vermez"); "tam uyum", mühür, rozet yok.
 - **Uydurma yok (D3):** isimli ekip/müşteri/yazar, kurgusal vaka, alıntı, canlı akış, sayaç yok. Blog yazarı DB'de gerçek değilse "Buaze ekibi" (`blog/_lib/author.ts`).
 - **Rakam yalnız üründen doğrulanabilir olanlar:** 10 yorum platformu, 14 gün ücretsiz deneme, TR + EN, 3 ton Pulse AI, 6 denetim soru tipi / 3 puanlama modu, 5 anket soru tipi / 8 şablon, analitik dönemleri 7/30/90 gün + 12 ay + özel. Sonuç vaadi (puan artışı %, gelir, "X dakikada kurulum", kohort, "%85 tercih eder") yasak.

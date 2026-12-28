@@ -17,11 +17,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
       description:
-        'Klinik bölümleri için QR kod: hasta puan verir, eşiğin altında önce size yazabilir. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
+        'Klinik bölümleri için QR kod: hasta puan verir, eşiğin altında size özel yazar. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
     },
     h1: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
     lead:
-      'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta önce size yazabilir ve herkese açık yorum bağlantısını aynı ekranda görür.',
+      'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta size özel geri bildirim yazar.',
     flow: {
       title: 'Klinikte QR kodla hasta geri bildirimi nasıl alınır?',
       steps: [
@@ -33,7 +33,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Hasta puan verir',
           body:
-            'Hasta QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda hasta önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Hasta QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda hasta size özel geri bildirim yazar.',
         },
         {
           title: 'Aynı gün geri dönün',
@@ -167,7 +167,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren hasta Google’da yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren hasta önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve hasta isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; hasta Google’da işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
       ],
     },
@@ -178,11 +178,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR patient feedback for healthcare clinics',
       description:
-        'QR codes for clinic departments: patients rate their visit and can write to you first below your threshold. No health questions; IPs anonymised after 90 days.',
+        'QR codes for clinic departments: patients rate their visit and write to you privately below your threshold. No health questions; IPs anonymised after 90 days.',
     },
     h1: 'QR patient feedback for healthcare clinics',
     lead:
-      'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient can write to you first and sees the public review link on the same screen.',
+      'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient writes to you privately.',
     flow: {
       title: 'How do you collect patient feedback with a QR code in a clinic?',
       steps: [
@@ -194,7 +194,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The patient gives a rating',
           body:
-            'The patient scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the patient can first send you private feedback; the public review link is shown on the same screen.',
+            'The patient scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the patient writes to you privately.',
         },
         {
           title: 'Follow up the same day',
@@ -328,7 +328,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a patient who gives a low rating still post on Google?',
-          a: 'Yes. A patient who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the patient can find your business on Google and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
       ],
     },

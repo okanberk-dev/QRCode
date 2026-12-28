@@ -14,8 +14,8 @@
     "denetim-listesi",
     "mesai-telefon",
     "subeler-maket",
-    "esit-baglanti",
     "adisyon-kabi",
+    "olumsuz-yorum",
     "cok-platform"
   ],
   "about": [
@@ -78,7 +78,7 @@
     "anket-telefon"
   ],
   "google-compliance": [
-    "esit-baglanti"
+    "yorum-linki"
   ],
   "how-it-works": [
     "masa-karti-kafe-dikey",

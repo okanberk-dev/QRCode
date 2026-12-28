@@ -58,11 +58,11 @@ const COPY = {
     },
     flow: {
       title: 'Müşteri puan verir, akış eşiğinize göre ilerler',
-      lead: 'Her müşteri herkese açık yorum bağlantısını görür; eşiğin altındaki puanlarda önce size yazabilir.',
+      lead: 'Müşterinin gideceği ekranı verdiği puan ve sizin seçtiğiniz eşik belirler.',
       steps: [
         { title: 'QR kodu okutur ve puan verir', body: '1 ile 5 yıldız arasında bir puan seçer. Uygulama indirmesi ya da hesap açması gerekmez.' },
         { title: 'Eşik ve üzeri: yorum sayfası açılır', body: 'Müşteri, seçtiğiniz platformun (örneğin Google) yorum sayfasına geçer.' },
-        { title: 'Eşiğin altı: önce size yazabilir', body: 'Özel geri bildirim formu açılır; herkese açık yorum bağlantısı aynı ekranda görünür.' },
+        { title: 'Eşiğin altı: size özel yazar', body: 'Özel geri bildirim formu açılır; müşterinin yazdığı doğrudan panelinize düşer.' },
       ],
       note: 'Eşiği panelden 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan değer 5 yıldızdır.',
     },
@@ -151,11 +151,11 @@ const COPY = {
     },
     flow: {
       title: 'The customer rates, and the flow follows your threshold',
-      lead: 'Every customer sees the public review link; below your threshold they can write to you first.',
+      lead: 'The rating and the threshold you choose decide which screen the customer sees next.',
       steps: [
         { title: 'Scans the QR code and rates', body: 'They pick 1 to 5 stars. No app to install and no account to open.' },
         { title: 'At or above the threshold: the review page opens', body: "The customer goes on to your chosen platform's review page, for example Google." },
-        { title: 'Below it: they can write to you first', body: 'A private feedback form opens; the public review link is shown on the same screen.' },
+        { title: 'Below it: they write to you privately', body: 'A private feedback form opens; what the customer writes goes straight to your panel.' },
       ],
       note: 'You choose the threshold in the panel: 4 or 5 stars. The default is 5 stars.',
     },

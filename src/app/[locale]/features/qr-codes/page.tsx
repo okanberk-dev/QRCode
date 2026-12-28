@@ -54,7 +54,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'Geri bildirim QR kodu nedir?',
         paragraphs: [
           'Geri bildirim QR kodu, müşteri telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
-          'Müşteri puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda görünür.',
+          'Müşteri puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri size özel geri bildirim yazar.',
           'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte kaydedilir, okutmalar panelin QR sayfasında etiket etiket sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
         ],
         note: 'Hesap açmadan statik bir QR kod da oluşturabilirsiniz; ücretsiz QR kod oluşturucunun kodları tek bir bağlantıyı açar ve okutmaları takip edilmez.',
@@ -148,11 +148,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'QR kodu Google’a sabitleyebilir miyim?',
-            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede bağlantısını eklediğiniz bütün platformlar yer alır.',
+            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri size özel geri bildirim yazar. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede bağlantısını eklediğiniz bütün platformlar yer alır.',
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
-            a: 'Evet. Eşiğinizin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; seçtiğiniz platformun herkese açık yorum bağlantısı aynı ekranda görünür. Buaze yorum silmez, gizlemez veya değiştirmez.',
+            a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri platformda işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
           },
           {
             q: 'QR kodum kaç kez okutuldu, görebilir miyim?',
@@ -177,7 +177,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'What is a feedback QR code?',
       paragraphs: [
         'A feedback QR code opens your business’s rating page when a customer scans it with their phone camera. No app is needed; the page opens in the browser in Turkish or English.',
-        'The customer gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens; below it, the customer can first send you private feedback, and the public review link is shown on the same screen.',
+        'The customer gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens; below it, the customer writes to you privately.',
         'A code made in the panel belongs to your business: the table label is saved with the feedback, and the panel’s QR page counts scans label by label. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
       ],
       note: 'You can also make a static QR code without an account; codes from the free QR code generator open a single link and their scans are not tracked.',
@@ -271,11 +271,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I pin a QR code to Google?',
-          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms whose links you added.',
+          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they write to you privately. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms whose links you added.',
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',
-          a: 'Yes. Below your threshold, the customer can first send you private feedback, and your chosen platform’s public review link is shown on the same screen. Buaze does not delete, hide or change reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on the platform and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Can I see how many times my QR code was scanned?',

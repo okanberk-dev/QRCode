@@ -49,7 +49,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'Buaze’de yorum yönetimi nedir?',
         paragraphs: [
           'Yorum yönetimi, müşterilerinizin görüşlerini toplama, okuma ve yanıtlama işidir. Buaze’de bu iş QR kodunuzla başlar: müşteri kodu okutur, puan verir ve isterse yorum yazar; her geri bildirim panelinizdeki gelen kutusuna düşer.',
-          'Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+          'Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
           'Google işletme profilinizi adıyla arayıp seçtiğinizde, Google Yorumları sayfasında Google puanınızı, yorum sayınızı ve Google’ın paylaştığı en fazla 5 yorumu da görürsünüz.',
         ],
         note: 'Yemeksepeti, Tripadvisor veya diğer platformlardaki yorumlar panele aktarılmaz; bu platformlar için yalnızca yorum sayfasının bağlantısını yönetirsiniz. Google yorumlarına panelden yanıt vermek Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
@@ -93,7 +93,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Müşteri puan verir',
-            body: 'Eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Altındaki puanlarda müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            body: 'Eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Altındaki puanlarda müşteri size özel geri bildirim yazar.',
           },
           {
             title: 'Geri bildirim size ulaşır',
@@ -135,7 +135,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
-            a: 'Evet. Eşiğinizin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; seçtiğiniz platformun herkese açık yorum bağlantısı aynı ekranda görünür. Eşik varsayılan olarak 5 yıldızdır, isterseniz 4 yıldıza indirebilirsiniz. Buaze yorum silmez, gizlemez veya değiştirmez.',
+            a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri platformda işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
           },
           {
             q: 'Hangi yorum platformlarını kullanabilirim?',
@@ -172,7 +172,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'What is review management in Buaze?',
       paragraphs: [
         'Review management means collecting, reading and answering what your customers tell you. In Buaze it starts with your QR code: the customer scans it, gives a rating and can leave a comment, and every piece of feedback lands in the inbox in your panel.',
-        'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+        'At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately.',
         'Once you search for your Google Business Profile by name and pick it, the Google Reviews page also shows your Google rating, your review count and up to 5 reviews that Google shares.',
       ],
       note: 'Reviews on Yemeksepeti, Tripadvisor or any other platform are not imported into the panel; for those platforms you only manage the link to the review page. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
@@ -216,7 +216,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'The customer gives a rating',
-          body: 'At or above your threshold (5 stars by default), your chosen platform’s review page opens. Below it, the customer can write to you first; the public review link is shown on the same screen.',
+          body: 'At or above your threshold (5 stars by default), your chosen platform’s review page opens. Below it, the customer writes to you privately.',
         },
         {
           title: 'The feedback reaches you',
@@ -258,7 +258,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',
-          a: 'Yes. Below your threshold, the customer can first send you private feedback, and your chosen platform’s public review link is shown on the same screen. The threshold is 5 stars by default; you can lower it to 4 stars. Buaze does not delete, hide or change reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on the platform and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Which review platforms can I use?',

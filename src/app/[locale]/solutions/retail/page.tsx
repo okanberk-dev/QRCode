@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Perakende mağazalar için QR ile müşteri yorumları',
       description:
-        'Mağazanız için QR kod: müşteri alışverişten sonra puan verir, eşiğin altında önce size yazabilir. Kasa etiketli QR, mağaza karşılaştırması, Google bağlantıları.',
+        'Mağazanız için QR kod: müşteri alışverişten sonra puan verir, eşiğin altında size özel yazar. Kasa etiketli QR, mağaza karşılaştırması, Google bağlantıları.',
     },
     h1: 'Perakende mağazalar için QR ile müşteri geri bildirimi ve Google yorumları',
     lead:
-      'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
+      'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri size özel geri bildirim yazar.',
     flow: {
       title: 'Mağazada QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Müşteri puan verir',
           body:
-            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
         },
         {
           title: 'Mağaza müdürü haberdar olur',
@@ -62,7 +62,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'İade ve değişim noktası',
           body:
-            'İade masasındaki QR kod, sorun yaşayan müşterinin size doğrudan yazmasını kolaylaştırır. Müşteri isterse yine herkese açık yorum bağlantısını kullanır.',
+            'İade masasındaki QR kod, sorun yaşayan müşterinin size doğrudan yazmasını kolaylaştırır.',
         },
       ],
       tip:
@@ -157,7 +157,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Memnun kalmayan müşteri Google’da yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren müşteri önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve müşteri isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri Google’da işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Müşterinin telefon numarasını toplayabilir miyim?',
@@ -176,11 +176,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback and reviews for retail stores',
       description:
-        'QR codes for retail stores: shoppers rate their visit and can write to you first below your threshold. Till-labelled codes, store comparison and Google links.',
+        'QR codes for retail stores: shoppers rate their visit and write to you privately below your threshold. Till-labelled codes, store comparison and Google links.',
     },
     h1: 'QR customer feedback and Google reviews for retail stores',
     lead:
-      'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. At or above your threshold, your Google review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
+      'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. At or above your threshold, your Google review page opens; below it, the customer writes to you privately.',
     flow: {
       title: 'How do you collect feedback with a QR code in a store?',
       steps: [
@@ -192,7 +192,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The customer gives a rating',
           body:
-            'The customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+            'The customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the customer writes to you privately.',
         },
         {
           title: 'The store manager hears about it',
@@ -223,7 +223,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Returns and exchanges desk',
           body:
-            'A QR code at the returns desk makes it easy for customers who had a problem to write to you directly. They can still use the public review link if they want.',
+            'A QR code at the returns desk makes it easy for customers who had a problem to write to you directly.',
         },
       ],
       tip:
@@ -318,7 +318,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a customer who gives a low rating still post on Google?',
-          a: 'Yes. A customer who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on Google and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Can I collect customers’ phone numbers?',

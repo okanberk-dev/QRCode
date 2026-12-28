@@ -52,7 +52,7 @@ const COPY = {
     linkNote: 'Google, yorum karşılığında indirim ya da hediye verilmesine izin vermez.',
     ctaTitle: 'Bu işletme sizin mi? Profilinizi Buaze ile takip edin',
     ctaBody:
-      'Ücretsiz hesap açın: bu Google kaydını işletmenize bağlarız, ilk QR kodunuz hemen hazır olur ve e-postanıza gönderilir. Müşteri QR kodu okutup puan verir; belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.',
+      'Ücretsiz hesap açın: bu Google kaydını işletmenize bağlarız, ilk QR kodunuz hemen hazır olur ve e-postanıza gönderilir. Müşteri QR kodu okutup puan verir; belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında müşteri size özel geri bildirim yazar.',
     ctaPrimary: 'Ücretsiz başlayın',
     ctaSecondary: 'Başka bir işletme arayın',
     tooShort: 'En az 2 harf yazın.',
@@ -90,7 +90,7 @@ const COPY = {
     linkNote: 'Google does not allow discounts or gifts in exchange for reviews.',
     ctaTitle: 'Is this your business? Keep an eye on it with Buaze',
     ctaBody:
-      'Open a free account: we link this Google listing to your business, your first QR code is ready right away and sent to your e-mail. Customers scan it and rate; at or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen.',
+      'Open a free account: we link this Google listing to your business, your first QR code is ready right away and sent to your e-mail. Customers scan it and rate; at or above the threshold you set, your Google review page opens; below it, the customer writes to you privately.',
     ctaPrimary: 'Start free',
     ctaSecondary: 'Search another business',
     tooShort: 'Type at least 2 letters.',

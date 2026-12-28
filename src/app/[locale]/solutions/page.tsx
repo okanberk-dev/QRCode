@@ -81,7 +81,7 @@ function getCopy(locale: Locale): HubCopy {
           },
           {
             title: 'Eşiğin altındaki puanlar',
-            body: 'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            body: 'Müşteri size özel geri bildirim yazar.',
           },
         ],
         footnote: '1–3 yıldızlık her geri bildirimde size anında e-posta, bildirimi açtıysanız telefon bildirimi gelir.',
@@ -168,7 +168,7 @@ function getCopy(locale: Locale): HubCopy {
         },
         {
           title: 'Ratings below your threshold',
-          body: 'The customer can first send you private feedback; the public review link is shown on the same screen.',
+          body: 'The customer writes to you privately.',
         },
       ],
       footnote: 'Every 1–3★ piece of feedback sends you an instant e-mail and, if turned on, a phone notification.',

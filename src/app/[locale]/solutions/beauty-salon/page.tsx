@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Güzellik salonları için QR ile müşteri yorumları',
       description:
-        'Güzellik salonunuz için QR kod: müşteri işlem sonrası puan verir, eşiğin altında önce size yazabilir. Koltuk etiketli QR, Google ve Yandex bağlantıları.',
+        'Güzellik salonunuz için QR kod: müşteri işlem sonrası puan verir, eşiğin altında size özel yazar. Koltuk etiketli QR, Google ve Yandex bağlantıları.',
     },
     h1: 'Güzellik salonları için QR ile müşteri geri bildirimi ve Google yorumları',
     lead:
-      'Müşteri işlemi bittikten sonra ayna kenarındaki ya da kasadaki QR kodu okutur ve hizmeti puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
+      'Müşteri işlemi bittikten sonra ayna kenarındaki ya da kasadaki QR kodu okutur ve hizmeti puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri size özel geri bildirim yazar.',
     flow: {
       title: 'Salonda QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Müşteri puan verir',
           body:
-            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Müşteri QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
         },
         {
           title: 'Müşteri ayrılmadan ilgilenin',
@@ -157,7 +157,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren müşteri Google’da yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren müşteri önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve müşteri isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri Google’da işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Ekibimi panele davet edebilir miyim?',
@@ -172,11 +172,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR client feedback and reviews for beauty salons',
       description:
-        'QR codes for beauty salons: clients rate their treatment and can write to you first below your threshold. Chair-labelled codes plus Google and Yandex links.',
+        'QR codes for beauty salons: clients rate their treatment and write to you privately below your threshold. Chair-labelled codes plus Google and Yandex links.',
     },
     h1: 'QR codes for client feedback and Google reviews at beauty salons',
     lead:
-      'When the treatment is done, clients scan the QR code by the mirror or at the front desk and rate the service. At or above your threshold, your Google review page opens; below it, the client can write to you first, and the public review link is shown on the same screen.',
+      'When the treatment is done, clients scan the QR code by the mirror or at the front desk and rate the service. At or above your threshold, your Google review page opens; below it, the client writes to you privately.',
     flow: {
       title: 'How do you collect reviews with a QR code in a salon?',
       steps: [
@@ -188,7 +188,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The client gives a rating',
           body:
-            'The client scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the client can first send you private feedback; the public review link is shown on the same screen.',
+            'The client scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page opens. Below it, the client writes to you privately.',
         },
         {
           title: 'Follow up before the client leaves',
@@ -314,7 +314,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a client who gives a low rating still post on Google?',
-          a: 'Yes. A client who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the client can find your business on Google and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Can I invite my team to the panel?',

@@ -16,7 +16,7 @@ const COPY = {
   tr: {
     title: 'Google yorumlarınızı QR kodla toplayın',
     subtitle:
-      'Müşteriniz masadaki kartı okutur, puanını verir. Her müşteri herkese açık yorum bağlantınızı görür; belirlediğiniz eşiğin altında önce size özel geri bildirim yazabilir.',
+      'Müşteriniz masadaki kartı okutur, puanını verir. Belirlediğiniz eşikte ve üzerinde yorum sayfanız açılır; altında müşteri yalnız size yazar.',
     label: 'E-posta adresi',
     placeholder: 'E-posta adresiniz',
     button: 'Ücretsiz deneyin',
@@ -26,7 +26,7 @@ const COPY = {
   en: {
     title: 'Collect Google reviews with QR codes',
     subtitle:
-      'Your customer scans the card on the table and gives a rating. Every customer sees your public review link; below the threshold you set, they can write to you privately first.',
+      'Your customer scans the card on the table and gives a rating. At or above the threshold you set, your review page opens; below it, the customer writes only to you.',
     label: 'E-mail address',
     placeholder: 'Your e-mail',
     button: 'Start free trial',

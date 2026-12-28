@@ -197,8 +197,8 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
           </div>
           <p className="bf-qf__note">
             {tr
-              ? 'Uygulama indirmeden, birkaç saniyede. Yorumunuzu nerede yazacağınıza siz karar verirsiniz.'
-              : 'No app, a few seconds. You decide where to write your review.'}
+              ? 'Uygulama indirmeden, birkaç saniyede.'
+              : 'No app, just a few seconds.'}
           </p>
         </div>
 
@@ -232,10 +232,6 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
           </div>
           <div className="bf-qf__input">{tr ? 'E-posta (isteğe bağlı)' : 'Email (optional)'}</div>
           <span className="bf-btn">{tr ? 'Gönder' : 'Send'}</span>
-          <p className="bf-qf__public bf-a">
-            {tr ? 'Herkese açık yorum yazmak isterseniz: ' : 'Prefer to post publicly? '}
-            <b>{tr ? "Google'da yaz →" : 'Write on Google →'}</b>
-          </p>
         </div>
       </Phone>
 
@@ -255,8 +251,8 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
         <div className="bf-qf__path bf-qf__path--low bf-a">
           <b>1–4★</b>
           {tr
-            ? 'Müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda kalır.'
-            : 'The customer can write to you first; the public review link stays on the same screen.'}
+            ? 'Müşteri size özel geri bildirim yazar.'
+            : 'The customer writes to you privately.'}
         </div>
       </div>
     </>

@@ -71,7 +71,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Adla bağlayın, yorum bağlantısı hazır',
-            body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında önce size yazabilir ve Google bağlantısı aynı ekranda görünür.',
+            body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında size özel geri bildirim yazar.',
           },
           {
             title: 'Puan, yorum sayısı ve yorumlar',
@@ -162,7 +162,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Buaze olumsuz Google yorumlarını gizleyebilir veya silebilir mi?',
-            a: 'Hayır. Buaze Google’daki yorumları silmez, gizlemez veya değiştirmez ve yorum karşılığında ödül sunmaz. Müşteri her puanda istediği yere yorum yazabilir.',
+            a: 'Hayır. Buaze Google’daki yorumları silmez, gizlemez veya değiştirmez ve yorum karşılığında ödül sunmaz. Kimsenin yorum yazmasını da engellemez.',
           },
           {
             q: 'Profil kontrol listesi neye bakıyor?',
@@ -207,7 +207,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Link by name, review link ready',
-          body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they can write to you first and the Google link stays on the same screen.',
+          body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they write to you privately.',
         },
         {
           title: 'Rating, review count and reviews',
@@ -298,7 +298,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can Buaze hide or delete negative Google reviews?',
-          a: 'No. Buaze does not delete, hide or change reviews on Google and does not offer rewards for reviews. At every rating, the customer can post a review wherever they want.',
+          a: 'No. Buaze does not delete, hide or change reviews on Google and does not offer rewards for reviews. It does not stop anyone from writing a review either.',
         },
         {
           q: 'What does the profile checklist look at?',

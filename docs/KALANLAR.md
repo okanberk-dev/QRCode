@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-28
 ## Karar bekleyen öneriler (2026-12-28, CLAUDE.md §38.319)
 
 - [ ] **İki adımlı doğrulama ve oturum süresi.** 2FA'nın sunucu tarafı hazır (`/api/account/2fa/*`), ekranı yok. Öneri: Güvenlik bölümünde aç / kapat + yedek kodlar; 30 gün kullanılmayan oturumu kendiliğinden kapat, listede yalnız son 90 günün cihazlarını göster.
-- [ ] **Puana göre yönlendirme ve Google'ın seçici yorum isteme kuralı.** Öneri: her puandan sonra aynı ekran (herkese açık yorum bağlantısı + işletmeye özel not), yüksek puanda kendiliğinden yönlendirme yerine düğme. Dönüşüm düşebilir; önce bir işletmede ölçülmeli. Küçük düzeltme: eşik 5 iken 4 yıldızın altındaki "Google'da paylaşır mısın?" ipucu yanlış.
+- [x] **Puana göre yönlendirme** (28 Aralık 2026): kullanıcı kararıyla puana göre akış kaldı ve düşük puanda yorum bağlantısı kalktı (CLAUDE.md §19.1.3). Google'ın seçici yorum isteme yasağı riski bildirildi; "her puandan sonra aynı ekran" sürümü `43579a6` geri alınarak açılabilir.
 
 ## Süren iş: owner sayfalarının ikinci turu (2026-12-24)
 

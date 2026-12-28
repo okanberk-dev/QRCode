@@ -34,11 +34,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Müşteri QR kodu okuttuğunda ne olur?',
-            a: 'Müşteri QR kodu okutur ve 1 ile 5 yıldız arasında puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            a: 'Müşteri QR kodu okutur ve 1 ile 5 yıldız arasında puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
           },
           {
             q: 'Eşiği nasıl değiştiririm?',
-            a: 'Eşiği panelden 4 ya da 5 yıldız olarak seçersiniz; varsayılan değer 5 yıldızdır. Eşik yalnızca hangi puanlarda yorum sayfasının doğrudan açılacağını belirler. Herkese açık yorum bağlantısı her puanda gösterilir.',
+            a: 'Eşiği panelden 4 ya da 5 yıldız olarak seçersiniz; varsayılan değer 5 yıldızdır. Eşik, yorum sayfasının hangi puanlarda açılacağını belirler; altındaki puanlarda size özel form açılır.',
           },
           {
             q: 'Buaze yorumlara müdahale eder mi?',
@@ -172,11 +172,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'What happens when a customer scans the QR code?',
-          a: "The customer scans the QR code and gives a rating from 1 to 5 stars. At or above the threshold you set (5 stars by default), your chosen platform's review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.",
+          a: "The customer scans the QR code and gives a rating from 1 to 5 stars. At or above the threshold you set (5 stars by default), your chosen platform's review page opens. Below it, the customer writes to you privately.",
         },
         {
           q: 'How do I change the threshold?',
-          a: 'You set the threshold in the panel to 4 or 5 stars; the default is 5 stars. It only decides at which ratings the review page opens directly. The public review link is shown at every rating.',
+          a: 'You set the threshold in the panel to 4 or 5 stars; the default is 5 stars. It decides at which ratings the review page opens; below it, your private form opens.',
         },
         {
           q: 'Does Buaze interfere with reviews?',

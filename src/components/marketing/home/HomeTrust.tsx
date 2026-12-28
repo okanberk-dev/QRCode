@@ -7,16 +7,16 @@ import { SitePhoto } from '../ritim/blocks';
  * handling. Behaviour only, never a certification (spec D2): no "uyumlu",
  * no seals. The review flow is described with the owner's threshold (D1),
  * and the AI provider is named because data handling is discussed here.
- * The picture says the main rule: five cards, one to five stars, all with
- * the same public review button.
+ * Never says the public link is shown at every rating: below the threshold
+ * it is not (CLAUDE.md §19.1.3).
  */
 
 const COPY = {
   tr: {
-    title: 'Her puanda aynı bağlantı',
-    lead: 'Google yorum kurallarına göre çalışmak basit: herkese açık yorum bağlantısını hiçbir müşteriden saklamazsınız. Buaze’de bu bağlantı bir yıldızda da beş yıldızda da görünür.',
+    title: 'Buaze ne yapar, ne yapmaz?',
+    lead: 'Eşiğinizde ve üzerinde puan veren müşteri seçtiğiniz platformun yorum sayfasına gider. Altında kalan müşteri size özel formla yazar.',
     rules: [
-      'Eşiğin altında müşteri önce size özel geri bildirim yazabilir. Eşiği 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan 5 yıldızdır.',
+      'Eşiği 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan 5 yıldızdır. Müşteri yorumunu platformda, kendi hesabıyla yazar.',
       'Buaze yorum silmez, gizlemez, değiştirmez; sahte yorum yazmaz, yazdırmaz.',
       'Yorum karşılığında indirim, hediye ya da ödül sunmaz.',
     ],
@@ -40,10 +40,10 @@ const COPY = {
     ],
   },
   en: {
-    title: 'The same link at every rating',
-    lead: 'Working with Google’s review rules is simple: you never hide the public review link from anyone. In Buaze it is shown at one star and at five stars.',
+    title: 'What Buaze does and does not do',
+    lead: 'Customers who rate at or above your threshold go to the review page of the platform you chose. Below it, they write to you through a private form.',
     rules: [
-      'Below your threshold, the customer can write to you privately first. You set the threshold at 4 or 5 stars; the default is 5.',
+      'You set the threshold at 4 or 5 stars; the default is 5. Customers write their review on the platform, with their own account.',
       'Buaze does not delete, hide or edit reviews, and does not write fake ones or have them written.',
       'It offers no discount, gift or reward in exchange for a review.',
     ],
@@ -90,7 +90,7 @@ export default function HomeTrust({ locale }: { locale: 'tr' | 'en' }) {
             </Link>
           </div>
           <figure className="rt-photo rt-reveal" style={{ aspectRatio: '4 / 3' }}>
-            <SitePhoto name="esit-baglanti" locale={locale} sizes="(max-width: 1023px) 100vw, 680px" />
+            <SitePhoto name="olumsuz-yorum" locale={locale} sizes="(max-width: 1023px) 100vw, 680px" />
           </figure>
         </div>
 

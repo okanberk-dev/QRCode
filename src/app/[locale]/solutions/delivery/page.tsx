@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Paket servis için QR ile müşteri geri bildirimi',
       description:
-        'Poşete QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
+        'Poşete QR kodu: müşteri evde puan verir, eşiğin altında size özel yazar. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
     },
     h1: 'Paket servis için QR ile müşteri geri bildirimi ve yorum bağlantıları',
     lead:
-      'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
+      'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri size özel geri bildirim yazar.',
     flow: {
       title: 'Paket siparişte QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Müşteri evde puan verir',
           body:
-            'Müşteri yemeğini yedikten sonra QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) kartın sabitlendiği platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Müşteri yemeğini yedikten sonra QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) kartın sabitlendiği platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri size özel geri bildirim yazar.',
         },
         {
           title: 'Sorunu aynı gün konuşun',
@@ -147,7 +147,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren müşteri platformda yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren müşteri önce size özel geri bildirim yazabilir; aynı ekranda kartın sabitlendiği platformun yorum bağlantısı görünür ve müşteri isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; müşteri platformda işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Müşterinin adresi veya telefonu Buaze’ye gelir mi?',
@@ -162,11 +162,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback for food delivery',
       description:
-        'Bag QR cards: customers rate the order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
+        'Bag QR cards: customers rate the order at home and write to you privately below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
     },
     h1: 'QR codes for customer feedback and review links in food delivery',
     lead:
-      'When customers open their order, they scan the QR code on the card in the bag and rate it. At or above your threshold, your chosen platform’s review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
+      'When customers open their order, they scan the QR code on the card in the bag and rate it. At or above your threshold, your chosen platform’s review page opens; below it, the customer writes to you privately.',
     flow: {
       title: 'How do you collect feedback on delivery orders with a QR code?',
       steps: [
@@ -178,7 +178,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The customer rates at home',
           body:
-            'After eating, the customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), the review page of the platform pinned to that card opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.',
+            'After eating, the customer scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), the review page of the platform pinned to that card opens. Below it, the customer writes to you privately.',
         },
         {
           title: 'Talk it through the same day',
@@ -294,7 +294,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a customer who gives a low rating still post on the platform?',
-          a: 'Yes. A customer who rates below your threshold can first send you private feedback; the review link of the platform pinned to the card is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the customer can find your business on the platform and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Does Buaze receive the customer’s address or phone number?',

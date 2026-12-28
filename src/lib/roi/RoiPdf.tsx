@@ -165,7 +165,7 @@ const STRINGS = {
     flowHighDesc: 'Seçtiğiniz platformun yorum sayfası açılır; müşteri yorumunu orada, kendi hesabıyla yazar.',
     flowLowChip: 'EŞİĞİN ALTI',
     flowLowDesc:
-      'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.',
+      'Müşteri size özel geri bildirim yazar. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.',
     excludedTitle: 'Hesaba katmadıklarımız',
     excludedBody:
       'Daha fazla herkese açık yorumun, daha iyi bir puanın ya da geri kazanılan müşterilerin gelire etkisini hesaplamıyoruz. Bu etkiler işletmeden işletmeye çok değişir ve önceden bilinemez.',
@@ -227,7 +227,7 @@ const STRINGS = {
     flowHighDesc: 'Your chosen platform’s review page opens; the customer writes the review there, with their own account.',
     flowLowChip: 'BELOW',
     flowLowDesc:
-      'The customer can first send you private feedback; the public review link is shown on the same screen. Feedback rated 1-3 stars sends you an instant e-mail.',
+      'The customer writes to you privately. Feedback rated 1-3 stars sends you an instant e-mail.',
     excludedTitle: 'What we leave out',
     excludedBody:
       'We do not calculate any revenue effect of more public reviews, a better rating or customers you win back. Those effects vary widely between businesses and cannot be known in advance.',

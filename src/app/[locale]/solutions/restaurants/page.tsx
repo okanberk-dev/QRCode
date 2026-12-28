@@ -15,11 +15,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Restoranlar için QR ile Google yorum toplama',
       description:
-        'Restoran ve kafeler için masa QR kodu: misafir puan verir, eşiğin altında önce size yazabilir. 1–3 yıldızda masa etiketiyle size anında e-posta gelir.',
+        'Restoran ve kafeler için masa QR kodu: misafir puan verir, eşiğin altında size özel yazar. 1–3 yıldızda masa etiketiyle size anında e-posta gelir.',
     },
     h1: 'Restoran ve kafeler için QR ile misafir geri bildirimi ve Google yorumları',
     lead:
-      'Misafir hesabı beklerken masadaki QR kodu okutur ve puan verir. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı da aynı ekranda görünür.',
+      'Misafir hesabı beklerken masadaki QR kodu okutur ve puan verir. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında misafir size özel geri bildirim yazar.',
     flow: {
       title: 'Restoranda QR kodla yorum nasıl toplanır?',
       steps: [
@@ -31,7 +31,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Misafir puan verir',
           body:
-            'Misafir QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız ya da QR koda sabitlediğiniz platform açılır. Eşiğin altındaki puanlarda misafir önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Misafir QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) Google yorum sayfanız ya da QR koda sabitlediğiniz platform açılır. Eşiğin altındaki puanlarda misafir size özel geri bildirim yazar.',
         },
         {
           title: 'Servis bitmeden haberdar olun',
@@ -153,7 +153,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren misafir Google’da yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren misafir önce size özel geri bildirim yazabilir; Google yorum bağlantısı aynı ekranda görünür ve misafir isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Buaze kimsenin yorum yazmasını engellemez; misafir Google’da işletmenizi bulup yorum yazabilir. Eşiğin altındaki puandan sonra QR akışı yorum sayfasını değil, size özel formu açar. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Yorum yapan misafire ikram verebilir miyim?',
@@ -180,11 +180,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Collect Google reviews for restaurants with QR',
       description:
-        'Table QR codes for restaurants and cafés: guests rate their visit, and below your threshold they can write to you first. All 1–3★ feedback e-mails you.',
+        'Table QR codes for restaurants and cafés: guests rate their visit, and below your threshold they write to you privately. All 1–3★ feedback e-mails you.',
     },
     h1: 'QR codes for guest feedback and Google reviews at restaurants and cafés',
     lead:
-      'While they wait for the bill, guests scan the QR code on the table and give a rating. At or above your threshold, your Google review page opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
+      'While they wait for the bill, guests scan the QR code on the table and give a rating. At or above your threshold, your Google review page opens; below it, the guest writes to you privately.',
     flow: {
       title: 'How do you collect reviews with a QR code in a restaurant?',
       steps: [
@@ -196,7 +196,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The guest gives a rating',
           body:
-            'The guest scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page or the platform pinned to that QR code opens. Below it, the guest can first send you private feedback; the public review link is shown on the same screen.',
+            'The guest scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your Google review page or the platform pinned to that QR code opens. Below it, the guest writes to you privately.',
         },
         {
           title: 'Hear about it before service ends',
@@ -318,7 +318,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a guest who gives a low rating still post on Google?',
-          a: 'Yes. A guest who rates below your threshold can first send you private feedback; the Google review link is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Buaze does not stop anyone from writing a review; the guest can find your business on Google and post there. After a rating below your threshold, the QR flow opens your private form, not the review page. Buaze does not delete, hide or edit reviews.',
         },
         {
           q: 'Can I offer guests something for leaving a review?',

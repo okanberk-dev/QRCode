@@ -20,7 +20,7 @@ const COPY = {
     highTitle: 'Eşikte ve üzerinde',
     high: 'Seçtiğiniz platformun yorum sayfası açılır. Müşteri yorumunu orada, kendi hesabıyla yazar.',
     lowTitle: 'Eşiğin altında',
-    low: 'Müşteri önce size özel geri bildirim yazabilir. Herkese açık yorum bağlantısı aynı ekranda durur; isterse oraya yazar.',
+    low: 'Size özel form açılır. Müşterinin yazdığı yalnız size gelir ve panelinize düşer.',
     business: 'Örnek Kafe',
     table: 'Masa 4',
     hello: 'Merhaba!',
@@ -35,7 +35,6 @@ const COPY = {
     area: 'Yazdıkların yalnızca işletmeye gider.',
     email: 'E-posta (isteğe bağlı)',
     send: 'Geri bildirimi gönder',
-    public: 'Herkese açık yorum yaz',
     sample: 'Örnek ekran. Hiçbir bilgi gönderilmez.',
   },
   en: {
@@ -46,7 +45,7 @@ const COPY = {
     highTitle: 'At or above it',
     high: 'The review page of the platform you chose opens. The customer writes the review there, with their own account.',
     lowTitle: 'Below it',
-    low: 'The customer can write to you privately first. The public review link stays on the same screen, and they can use it instead.',
+    low: 'Your private form opens. What the customer writes comes only to you and lands in your panel.',
     business: 'Sample Café',
     table: 'Table 4',
     hello: 'Hello!',
@@ -61,7 +60,6 @@ const COPY = {
     area: 'Only the business reads what you write.',
     email: 'E-mail (optional)',
     send: 'Send feedback',
-    public: 'Write a public review',
     sample: 'Sample screen. Nothing is sent.',
   },
 } as const;
@@ -152,10 +150,6 @@ export default function HomeTryIt({ locale }: { locale: 'tr' | 'en' }) {
                         <span className="rt-phone__field rt-phone__field--area">{c.area}</span>
                         <span className="rt-phone__field">{c.email}</span>
                         <span className="rt-phone__cta">{c.send}</span>
-                        <span className="rt-phone__cta rt-phone__cta--light">
-                          <GoogleGlyph />
-                          {c.public}
-                        </span>
                       </div>
                     ) : null}
                   </div>

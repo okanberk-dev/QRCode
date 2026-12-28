@@ -574,27 +574,6 @@
   margin-top: 10px;
   width: 100%;
 }
-.bf-qf__public {
-  margin-top: auto;
-  padding: 9px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #525252;
-  animation: bf-qf-public var(--bf-d) infinite both;
-}
-.bf-qf__public b {
-  color: #0a0a0a;
-  text-decoration: underline;
-  text-decoration-color: #c6f24e;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-@keyframes bf-qf-public {
-  0%, 82% { background: rgba(244, 251, 220, 0); }
-  86%, 93% { background: rgba(244, 251, 220, 1); }
-  97%, 100% { background: rgba(244, 251, 220, 0); }
-}
 .bf-qf__paths {
   flex: 0 1 176px;
   min-width: 140px;
