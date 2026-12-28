@@ -28,8 +28,9 @@ async function localeOf(searchParams: PageProps['searchParams']): Promise<Locale
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const restaurant = await loadPublicRestaurant(slug);
+  // The 404 takes its title from ../not-found.tsx.
+  if (!restaurant) return {};
   const isEn = (await localeOf(searchParams)) === 'en';
-  if (!restaurant) return { title: isEn ? 'Page not found' : 'Bu sayfa bulunamadı' };
   const title = isEn ? `Rate your visit to ${restaurant.name}` : `${restaurant.name}: deneyimini puanla`;
   const description = isEn
     ? `Tell ${restaurant.name} how your visit was. It takes a few seconds.`
