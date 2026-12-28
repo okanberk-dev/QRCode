@@ -974,6 +974,8 @@
   .pn-side[data-collapsed="true"] { width: 76px; padding: 0 10px 12px; }
   .pn-side[data-collapsed="true"] .pn-side-brand { justify-content: center; padding-left: 0; }
   .pn-side[data-collapsed="true"] :is(.pn-side-label, .pn-side-open-only) { display: none; }
+  /* Unseen, still the link's name for a screen reader. */
+  .pn-side[data-collapsed="true"] .pn-side-item > .pn-side-label { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pn-side[data-collapsed="true"] .pn-side-folded-only { display: revert; }
   .pn-side[data-collapsed="true"] .pn-side-folded-only.pn-side-list { display: flex; }
   /* The heading is only a line here, but its text still made the section as
@@ -989,6 +991,7 @@
     .pn-side[data-collapsed="auto"] { width: 76px; padding: 0 10px 12px; }
     .pn-side[data-collapsed="auto"] .pn-side-brand { justify-content: center; padding-left: 0; }
     .pn-side[data-collapsed="auto"] :is(.pn-side-label, .pn-side-open-only) { display: none; }
+    .pn-side[data-collapsed="auto"] .pn-side-item > .pn-side-label { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only { display: revert; }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only.pn-side-list { display: flex; }
     .pn-side[data-collapsed="auto"] .pn-side-section { width: 48px; }
@@ -999,15 +1002,9 @@
     .pn-side[data-collapsed="auto"] .pn-side-user { flex: 0 0 auto; padding: 4px; }
     .pn-side[data-collapsed="auto"] .pn-side-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
   }
-  /* Folded tooltips: the name appears to the right of the button. */
-  .pn-side-item::after,
-  .pn-side-mini::after,
-  .pn-side-user::after {
-    content: attr(data-label);
-    position: absolute;
-    left: calc(100% + 14px);
-    top: 50%;
-    display: none;
+  /* The name beside a folded button (RailTip.tsx; drawn in the body). */
+  .pn-tip {
+    z-index: 80;
     padding: 7px 12px;
     border-radius: 12px;
     background: var(--color-pn-ink);
@@ -1017,12 +1014,6 @@
     line-height: 1.2;
     white-space: nowrap;
     pointer-events: none;
-    transform: translateY(-50%);
-    z-index: 5;
-  }
-  .pn-side[data-collapsed="true"] :is(.pn-side-item, .pn-side-mini, .pn-side-user):is(:hover, :focus-visible):not([data-state="open"])::after { display: block; }
-  @media (max-width: 1439.98px) {
-    .pn-side[data-collapsed="auto"] :is(.pn-side-item, .pn-side-mini, .pn-side-user):is(:hover, :focus-visible):not([data-state="open"])::after { display: block; }
   }
   /* The folded switcher keeps its own round button (grey in the white panel). */
   .pn-side .pn-icon-btn { background: var(--color-pn-canvas); }

@@ -18,6 +18,7 @@ import { avatarInk } from '@/lib/avatar-ink';
 import { initialOf } from '@/lib/initial';
 import Link from 'next/link';
 import { Building2, Check, ChevronDown, ChevronsUpDown, Plus, Search, Store } from 'lucide-react';
+import { RailTip } from '@/components/panel/pano/RailTip';
 import {
   groupSwitcherBusinesses,
   parseRecentBusinesses,
@@ -239,18 +240,19 @@ export function BusinessSwitcher({
   let trigger: React.ReactNode;
   if (variant === 'collapsed') {
     trigger = (
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => (open ? closePanel(false) : openPanel())}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`${label}: ${activeName}`}
-        title={activeName}
-        className={`pn-icon-btn mx-auto ${className}`}
-      >
-        <BusinessChip business={active} size={26} />
-      </button>
+      <RailTip label={activeName}>
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => (open ? closePanel(false) : openPanel())}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={`${label}: ${activeName}`}
+          className={`pn-icon-btn mx-auto ${className}`}
+        >
+          <BusinessChip business={active} size={26} />
+        </button>
+      </RailTip>
     );
   } else if (variant === 'sidebar') {
     trigger = (

@@ -78,7 +78,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-24',
   'customer-survey-setup': '2026-12-24',
-  'audit-center': '2026-12-23',
+  'audit-center': '2026-12-28',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
@@ -5721,15 +5721,16 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Denetim Merkezi, işletme içindeki işleri düzenli kontrol etmek içindir: mutfak açılış listesi, haftalık temizlik, vitrin düzeni ya da yeni personelin bilgi testi. Listeyi siz hazırlarsınız, ekibiniz linke dokunup telefonundan doldurur, sonuç puanıyla birlikte panele gelir. Müşterileriniz bu formları görmez.',
         keyInsight:
-          'En hızlı yol **Denetim Merkezi → Hazır şablonlar**: sektörünüze uygun listede **Kullan**’a basın, linki kopyalayıp ekibinize gönderin.',
+          'En hızlı yol **Denetim Merkezi → Hazır şablonlar**: sektörünüze uygun listede **Kullan**’a basın, taslağa bakıp yayınlayın, linki ekibinize gönderin.',
         sections: [
           {
             title: 'Hazır şablonla başlamak',
             ordered: true,
             items: [
               'Panelde **Denetim Merkezi**’ni açın. Henüz denetiminiz yoksa hazır şablonlar karşınıza gelir; tür ve sektöre göre süzebilirsiniz.',
-              '**Önizle** ile maddelere bakın. Olduğu gibi kullanacaksanız **Kullan**’a basın: denetim yayına girer ve linki hazır olur.',
-              'Maddeleri değiştirmek isterseniz önizlemede **Kopyala ve düzenle**’yi seçin; kendi listeniz olarak kaydedilir, şablon değişmez.',
+              '**Önizle** ile maddelere bakın. Uygunsa **Kullan**’a basın: şablon denetiminizin taslağı olur, ekibiniz henüz görmez.',
+              'Açılan sayfada hazır olduğunda **Yayınla ve linki al**’a basın; link o anda çalışmaya başlar.',
+              'Maddeleri değiştirmek isterseniz taslakta **Düzenle**’yi ya da önizlemede **Kopyala ve düzenle**’yi seçin; şablonun kendisi değişmez.',
             ],
           },
           {
@@ -5798,15 +5799,16 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'The Audit Center is for checking work inside your business on a schedule: the kitchen opening list, the weekly deep clean, the shop window, or a knowledge test for new staff. You prepare the list, your team fills it in on a phone through a link, and the result comes back to the panel with a score. Your customers never see these forms.',
         keyInsight:
-          'The fastest way is **Audit Center → Ready-made templates**: press **Use** on a list that fits your sector, copy the link and send it to your team.',
+          'The fastest way is **Audit Center → Ready-made templates**: press **Use** on a list that fits your sector, look over the draft, publish it and send the link to your team.',
         sections: [
           {
             title: 'Starting from a template',
             ordered: true,
             items: [
               'Open **Audit Center** in the panel. If you have no audits yet, the ready-made templates open first; filter them by type and sector.',
-              'Look at the items with **Preview**. To use the list as it is, press **Use**: the audit goes live and its link is ready.',
-              'To change the items, choose **Copy and edit** in the preview; it is saved as your own list and the template stays the same.',
+              'Look at the items with **Preview**. If it fits, press **Use**: the template becomes a draft of your own audit, which your team does not see yet.',
+              'On the page that opens, press **Publish and get link** when you are ready; the link starts working at that moment.',
+              'To change the items, choose **Edit** on the draft or **Copy and edit** in the preview; the template itself stays the same.',
             ],
           },
           {

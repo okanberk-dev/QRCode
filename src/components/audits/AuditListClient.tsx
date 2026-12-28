@@ -215,7 +215,7 @@ export default function AuditListClient({
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [confirmEl, askConfirm] = useConfirmDialog();
   // "Kullan" çift tıklamasına / geri tuşuna karşı eşzamanlı kilit: yönlendirme
-  // bitene kadar ikinci bir canlı kopya oluşmasın.
+  // bitene kadar ikinci bir kopya oluşmasın.
   const useGuardRef = useRef(false);
 
   const businessQuery = activeId ? `?restaurantId=${encodeURIComponent(activeId)}` : '';
@@ -262,8 +262,6 @@ export default function AuditListClient({
     try {
       const res = await fetch(`/api/restaurants/${activeId}/audits/templates/${templateId}/fork`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ publish: true, shareLink: true }),
       });
       if (!res.ok) {
         await failFrom(res);
@@ -273,8 +271,9 @@ export default function AuditListClient({
       }
       const json = (await res.json()) as { data?: { id?: string } };
       if (json.data?.id) {
-        // Kilit yönlendirme bitene kadar açık kalır.
-        router.push(`${base}/${json.data.id}?share=1`);
+        // Taslak açılır; yayınlamak orada ayrı bir adımdır. Kilit yönlendirme
+        // bitene kadar açık kalır.
+        router.push(`${base}/${json.data.id}`);
         return;
       }
       useGuardRef.current = false;
@@ -392,11 +391,11 @@ export default function AuditListClient({
     });
   }
 
-  // Kaynak şablon → etkin işletmede kullanılan (arşivlenmemiş) denetim sayısı.
+  // Kaynak şablon → etkin işletmedeki kopyası yayında mı, henüz taslak mı.
   const inUse = useMemo(() => {
-    const out: Record<string, number> = {};
+    const out: Record<string, 'live' | 'draft'> = {};
     for (const r of nonArchived) {
-      if (r.forkedFromId) out[r.forkedFromId] = (out[r.forkedFromId] ?? 0) + 1;
+      if (r.forkedFromId && out[r.forkedFromId] !== 'live') out[r.forkedFromId] = r.isPublished ? 'live' : 'draft';
     }
     return out;
   }, [nonArchived]);

@@ -11,7 +11,7 @@
 //   • varsayılan dışa aktarım — şablon kartları + boş durumlar.
 //
 // Kart: başlık, 2 satır açıklama, tür + madde sayısı, kullanılıyorsa rozet.
-// "Kullan" (yazma yetkisi olanlar; tek tık) + "Önizle" (herkes). Sayfanın tek
+// "Kullan" (yazma yetkisi olanlar; taslak açar) + "Önizle" (herkes). Sayfanın tek
 // siyah düğmesi başlıktaki "Yeni denetim"dir, kart düğmeleri sakindir.
 
 import { useMemo, useState } from 'react';
@@ -220,8 +220,8 @@ export function ReadyTemplatesFilters({
 export interface ReadyTemplatesTabProps {
   locale: Locale;
   filter: ReadyTemplatesFilter;
-  /** Kaynak şablon id → etkin işletmede kullanılan (arşivlenmemiş) denetim sayısı. */
-  inUse: Readonly<Record<string, number>>;
+  /** Kaynak şablon id → etkin işletmedeki kopyası yayında mı, taslakta mı. */
+  inUse: Readonly<Record<string, 'live' | 'draft'>>;
   canWrite: boolean;
   /** "Kullan" çalışıyorsa o şablonun id'si (hepsinin düğmesi kapanır). */
   usingId: string | null;
@@ -247,15 +247,15 @@ export default function ReadyTemplatesTab({
   const [preview, setPreview] = useState<CatalogTemplateRow | null>(null);
 
   function card(c: CatalogTemplateRow) {
-    const used = inUse[c.id] ?? 0;
+    const used = inUse[c.id];
     const busyHere = usingId === c.id;
     return (
       <article key={c.id} className="bz-card flex flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="min-w-0 break-words text-[16px] font-medium leading-snug text-pn-ink">{c.title}</h3>
-          {used > 0 && (
-            <Badge kind="ok" dot={false} className="shrink-0">
-              {isTr ? 'Kullanılıyor' : 'In use'}
+          {used && (
+            <Badge kind={used === 'live' ? 'ok' : 'ghost'} dot={false} className="shrink-0">
+              {used === 'live' ? (isTr ? 'Kullanılıyor' : 'In use') : isTr ? 'Taslakta' : 'In drafts'}
             </Badge>
           )}
         </div>
