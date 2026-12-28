@@ -1,3 +1,4 @@
+import { OG_VERSION } from '@/lib/seo/og-version';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -44,7 +45,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       type: 'website',
       siteName: 'Buaze',
       locale: isEn ? 'en_US' : 'tr_TR',
-      images: [{ url: `/images/open-graph-${isEn ? 'en' : 'tr'}.png`, width: 1200, height: 630, alt: 'Buaze' }],
+      images: [{ url: `/images/open-graph-rating-${isEn ? 'en' : 'tr'}.jpg?v=${OG_VERSION}`, width: 1200, height: 630, alt: title }],
     },
     twitter: { card: 'summary_large_image', title, description },
   };

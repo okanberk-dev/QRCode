@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/site';
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/company-constants';
 import { siteImage, type SiteImageName } from '@/components/marketing/ritim/media';
 import PAGE_DATES from './page-dates.generated.json';
+import { OG_VERSION } from './og-version';
 import OG_IMAGES from './og-images.generated.json';
 
 /**
@@ -32,7 +33,7 @@ export function pageDate(path: string): string | undefined {
 export function ogImage(locale: PageLocale, path: string): { url: string; width: number; height: number } {
   const key = path.replace(/^\//, '').replace(/\//g, '-') || 'home';
   const own = (OG_IMAGES as string[]).includes(key);
-  return { url: own ? `/images/og/${locale}/${key}.jpg` : `/images/open-graph-${locale}.png`, width: 1200, height: 630 };
+  return { url: `${own ? `/images/og/${locale}/${key}.jpg` : `/images/open-graph-${locale}.png`}?v=${OG_VERSION}`, width: 1200, height: 630 };
 }
 
 const MAX_TITLE_WITH_BRAND = 52;

@@ -1,3 +1,4 @@
+import { OG_VERSION } from '@/lib/seo/og-version';
 import type { Metadata, Viewport } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { getSiteSettings } from '@/lib/site-settings';
@@ -26,7 +27,7 @@ export async function buildBaseMetadata(): Promise<Metadata> {
       alternateLocale: ['en_US'],
       images: [
         {
-          url: '/images/open-graph-tr.png',
+          url: `/images/open-graph-tr.png?v=${OG_VERSION}`,
           width: 1200,
           height: 630,
           alt: 'Buaze',

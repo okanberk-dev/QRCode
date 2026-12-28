@@ -1,3 +1,4 @@
+import { OG_VERSION } from '@/lib/seo/og-version';
 import { SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import ContactFloat from '@/components/marketing/LazyContactFloat';
@@ -53,7 +54,7 @@ export async function generateMetadata({
   const title = locale === 'tr' ? s.titleDefaultTr : s.titleDefaultEn;
   const description = locale === 'tr' ? s.descriptionTr : s.descriptionEn;
   const keywords = locale === 'tr' ? s.keywordsTr : s.keywordsEn;
-  const ogImage = locale === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';
+  const ogImage = `/images/open-graph-${locale}.png?v=${OG_VERSION}`;
 
   return {
     metadataBase: new URL(SITE_URL),

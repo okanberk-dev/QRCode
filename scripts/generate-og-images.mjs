@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Renders one share picture (1200 × 630) per marketing page and language:
-// the page's own H1 on the left, its photo on the right.
+// graphite ground, the page's own H1 on the left with the lime pulse line
+// under it, its photo in a rounded frame on the right.
 //
 //   public/images/og/{tr,en}/<key>.jpg
+//   public/images/open-graph-{tr,en}.png         pages without their own picture
+//   public/images/open-graph-rating-{tr,en}.jpg  shared rating links (/r/<slug>)
 //   src/lib/seo/og-images.generated.json   keys that exist (read by ogImage())
 //
 // <key> is the path with dashes ("features/menu" → "features-menu"). Pages
@@ -12,6 +15,7 @@
 // The titles are read from a running copy of the site, so the picture always
 // says what the page says:
 //   node scripts/generate-og-images.mjs [http://localhost:3000] [--only=pricing,faq]
+// The last two kinds are named "site" and "rating" in --only.
 //
 // Clash Display is rendered into the picture by the browser from the site's
 // own font file; the font file is not converted or embedded (CLAUDE.md §11).
@@ -59,6 +63,32 @@ const PHOTO = {
   'help/category/security-kvkk': 'zarf',
 };
 
+// Which part of a photo the almost square frame keeps; the rest is chosen by
+// sharp ("attention"), which cuts these objects at the edge.
+const CROP = {
+  zarf: 'centre',
+  'cok-platform': 'centre',
+  'subeler-maket': 'centre',
+  'google-profil-2': 'centre',
+  'qr-seti': 'centre',
+  'analitik-bloklar': 'right',
+};
+
+// Pictures that belong to no page.
+const EXTRA = {
+  site: {
+    title: { tr: 'Google yorumlarınızı QR kodla toplayın', en: 'Collect Google reviews with a QR code' },
+    photo: 'masa-karti-kafe',
+    // Blog posts and old links hold this .png address.
+    write: (shot, locale) => shot.png({ palette: true, colours: 256, dither: 0.9, compressionLevel: 9 }).toFile(path.join(ROOT, `public/images/open-graph-${locale}.png`)),
+  },
+  rating: {
+    title: { tr: 'Bugünkü deneyimini puanla', en: 'Rate your visit today' },
+    photo: 'masa-karti-kafe-dikey',
+    write: (shot, locale) => jpeg(shot).toFile(path.join(ROOT, `public/images/open-graph-rating-${locale}.jpg`)),
+  },
+};
+
 const images = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lib/seo/page-images.generated.json'), 'utf8'));
 const legal = new Set(
   walkPublicRoutes().filter((route) =>
@@ -94,8 +124,10 @@ async function titleOf(locale, route) {
   return decode(h1[1]);
 }
 
+const jpeg = (picture) => picture.jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' });
+
 function photoFor(locale, route) {
-  const name = PHOTO[route] ?? images[route]?.[0];
+  const name = EXTRA[route]?.photo ?? PHOTO[route] ?? images[route]?.[0];
   if (!name) throw new Error(`${route}: no photo, add one to PHOTO`);
   const own = path.join(SITE, locale === 'en' ? 'en' : '', `${name}.jpg`);
   return fs.existsSync(own) ? own : path.join(SITE, `${name}.jpg`);
@@ -109,42 +141,54 @@ await page.goto(`${base}/tr/kvkk`, { waitUntil: 'load' });
 await page.addStyleTag({ content: 'html{scrollbar-gutter:auto!important;overflow:hidden!important}' });
 await page.waitForTimeout(500);
 
+const FRAME = { width: 568, height: 582 };
+
+/** Draws one picture and returns it as a sharp image. */
+async function draw(locale, route, title) {
+  const source = photoFor(locale, route);
+  const photo = await sharp(source)
+    .resize(FRAME.width, FRAME.height, { fit: 'cover', position: CROP[path.basename(source, '.jpg')] ?? 'attention' })
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  await page.evaluate(
+    ({ title, photo, frame }) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0a0a0a;color:#fff;font-family:var(--font-inter)';
+      wrap.innerHTML = `<img alt="" src="${photo}" style="position:absolute;right:24px;top:24px;width:${frame.width}px;height:${frame.height}px;border-radius:36px;display:block">
+          <div style="position:absolute;left:60px;top:54px;display:flex;align-items:center;gap:13px;font-size:31px;font-weight:600;letter-spacing:-.01em">
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M10 14Q10 8 16 8H48Q54 8 54 14V36Q54 42 48 42H30L22 52V42H16Q10 42 10 36Z" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/><path d="M15 26H22L25 18 30 34 34 22 38 28H49" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="10" r="5" fill="#c6f24e"/></svg>Buaze</div>
+          <p id="og-title" style="position:absolute;left:60px;bottom:150px;width:512px;margin:0;font-family:var(--font-clash-display);font-weight:500;line-height:1.05;letter-spacing:-.028em;text-wrap:balance"></p>
+          <svg style="position:absolute;left:0;bottom:92px" width="608" height="44" viewBox="0 0 608 44" fill="none"><path d="M0 24H352l10-6 9 6h16l8 14 14-34 13 32 8-12h178" stroke="#c6f24e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p style="position:absolute;left:60px;bottom:46px;margin:0;font-size:24px;color:#a3a3a3">buaze.com</p>`;
+      document.body.replaceChildren(wrap);
+      const el = wrap.querySelector('#og-title');
+      el.textContent = title;
+      // Largest size that keeps the title inside its column.
+      for (let size = 72; size >= 36; size -= 2) {
+        el.style.fontSize = `${size}px`;
+        if (el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height <= 330) break;
+      }
+    },
+    { title, photo: `data:image/jpeg;base64,${photo.toString('base64')}`, frame: FRAME },
+  );
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
+  });
+  return sharp(await page.screenshot({ type: 'png' }));
+}
+
 const done = new Set(only ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : []);
 let bytes = 0;
 for (const locale of ['tr', 'en']) {
   fs.mkdirSync(path.join(OUT, locale), { recursive: true });
+  for (const [name, extra] of Object.entries(EXTRA)) {
+    if (only && !only.includes(name)) continue;
+    bytes += (await extra.write(await draw(locale, name, extra.title[locale]), locale)).size;
+  }
   for (const route of routes) {
-    const title = await titleOf(locale, route);
-    const photo = await sharp(photoFor(locale, route)).resize(540, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 92 }).toBuffer();
-    await page.evaluate(
-      ({ title, photo }) => {
-        const wrap = document.createElement('div');
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;color:#0a0a0a;display:grid;grid-template-columns:660px 540px;font-family:var(--font-inter)';
-        wrap.innerHTML = `<div style="padding:56px 48px 52px 64px;display:flex;flex-direction:column;min-width:0">
-            <div style="display:flex;align-items:center;gap:14px;font-size:32px;font-weight:600;letter-spacing:-.01em">
-              <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M10 14Q10 8 16 8H48Q54 8 54 14V36Q54 42 48 42H30L22 52V42H16Q10 42 10 36Z" stroke="#0a0a0a" stroke-width="3.4" stroke-linejoin="round"/><path d="M15 26H22L25 18 30 34 34 22 38 28H49" stroke="#0a0a0a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="10" r="5" fill="#c6f24e"/></svg>Buaze</div>
-            <p id="og-title" style="margin:auto 0 0;font-family:var(--font-clash-display);font-weight:500;line-height:1.06;letter-spacing:-.025em;text-wrap:balance"></p>
-            <p style="margin:26px 0 0;font-size:25px;color:#525252">buaze.com</p>
-          </div><img alt="" src="${photo}" style="width:540px;height:630px;display:block">`;
-        document.body.replaceChildren(wrap);
-        const el = wrap.querySelector('#og-title');
-        el.textContent = title;
-        // Largest size that keeps the title inside its column.
-        for (let size = 70; size >= 38; size -= 2) {
-          el.style.fontSize = `${size}px`;
-          if (el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height <= 340) break;
-        }
-      },
-      { title, photo: `data:image/jpeg;base64,${photo.toString('base64')}` },
-    );
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
-    });
-    const shot = await page.screenshot({ type: 'png' });
-    const file = path.join(OUT, locale, `${keyOf(route)}.jpg`);
-    await sharp(shot).jpeg({ quality: 80, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile(file);
-    bytes += fs.statSync(file).size;
+    const picture = await draw(locale, route, await titleOf(locale, route));
+    bytes += (await jpeg(picture).toFile(path.join(OUT, locale, `${keyOf(route)}.jpg`))).size;
     done.add(keyOf(route));
   }
 }
