@@ -81,7 +81,7 @@ const POSTS: PillarPost[] = [
 <li><strong>3. Seçenekler:</strong> Her müşteriye kamuya açık platformda yorum yazma bağlantısı gösterilir; müşteri dilerse işletmeyle özel geri bildirim de paylaşabilir. Burada kritik nokta şudur: bu bir tercih akışıdır, bir engelleme değil.</li>
 </ul>
 
-<p>Buaze'de belirlediğiniz eşik ve üzerindeki puanlarda müşteri seçtiğiniz platformun yorum sayfasına geçer; eşiğin altında önce size özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur. Her müşteri herkese açık yorum bağlantısını görür; Buaze yorum silmez, gizlemez ve yorum karşılığında ödül sunmaz. Ayrıntıyı <a href="/tr/google-compliance">Google yorum kuralları sayfamızda</a> bulabilirsiniz.</p>
+<p>Buaze'de belirlediğiniz eşik ve üzerindeki puanlarda müşteri seçtiğiniz platformun yorum sayfasına geçer; eşiğin altında size özel geri bildirim yazar. Buaze yorum silmez, gizlemez ve yorum karşılığında ödül sunmaz. Ayrıntıyı <a href="/tr/google-compliance">Google yorum kuralları sayfamızda</a> bulabilirsiniz.</p>
 
 <h2>Adım 3: QR kodu doğru yere koyun</h2>
 
