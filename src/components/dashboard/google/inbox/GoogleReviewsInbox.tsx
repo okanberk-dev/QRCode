@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
@@ -73,8 +73,6 @@ export interface GoogleReviewsInboxProps {
   locale: 'tr' | 'en';
   canWrite: boolean;
   aiEnabled: boolean;
-  /** Google Maps profile, shown inside "Analiz". */
-  profileSlot?: ReactNode;
   onDisconnect: () => void;
   /** A Google call said the connection must be renewed. */
   onConnectionProblem: () => void;
@@ -82,8 +80,6 @@ export interface GoogleReviewsInboxProps {
   initialPage?: InboxPage | null;
   /** Connected Google location name, shown in the summary line (§58). */
   locationLabel?: string | null;
-  /** Show the snapshot health score inside "Analiz" (off on the profile page). */
-  showHealthCard?: boolean;
 }
 
 /** How long a cached inbox page is shown without asking the server again. */
@@ -111,12 +107,10 @@ export function GoogleReviewsInbox({
   locale,
   canWrite,
   aiEnabled,
-  profileSlot,
   onDisconnect,
   onConnectionProblem,
   initialPage,
   locationLabel,
-  showHealthCard = true,
 }: GoogleReviewsInboxProps) {
   const isTr = locale === 'tr';
   const api = `/api/restaurants/${restaurantId}/google/business`;
@@ -768,8 +762,6 @@ export function GoogleReviewsInbox({
           restaurantId={restaurantId}
           locale={locale}
           refreshKey={statsKey}
-          profileSlot={profileSlot}
-          showHealthCard={showHealthCard}
           embedded
         />
       )}

@@ -23,17 +23,10 @@ export default async function GoogleReviewsPage({
 }) {
   const { locale: rawLocale } = await params;
   const locale: Locale = rawLocale === 'en' ? 'en' : 'tr';
-  const data = await loadGooglePageData(await searchParams, 'GoogleReviewsPage');
+  const data = await loadGooglePageData(await searchParams, 'GoogleReviewsPage', { withInbox: true });
 
   return (
-    <Suspense
-      fallback={
-        <GoogleReviewsLoadingShell
-          withSwitcher={data.initialRestaurants === undefined || data.initialRestaurants.length > 1}
-          withSummary={data.placesConfigured !== false}
-        />
-      }
-    >
+    <Suspense fallback={<GoogleReviewsLoadingShell />}>
       <GoogleReviewsClient
         locale={locale}
         initialRestaurants={data.initialRestaurants}

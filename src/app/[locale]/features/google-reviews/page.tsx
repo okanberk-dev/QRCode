@@ -59,7 +59,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'Google yorum bağlantısı nedir?',
         paragraphs: [
           'Google yorum bağlantısı, müşterinin tek dokunuşla işletmenizin Google yorum yazma ekranını açtığı adrestir. Müşteri Google Haritalar’da işletmenizi aramak zorunda kalmaz.',
-          'Buaze’de bağlantıyı elle kopyalamazsınız: işletmenizi adıyla arayıp listeden seçtiğinizde bağlantı otomatik oluşur ve QR akışınıza eklenir. Aynı ekranda Google puanınızı, yorum sayınızı ve Google’ın paylaştığı en fazla 5 yorumu görürsünüz.',
+          'Buaze’de bağlantıyı elle kopyalamazsınız: işletmenizi adıyla arayıp listeden seçtiğinizde bağlantı otomatik oluşur ve QR akışınıza eklenir. Panelde Google puanınızı, yorum sayınızı ve Google’ın paylaştığı en fazla 5 yorumu da görürsünüz.',
           'Profil kontrol listesi telefon, web sitesi, çalışma saatleri, fotoğraflar, işletme durumu ve kategori maddelerini tek tek gösterir; eksik olanın yanında ne yapmanız gerektiği yazar.',
           'Google işletme sağlığı bu bilgileri tek bir skorda toplar: puanınız, yorum sayınız, profilinizin eksiksiz olması, QR ile gelen puanlarınız ve yorumlara yanıt vermeniz skoru belirler. “AI ile analiz et” düğmesine bastığınızda yapay zekâ bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir.',
         ],
@@ -146,7 +146,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             q: 'Google yorum bağlantımı nasıl alırım?',
-            a: 'Panelde Google Yorumları sayfasında işletmenizi adıyla arayıp seçin. Bağlantı otomatik oluşur ve QR akışınıza eklenir; Google Haritalar’dan adres kopyalamanız gerekmez.',
+            a: 'Panelde Google İşletme Profili sayfasında işletmenizi adıyla arayıp seçin. Bağlantı otomatik oluşur ve QR akışınıza eklenir; Google Haritalar’dan adres kopyalamanız gerekmez.',
           },
           {
             q: 'Google hesabımla giriş yapmam gerekir mi?',
@@ -195,7 +195,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'What is a Google review link?',
       paragraphs: [
         'A Google review link opens your business’s Google review screen in one tap. The customer does not have to search for you on Google Maps first.',
-        'In Buaze you never copy the link by hand: search for your business by name, pick it from the list, and the link is created and added to your QR flow. The same screen shows your Google rating, review count and up to 5 reviews Google shares.',
+        'In Buaze you never copy the link by hand: search for your business by name, pick it from the list, and the link is created and added to your QR flow. The panel also shows your Google rating, review count and up to 5 reviews Google shares.',
         'The profile checklist covers phone, website, opening hours, photos, business status and category, and tells you what to fix next to anything missing.',
         'Google profile health brings this together in one score: your rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews. Press “Analyse with AI” and the AI turns it into a short, prioritised to-do list.',
       ],
@@ -282,7 +282,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           q: 'How do I get my Google review link?',
-          a: 'On the Google Reviews page in the panel, search for your business by name and pick it. The link is created automatically and added to your QR flow; there is no need to copy an address from Google Maps.',
+          a: 'On the Google Business Profile page in the panel, search for your business by name and pick it. The link is created automatically and added to your QR flow; there is no need to copy an address from Google Maps.',
         },
         {
           q: 'Do I need to sign in with my Google account?',

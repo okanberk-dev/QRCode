@@ -89,7 +89,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Google profilinizin eksiklerini görün',
           body:
-            'Google Yorumları sayfasındaki 6 maddelik kontrol listesi telefon, web sitesi, çalışma saatleri, fotoğraflar, işletme durumu ve kategori bilgilerinizden eksik olanları gösterir. Google hesabıyla giriş gerekmez.',
+            'Google İşletme Profili sayfasındaki 6 maddelik kontrol listesi telefon, web sitesi, çalışma saatleri, fotoğraflar, işletme durumu ve kategori bilgilerinizden eksik olanları gösterir. Google hesabıyla giriş gerekmez.',
         },
         {
           title: 'Müdavimlere sadakat kartı',
@@ -246,7 +246,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'See what your Google profile is missing',
           body:
-            'The 6-item checklist on the Google Reviews page shows which of your phone, website, opening hours, photos, business status and category details are missing. No Google sign-in needed.',
+            'The 6-item checklist on the Google Business Profile page shows which of your phone, website, opening hours, photos, business status and category details are missing. No Google sign-in needed.',
         },
         {
           title: 'A loyalty card for regulars',

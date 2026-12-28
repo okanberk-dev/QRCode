@@ -26,11 +26,11 @@ interface GoogleBusinessIntegrationPanelProps {
   restaurant: RestaurantData;
   locale: "tr" | "en";
   dirty: boolean;
-  returnTo?: string;
   /**
-   * Owner panels pass the Google Reviews page here: once the business is
-   * matched, a link points to its rating / profile check. Omitted by the admin
-   * hub (an owner URL means nothing there).
+   * Owner panels pass the Google İşletme Profili page here: once the business
+   * is picked, a link points to its rating / profile check. The owner connects
+   * the Google account on Yorumlar → Google yorumları only, so this panel shows
+   * the account half just to the admin hub, which omits this prop.
    */
   profileHref?: string | null;
   onGoogleLinkSelected: (next: {
@@ -65,7 +65,6 @@ export function GoogleBusinessIntegrationPanel({
   restaurant,
   locale,
   dirty,
-  returnTo,
   profileHref = null,
   onGoogleLinkSelected,
 }: GoogleBusinessIntegrationPanelProps) {
@@ -144,11 +143,8 @@ export function GoogleBusinessIntegrationPanel({
 
   const selectedLocation = status?.selectedLocation ?? null;
   const reviewManagementEnabled = status?.googleReviewManagementEnabled === true;
-  // Replying needs the Google account and is not open for every business. The
-  // owner sees that half only when there is something to do in it; the admin
-  // hub (no `profileHref`) also shows why it is closed.
   const adminView = profileHref === null;
-  const showReplies = status !== null && (adminView || (reviewManagementEnabled && status.oauthConfigured));
+  const showReplies = adminView && status !== null;
 
   const loadStatus = async () => {
     try {
@@ -162,14 +158,15 @@ export function GoogleBusinessIntegrationPanel({
   };
 
   useEffect(() => {
+    if (!adminView) return;
     void loadStatus();
     // loadStatus is a stable closure capturing restaurant.id; restaurant.id
     // change is the only intentional re-fetch trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurant.id]);
+  }, [restaurant.id, adminView]);
 
   const connectGoogle = async () => {
-    const callbackTarget = returnTo ?? `/${locale}/dashboard/platforms?restaurantId=${restaurant.id}`;
+    const callbackTarget = `/${locale}/dashboard/platforms?restaurantId=${restaurant.id}`;
     try {
       const res = await fetch("/api/integrations/google/connect", {
         method: "POST",
@@ -350,9 +347,7 @@ export function GoogleBusinessIntegrationPanel({
       }
     >
       <div className="space-y-5">
-        {/* §38 audit Fix #1 — Platform Bağlantıları sekmesi de callback
-            returnTo'su; callback success/failure'i burada da görünür. */}
-        <GoogleConnectFlashBanner locale={locale} />
+        {adminView && <GoogleConnectFlashBanner locale={locale} />}
 
         {linked && !searchOpen ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -360,8 +355,8 @@ export function GoogleBusinessIntegrationPanel({
               <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-pn-positive" aria-hidden="true" />
               <span>
                 {isTr
-                  ? "Google kaydınız seçili. Yüksek puan veren müşteriye bu kaydın yorum yazma sayfası açılır."
-                  : "Your Google listing is selected. After a high rating its review page opens for the customer."}
+                  ? "Google'daki işletmeniz seçili. Yüksek puan veren müşteriye onun yorum yazma sayfası açılır."
+                  : "Your business on Google is selected. After a high rating its review page opens for the customer."}
               </span>
             </p>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
@@ -370,7 +365,7 @@ export function GoogleBusinessIntegrationPanel({
                   href={profileHref}
                   className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
                 >
-                  {isTr ? "Puanını gör" : "See its rating"}
+                  {isTr ? "Google profilini aç" : "Open the Google profile"}
                 </Link>
               )}
               <button
@@ -378,7 +373,7 @@ export function GoogleBusinessIntegrationPanel({
                 onClick={() => setSearchOpen(true)}
                 className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
               >
-                {isTr ? "Başka kayıt seç" : "Pick another"}
+                {isTr ? "Başka işletme seç" : "Pick another business"}
               </button>
             </div>
           </div>

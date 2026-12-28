@@ -1,23 +1,20 @@
 'use client';
 
 /**
- * The cards of the Google profile view: RatingCard (+ the one-line strip),
- * ProfileChecklist and SampleReviews.
+ * What Google Maps says about the business: `BusinessCard` and
+ * `ProfileChecklist` (Google İşletme Profili page), `RatingStrip` and
+ * `SampleReviews` (Yorumlar → Google yorumları).
  *
  * Everything here renders Places data LIVE and unmodified: nothing is stored,
  * summarised or re-ranked (CLAUDE.md §5.1.2). Every card carries the visible
- * text "Google Maps" (attribution, >= 12 px, regular weight): `#FFFFFF` on the
- * dark hero, `#525252` on white cards (contrast >= 4.5:1).
- *
- * Placement classes (`lg:col-start-*`) come from the parent through
- * `className` so the same cards work in the 2-column grid and in the
- * single-column compact layout.
+ * text "Google Maps" (attribution, >= 12 px).
  */
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, Check, ExternalLink, RefreshCw, X } from 'lucide-react';
 import { Badge, StarRow } from '@/components/ui';
+import { PanoNumber } from '@/components/panel/pano/PanoNumber';
 import {
   buildPlacesChecklist,
   type PlacesChecklistItem,
@@ -40,32 +37,26 @@ const COPY = {
     sourceName: 'Google Maps',
     lastCheck: 'son kontrol',
     provider: 'Veri sağlayıcı',
-    liveNote: "Bilgiler sayfa açıldığında Google'dan güncel alınır.",
-    eyebrow: 'GOOGLE PROFİLİ',
-    profileLabel: 'Google profili',
-    operating: 'Faaliyette',
+    title: "Google'daki işletmeniz",
     tempClosed: 'Geçici olarak kapalı',
     permClosed: 'Kalıcı olarak kapandı',
     noRating: 'Henüz Google puanı yok',
     reviewCount: (n: string) => `${n} Google yorumu`,
     stars: (value: string) => `5 üzerinden ${value} yıldız`,
     openOnGoogle: "Google'da aç",
-    change: 'Doğru işletme değil mi? Değiştir',
+    change: 'Başka işletme seç',
     refresh: 'Yenile',
     refreshing: 'Yenileniyor',
     refreshWait: (n: number) => `${n} sn sonra`,
-    compactPrefix: "Google'da herkese açık puan",
-    compactNoRating: 'henüz yok',
-    compactReviews: (n: string) => `${n} yorum`,
-    checklistEyebrow: 'PROFİL KONTROLÜ',
+    profileCheck: 'Profil kontrolünü aç',
+    checklistTitle: 'Profil kontrolü',
     checklistCount: (done: number, total: number) => `${done}/${total} tamam`,
     stateDone: 'Tamam',
     stateTodo: 'Eksik',
     stateCritical: 'Dikkat gerekiyor',
     editOnGoogle: "Google'da düzenle",
     ownerNote:
-      "Bu bilgileri Google'da profilin sahibi düzenleyebilir. Henüz sahiplenmediyseniz profil sayfanızdaki sahiplenme bağlantısıyla başlayabilirsiniz.",
-    openProfile: 'Profilimi aç',
+      "Bu bilgileri Google'da profilin sahibi düzenler. Profil sizin değilse Google'daki sayfasında “İşletmenin sahibi siz misiniz?” bağlantısını kullanın.",
     reviewsTitle: "Google'dan örnek yorumlar",
     reviewsNote:
       'Google, bir işletme için en fazla 5 yorum paylaşır; bunlar en yeni yorumlar olmayabilir.',
@@ -74,7 +65,6 @@ const COPY = {
     lowRating: 'Düşük puan',
     viewOnGoogle: "Google'da gör",
     allReviews: "Tüm yorumları Google'da gör",
-    replyLink: "Bu yorumlara Google'dan yanıt vermek ister misiniz? Yanıt özelliğine git",
     showMore: 'Devamını göster',
     showLess: 'Daha az göster',
     anonymous: 'Google kullanıcısı',
@@ -85,32 +75,26 @@ const COPY = {
     sourceName: 'Google Maps',
     lastCheck: 'last checked',
     provider: 'Data provider',
-    liveNote: 'Details are fetched fresh from Google when the page opens.',
-    eyebrow: 'GOOGLE PROFILE',
-    profileLabel: 'Google profile',
-    operating: 'Operating',
+    title: 'Your business on Google',
     tempClosed: 'Temporarily closed',
     permClosed: 'Permanently closed',
     noRating: 'No Google rating yet',
     reviewCount: (n: string) => `${n} Google reviews`,
     stars: (value: string) => `${value} out of 5 stars`,
     openOnGoogle: 'Open on Google',
-    change: 'Not the right business? Change',
+    change: 'Pick another business',
     refresh: 'Refresh',
     refreshing: 'Refreshing',
     refreshWait: (n: number) => `in ${n}s`,
-    compactPrefix: 'Public rating on Google',
-    compactNoRating: 'none yet',
-    compactReviews: (n: string) => `${n} reviews`,
-    checklistEyebrow: 'PROFILE CHECK',
+    profileCheck: 'Open the profile check',
+    checklistTitle: 'Profile check',
     checklistCount: (done: number, total: number) => `${done}/${total} done`,
     stateDone: 'Done',
     stateTodo: 'Missing',
     stateCritical: 'Needs attention',
     editOnGoogle: 'Edit on Google',
     ownerNote:
-      "Only the owner of the profile can edit these details on Google. If you haven't claimed it yet, you can start with the claim link on your profile page.",
-    openProfile: 'Open my profile',
+      'The owner of the profile edits these details on Google. If it is not yours yet, use the “Own this business?” link on its Google page.',
     reviewsTitle: 'Sample reviews from Google',
     reviewsNote: 'Google shares at most 5 reviews per business; they may not be the newest.',
     reviewsEmpty: "Google isn't sharing any reviews for this business yet.",
@@ -118,7 +102,6 @@ const COPY = {
     lowRating: 'Low rating',
     viewOnGoogle: 'View on Google',
     allReviews: 'See all reviews on Google',
-    replyLink: 'Want to reply to these reviews on Google? Go to the reply feature',
     showMore: 'Show more',
     showLess: 'Show less',
     anonymous: 'Google user',
@@ -171,32 +154,29 @@ function RelativeTime({ iso, locale, full = false }: { iso: string; locale: UiLo
   );
 }
 
-function StatusBadge({ status, locale }: { status: PlacesProfile['businessStatus']; locale: UiLocale }) {
+/** Rating, stars and review count, as Google shows them. */
+function Rating({ profile, locale, size }: { profile: PlacesProfile; locale: UiLocale; size: string }) {
   const copy = useCopy(locale);
-  if (status === 'UNKNOWN') return null;
-  // Light palette on the black hero — status chips keep their meaning.
-  const tone =
-    status === 'OPERATIONAL'
-      ? { cls: 'bg-pn-positive-soft text-pn-positive', label: copy.operating }
-      : status === 'CLOSED_TEMPORARILY'
-        ? { cls: 'bg-pn-warn-soft text-pn-warn', label: copy.tempClosed }
-        : { cls: 'bg-pn-negative-soft text-pn-negative', label: copy.permClosed };
+  if (profile.rating === null) return <p className="text-[16px] text-pn-ink">{copy.noRating}</p>;
+  const text = formatRating(profile.rating, locale);
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${tone.cls}`}>
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-      {tone.label}
-    </span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <PanoNumber value={text} locale={locale} className={`${size} leading-none text-pn-ink`} />
+      <div className="space-y-1">
+        <StarRow value={Math.round(profile.rating)} size={16} color="#111110" ariaLabel={copy.stars(text)} />
+        {profile.ratingCount !== null && (
+          <p className="text-[13px] text-pn-muted">{copy.reviewCount(formatCount(profile.ratingCount, locale))}</p>
+        )}
+      </div>
+    </div>
   );
 }
 
-const ON_DARK_PILL =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 px-4 text-[13px] font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
-
 // ─────────────────────────────────────────────────────────────────────────
-// RatingCard (dark hero)
+// BusinessCard (Google İşletme Profili)
 // ─────────────────────────────────────────────────────────────────────────
 
-export interface RatingCardProps {
+export interface BusinessCardProps {
   profile: PlacesProfile;
   /** Buaze business name, used when Google sends no display name. */
   fallbackName: string;
@@ -213,9 +193,12 @@ export interface RatingCardProps {
   refreshWait: number;
   /** True when the daily refresh limit was reached: the button stays disabled. */
   refreshBlocked: boolean;
+  /** Under a divider: the Google account row. */
+  children?: ReactNode;
 }
 
-export function RatingCard({
+/** The listing the owner picked: who it is, its rating, and the ways to change or open it. */
+export function BusinessCard({
   profile,
   fallbackName,
   fetchedAt,
@@ -227,158 +210,134 @@ export function RatingCard({
   refreshing,
   refreshWait,
   refreshBlocked,
-}: RatingCardProps) {
+  children,
+}: BusinessCardProps) {
   const copy = useCopy(locale);
   const headingId = useId();
-  const name = profile.name ?? fallbackName;
   const mapsHref = profile.mapsUri ?? placeMapsUrl(profile.placeId);
   const disabled = refreshing || refreshWait > 0 || refreshBlocked;
-  const ratingText = profile.rating !== null ? formatRating(profile.rating, locale) : null;
+  const closed =
+    profile.businessStatus === 'CLOSED_TEMPORARILY'
+      ? { kind: 'warn' as const, label: copy.tempClosed }
+      : profile.businessStatus === 'CLOSED_PERMANENTLY'
+        ? { kind: 'danger' as const, label: copy.permClosed }
+        : null;
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={`relative overflow-hidden rounded-[18px] bg-[#000000] p-5 text-white sm:p-6 ${className}`}
-    >
-      <p className="text-[13px] font-medium text-white">{copy.eyebrow}</p>
+    <section aria-labelledby={headingId} className={`bz-card flex flex-col p-5 sm:p-6 ${className}`}>
       <h2
         id={headingId}
         ref={headingRef as RefObject<HTMLHeadingElement>}
         tabIndex={-1}
-        className="bz-h-tight mt-2 break-words text-[22px] leading-[1.15] outline-none sm:text-[26px]"
+        className="pn-card-title text-pn-ink outline-none"
       >
-        {name}
+        {copy.title}
       </h2>
-      {profile.address && (
-        <p className="mt-1.5 break-words text-[13px] leading-[1.55] text-white/80">{profile.address}</p>
-      )}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {profile.category && (
-          <span className="inline-flex items-center rounded-full border border-white/30 px-2.5 py-1 text-[12px] text-white">
-            {profile.category}
-          </span>
-        )}
-        <StatusBadge status={profile.businessStatus} locale={locale} />
-      </div>
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
-        {ratingText !== null && profile.rating !== null ? (
-          <>
-            <div
-              className="bz-h-tight tabular-nums text-[64px] leading-[0.9] text-white sm:text-[80px]"
-              style={{ letterSpacing: '-0.04em' }}
-            >
-              {ratingText}
-            </div>
-            <div className="space-y-1.5 sm:pb-1">
-              <StarRow
-                value={Math.round(profile.rating)}
-                size={18}
-                emptyColor="#404040"
-                ariaLabel={copy.stars(ratingText)}
-              />
-              {profile.ratingCount !== null && (
-                <p className="text-[14px] text-white">{copy.reviewCount(formatCount(profile.ratingCount, locale))}</p>
-              )}
-            </div>
-          </>
-        ) : (
-          <p className="text-[16px] text-white">{copy.noRating}</p>
-        )}
+      <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+        <div className="min-w-0">
+          <p className="break-words text-[18px] font-medium leading-snug text-pn-ink">{profile.name ?? fallbackName}</p>
+          {profile.address && (
+            <p className="mt-1 break-words text-[14px] leading-[1.5] text-pn-muted">{profile.address}</p>
+          )}
+          {closed && (
+            <Badge kind={closed.kind} className="mt-2">
+              {closed.label}
+            </Badge>
+          )}
+        </div>
+        <div className="shrink-0">
+          <Rating profile={profile} locale={locale} size="text-[48px]" />
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <ExtLink href={mapsHref} locale={locale} className={ON_DARK_PILL}>
+        <ExtLink href={mapsHref} locale={locale} className="bz-btn-ghost min-h-11 max-sm:flex-1">
           {copy.openOnGoogle}
           <ExternalLink size={14} aria-hidden="true" />
         </ExtLink>
         {onChange && (
-          <button
-            type="button"
-            onClick={onChange}
-            className="inline-flex min-h-11 items-center px-2 text-left text-[13px] text-white underline underline-offset-2 hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
+          <button type="button" onClick={onChange} className="bz-btn-ghost min-h-11 max-sm:flex-1">
             {copy.change}
           </button>
         )}
       </div>
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-1 text-[12px] font-normal leading-[1.6] text-white">
-          <p>
-            {copy.source}: {copy.sourceName}, {copy.lastCheck} <RelativeTime iso={fetchedAt} locale={locale} />
-          </p>
-          {profile.attributions.map((a) => (
-            <p key={`${a.provider}-${a.providerUri ?? ''}`}>
-              {copy.provider}:{' '}
-              {a.providerUri ? (
-                <ExtLink
-                  href={a.providerUri}
-                  locale={locale}
-                  className="underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
-                >
-                  {a.provider}
-                </ExtLink>
-              ) : (
-                a.provider
-              )}
-            </p>
-          ))}
-          <p className="text-white/75">{copy.liveNote}</p>
-        </div>
+      {children ? <div className="mt-5 border-t border-pn-line pt-5">{children}</div> : null}
+
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 pt-4 text-[12px] leading-[1.6] text-pn-muted">
+        <span>
+          {copy.source}: {copy.sourceName}, {copy.lastCheck} <RelativeTime iso={fetchedAt} locale={locale} />
+        </span>
         <button
           type="button"
           aria-disabled={disabled}
           onClick={() => {
             if (!disabled) onRefresh();
           }}
-          className={`${ON_DARK_PILL} shrink-0 ${disabled ? 'cursor-not-allowed opacity-70 hover:bg-transparent' : ''}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 font-medium underline-offset-2 ${
+            disabled ? 'cursor-not-allowed' : 'text-pn-ink underline'
+          }`}
         >
-          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+          <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
           {refreshing ? copy.refreshing : refreshWait > 0 ? `${copy.refresh} (${copy.refreshWait(refreshWait)})` : copy.refresh}
         </button>
+        {profile.attributions.map((a) => (
+          <span key={`${a.provider}-${a.providerUri ?? ''}`}>
+            {copy.provider}:{' '}
+            {a.providerUri ? (
+              <ExtLink href={a.providerUri} locale={locale} className="underline underline-offset-2">
+                {a.provider}
+              </ExtLink>
+            ) : (
+              a.provider
+            )}
+          </span>
+        ))}
       </div>
     </section>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// One-line strip (the optional reply feature is fully set up)
+// RatingStrip (Yorumlar → Google yorumları, no account connected yet)
 // ─────────────────────────────────────────────────────────────────────────
 
 export function RatingStrip({
   profile,
+  fallbackName,
   locale,
   headingRef,
-  className = '',
+  profileHref,
 }: {
   profile: PlacesProfile;
+  fallbackName: string;
   locale: UiLocale;
   headingRef: RefObject<HTMLElement | null>;
-  className?: string;
+  /** Google İşletme Profili page of this business. */
+  profileHref: string;
 }) {
   const copy = useCopy(locale);
-  const mapsHref = profile.mapsUri ?? placeMapsUrl(profile.placeId);
-  const rating = profile.rating !== null ? formatRating(profile.rating, locale) : copy.compactNoRating;
-  const count = profile.ratingCount !== null ? ` (${copy.compactReviews(formatCount(profile.ratingCount, locale))})` : '';
   return (
     <section
       ref={headingRef as RefObject<HTMLElement>}
       tabIndex={-1}
-      aria-label={copy.profileLabel}
-      className={`bz-card flex flex-col gap-1 px-4 py-2 outline-none sm:flex-row sm:items-center sm:justify-between ${className}`}
+      aria-label={copy.title}
+      className="bz-card flex flex-col gap-4 p-5 outline-none sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
-      <p className="text-[14px] leading-[1.6] text-pn-ink">
-        {`${copy.compactPrefix}: ${rating}${count}. ${copy.source}: ${copy.sourceName}`}
-      </p>
-      <ExtLink
-        href={mapsHref}
-        locale={locale}
-        className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-ink underline underline-offset-2"
-      >
-        {copy.openOnGoogle}
-        <ExternalLink size={13} aria-hidden="true" />
-      </ExtLink>
+      <Rating profile={profile} locale={locale} size="text-[40px]" />
+      <div className="min-w-0 sm:text-right">
+        <p className="break-words text-[14px] text-pn-ink">{profile.name ?? fallbackName}</p>
+        <p className="text-[12px] text-pn-muted">
+          {copy.source}: {copy.sourceName}
+        </p>
+        <Link
+          href={profileHref}
+          className="inline-flex min-h-11 items-center text-[13px] font-medium text-pn-ink underline underline-offset-2"
+        >
+          {copy.profileCheck}
+        </Link>
+      </div>
     </section>
   );
 }
@@ -446,25 +405,21 @@ export function ProfileChecklist({
   profile,
   locale,
   className = '',
-  wide = false,
 }: {
   profile: PlacesProfile;
   locale: UiLocale;
   className?: string;
-  /** Two columns of rows (used under the one-line strip, full width). */
-  wide?: boolean;
 }) {
   const copy = useCopy(locale);
   const headingId = useId();
   const checklist = buildPlacesChecklist(profile, locale);
   const hasGaps = checklist.items.some((i) => i.state !== 'done');
-  const mapsHref = profile.mapsUri ?? placeMapsUrl(profile.placeId);
 
   return (
-    <section aria-labelledby={headingId} className={`bz-card p-5 ${className}`}>
+    <section aria-labelledby={headingId} className={`bz-card p-5 sm:p-6 ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="text-[13px] font-medium text-pn-ink">
-          {copy.checklistEyebrow}
+        <h2 id={headingId} className="pn-card-title text-pn-ink">
+          {copy.checklistTitle}
         </h2>
         {/* A plain count of six items — not a score, no percentage anywhere. */}
         <p className="text-[13px] font-medium text-pn-ink">{copy.checklistCount(checklist.done, checklist.total)}</p>
@@ -478,7 +433,7 @@ export function ProfileChecklist({
         ))}
       </div>
 
-      <ul className={`mt-3 divide-y divide-pn-line ${wide ? 'sm:grid sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0' : ''}`}>
+      <ul className="mt-3 divide-y divide-pn-line">
         {checklist.items.map((item) => (
           <ChecklistRow key={item.id} item={item} locale={locale} />
         ))}
@@ -502,26 +457,16 @@ export function ProfileChecklist({
           <ExtLink
             href="https://business.google.com/locations"
             locale={locale}
-            className="bz-btn-lime min-h-11 w-full"
+            className="bz-btn-ghost min-h-11 w-full"
           >
             {copy.editOnGoogle}
             <ExternalLink size={14} aria-hidden="true" />
           </ExtLink>
         )}
-        <p className="text-[13px] leading-[1.6] text-pn-muted">{copy.ownerNote}</p>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <ExtLink
-            href={mapsHref}
-            locale={locale}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-ink underline underline-offset-2"
-          >
-            {copy.openProfile}
-            <ExternalLink size={13} aria-hidden="true" />
-          </ExtLink>
-          <p className="text-[12px] font-normal text-pn-muted">
-            {copy.source}: {copy.sourceName}
-          </p>
-        </div>
+        {hasGaps && <p className="text-[13px] leading-[1.6] text-pn-muted">{copy.ownerNote}</p>}
+        <p className="text-[12px] font-normal text-pn-muted">
+          {copy.source}: {copy.sourceName}
+        </p>
       </div>
     </section>
   );
@@ -659,29 +604,19 @@ function ReviewRow({ review, locale }: { review: PlacesReview; locale: UiLocale 
 export function SampleReviews({
   profile,
   locale,
-  className = '',
-  replyAnchorId = 'google-reply',
 }: {
   profile: PlacesProfile;
   locale: UiLocale;
-  className?: string;
-  /** Null hides the "reply on Google" link (reply feature not offered). */
-  replyAnchorId?: string | null;
 }) {
   const copy = useCopy(locale);
   const headingId = useId();
   const mapsHref = profile.mapsUri ?? placeMapsUrl(profile.placeId);
   return (
-    <section aria-labelledby={headingId} className={`bz-card ${className}`}>
+    <section aria-labelledby={headingId} className="bz-card">
       <div className="border-b border-pn-line p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id={headingId} className="bz-h-tight text-[16px]">
-            {copy.reviewsTitle}
-          </h2>
-          <Badge kind="ghost" dot={false}>
-            {profile.reviews.length}
-          </Badge>
-        </div>
+        <h2 id={headingId} className="pn-card-title text-pn-ink">
+          {copy.reviewsTitle}
+        </h2>
         <p className="mt-1.5 text-[13px] leading-[1.55] text-pn-muted">{copy.reviewsNote}</p>
       </div>
       {profile.reviews.length === 0 ? (
@@ -702,15 +637,6 @@ export function SampleReviews({
           {copy.allReviews}
           <ExternalLink size={13} aria-hidden="true" />
         </ExtLink>
-        {replyAnchorId && (
-          <a
-            href={`#${replyAnchorId}`}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-pn-ink underline underline-offset-2"
-          >
-            {copy.replyLink}
-            <ArrowRight size={13} aria-hidden="true" />
-          </a>
-        )}
         <p className="text-[12px] font-normal text-pn-muted">
           {copy.source}: {copy.sourceName}
         </p>

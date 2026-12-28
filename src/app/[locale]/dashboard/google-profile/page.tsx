@@ -28,17 +28,10 @@ export default async function GoogleProfilePage({
 }) {
   const { locale: rawLocale } = await params;
   const locale: Locale = rawLocale === 'en' ? 'en' : 'tr';
-  const data = await loadGooglePageData(await searchParams, 'GoogleProfilePage');
+  const data = await loadGooglePageData(await searchParams, 'GoogleProfilePage', { withInbox: false });
 
   return (
-    <Suspense
-      fallback={
-        <GoogleProfileLoadingShell
-          withSwitcher={data.initialRestaurants === undefined || data.initialRestaurants.length > 1}
-          withSummary={data.placesConfigured !== false}
-        />
-      }
-    >
+    <Suspense fallback={<GoogleProfileLoadingShell />}>
       <GoogleReviewsClient
         variant="profile"
         locale={locale}

@@ -105,7 +105,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       lead:
         'Sektör olarak “Klinik & Sağlık”ı seçtiğinizde panel Google ve Yandex bağlantılarını gösterir. Eşik ve üzerindeki puanlarda hasta varsayılan platformunuza gider; çoğu klinik için bu, Google yorum sayfasıdır.',
       note:
-        'Google İşletme Profilinizi adıyla aratıp seçtiğinizde Buaze resmi “yorum yaz” bağlantısını oluşturur. Google Yorumları sayfasında puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini Google hesabıyla giriş yapmadan görürsünüz.',
+        'Google İşletme Profilinizi adıyla aratıp seçtiğinizde Buaze resmi “yorum yaz” bağlantısını oluşturur. Puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini panelde, Google hesabıyla giriş yapmadan görürsünüz.',
     },
     questions: {
       title: 'Hastalara ne sormalı',
@@ -266,7 +266,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       lead:
         'When you pick “Clinic & Health” as your industry, the panel shows Google and Yandex links. At or above your threshold, the patient goes to your default platform; for most clinics that is the Google review page.',
       note:
-        'Search for your Google Business Profile by name and select it, and Buaze builds the official “write a review” link. The Google Reviews page shows your rating, review count, up to 5 reviews Google returns and a 6-item profile checklist, with no Google sign-in.',
+        'Search for your Google Business Profile by name and select it, and Buaze builds the official “write a review” link. The panel shows your rating, review count, up to 5 reviews Google returns and a 6-item profile checklist, with no Google sign-in.',
     },
     questions: {
       title: 'What to ask patients',

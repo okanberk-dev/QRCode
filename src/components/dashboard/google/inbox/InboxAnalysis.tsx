@@ -1,40 +1,30 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { BarChart3, ChevronDown, Loader2 } from 'lucide-react';
-import { ReputationHealthCard } from '@/components/dashboard/google-reviews/ReputationHealthCard';
 import { type ReviewInsights } from '@/lib/google-review-inbox';
 import { describeChange, formatDuration } from '@/lib/feedback-metrics';
 
 const OPEN_KEY = 'buaze:google-inbox:analysis-open';
 
 /**
- * Collapsible "Analiz" (CLAUDE.md §54): health score, star distribution,
- * reply time, new reviews and frequent words — all computed on the server
- * from every stored review. Loads only when opened.
+ * "Analiz" (CLAUDE.md §54): star distribution, reply time, new reviews and
+ * frequent words — all computed on the server from every stored review. Loads
+ * only when opened. The profile check and the health score are on the Google
+ * İşletme Profili page.
  */
 export function InboxAnalysis({
   restaurantId,
   locale,
   refreshKey,
-  profileSlot,
   embedded = false,
-  showHealthCard = true,
 }: {
   restaurantId: string;
   locale: 'tr' | 'en';
   /** Changes when the list changed (a reply was sent) so the numbers follow. */
   refreshKey: number;
-  /** The Google Maps profile (rating + checklist), rendered only when open. */
-  profileSlot?: ReactNode;
   /** Shown as a page tab: always open, no collapsible header. */
   embedded?: boolean;
-  /**
-   * The snapshot-based health score. Off on the Google İşletme Profili page,
-   * where the live "Google işletme sağlığı" card already gives the score, so
-   * the owner never sees two scores that disagree.
-   */
-  showHealthCard?: boolean;
 }) {
   const isTr = locale === 'tr';
   const [openState, setOpen] = useState(false);
@@ -98,7 +88,7 @@ export function InboxAnalysis({
         </span>
         <span className="text-[16px] font-medium text-pn-ink">{isTr ? 'Analiz' : 'Analysis'}</span>
         <span className="hidden text-[13px] text-pn-muted sm:inline">
-          {isTr ? 'Sağlık skoru, puan dağılımı, yanıt süresi, sık geçen kelimeler' : 'Health score, rating mix, reply time, frequent words'}
+          {isTr ? 'Puan dağılımı, yanıt süresi, sık geçen kelimeler' : 'Rating mix, reply time, frequent words'}
         </span>
         <span
           aria-hidden="true"
@@ -218,8 +208,6 @@ export function InboxAnalysis({
                 </p>
               </div>
 
-              {showHealthCard && <ReputationHealthCard restaurantId={restaurantId} locale={locale} />}
-              {profileSlot}
             </>
           )}
         </div>

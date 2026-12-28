@@ -73,7 +73,7 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'quick-start': '2026-12-24',
-  'dashboard-tour': '2026-12-24',
+  'dashboard-tour': '2026-12-28',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-24',
@@ -90,7 +90,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'notification-emails': '2026-12-22',
   'csv-export-bi': '2026-12-23',
   'phone-notifications': '2026-12-20',
-  'google-review-link': '2026-12-24',
+  'google-review-link': '2026-12-28',
   'delivery-platform-links': '2026-11-30',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
@@ -527,7 +527,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Panel:** seçtiğiniz dönemin ortalama puanı, gelen puanlar ve günlük grafiği; yanıtınızı bekleyen düşük puanlar; puanların hangi QR kodundan geldiği ve hangi yorum sayfalarının açıldığı.',
               '**Yorumlar:** QR akışından gelen tüm geri bildirimler. Düşük puanlara yanıt yazdığınız, geri bildirimleri işaretleyip takip ettiğiniz yer burasıdır.',
-              '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi (Premium) kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
+              '**Google İşletme Profili:** Google puanınız, yorum sayınız, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi (Premium) kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
             ],
           },
           {
@@ -587,7 +587,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Dashboard:** the average rating, incoming ratings and daily chart of the period you pick; the low ratings waiting for your reply; which QR code the ratings came from and which review pages were opened.',
               '**Reviews:** all feedback from your QR flow. This is where you reply to low ratings and flag and follow up on feedback.',
-              '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button (Premium) prepares a short to-do list. No Google sign-in is needed.',
+              '**Google Business Profile:** your Google rating, review count, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button (Premium) prepares a short to-do list. No Google sign-in is needed.',
             ],
           },
           {
@@ -2450,7 +2450,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Google İşletme Profili sayfası',
             paragraphs: [
-              'İşletmenizi seçtikten sonra **Google İşletme Profili** sayfasında Google puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görürsünüz. Bu görünüm için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
+              'İşletmenizi seçtikten sonra **Google İşletme Profili** sayfasında Google puanınızı, yorum sayınızı ve 6 maddelik profil kontrol listesini görürsünüz. Google’ın gösterdiği en fazla 5 yorum **Yorumlar** sayfasının **Google yorumları** bölümündedir. Bunlar için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
               'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; her pakette ve ücretsiz kullanımda açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: Premium ve Franchise paketlerinde vardır, denemede de açıktır. Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
             ],
           },
@@ -2507,7 +2507,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The Google Business Profile page',
             paragraphs: [
-              'Once your business is selected, the **Google Business Profile** page shows your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. You do not need to sign in with Google for this view. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
+              'Once your business is selected, the **Google Business Profile** page shows your Google rating, review count and a 6-item profile checklist. The up to 5 reviews Google returns are under **Google reviews** on the **Reviews** page. You do not need to sign in with Google for either. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
               'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in every plan and stays on with free use. The **Analyse with AI** button turns it into a short, prioritised to-do list: it is in the Premium and Franchise plans and on during the trial. Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
             ],
           },

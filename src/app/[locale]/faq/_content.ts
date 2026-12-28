@@ -52,7 +52,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Google yorumlarını panelden yanıtlayabilir miyim?',
-            a: "Şu an hayır. Google yorumlarına panelden yanıt verme, Google'ın erişim onayına bağlıdır ve genel kullanıma açık değildir. Google Yorumları sayfasında Google puanınızı, yorum sayınızı, Google'ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görebilirsiniz; bunun için Google hesabıyla giriş yapmanız gerekmez.",
+            a: "Şu an hayır. Google yorumlarına panelden yanıt verme, Google'ın erişim onayına bağlıdır ve genel kullanıma açık değildir. Panelde Google puanınızı, yorum sayınızı, Google'ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görebilirsiniz; bunun için Google hesabıyla giriş yapmanız gerekmez.",
           },
         ],
       },
@@ -190,7 +190,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'Can I reply to Google reviews from the panel?',
-          a: "Not at the moment. Replying to Google reviews from the panel depends on Google's access approval and is not generally available. On the Google Reviews page you can see your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist, without signing in with Google.",
+          a: "Not at the moment. Replying to Google reviews from the panel depends on Google's access approval and is not generally available. In the panel you can see your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist, without signing in with Google.",
         },
       ],
     },

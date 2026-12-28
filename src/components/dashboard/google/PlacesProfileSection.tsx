@@ -1,14 +1,13 @@
 'use client';
 
 /**
- * "Your business on Google": the Places-based profile that leads the Google
- * reviews page for every business, independent of the optional Google sign-in
- * (reply feature), the admin switch and the Google quota.
+ * The business's Google listing, from Google Places (no Google sign-in):
  *
- * - not linked / listing gone  -> ConnectCard (search + pick)
- * - linked                     -> RatingCard + ProfileChecklist + SampleReviews
- *                                 (RatingStrip + checklist when the reply
- *                                 feature is fully set up)
+ * - no listing yet / listing gone -> ConnectCard (search + pick)
+ * - `view="profile"` (Google İşletme Profili) -> BusinessCard + ProfileChecklist
+ * - `view="reviews"` (Yorumlar → Google yorumları, no account connected)
+ *   -> RatingStrip; the page shows the sample reviews itself, under the
+ *   account card, from `onProfile`.
  *
  * Mount it ONLY once the active business is resolved and key it by the
  * business id: no profile request or auto-search may ever be issued for a
@@ -27,13 +26,14 @@ import {
   hasManualReviewLink,
   placesOptionState,
   resolveRestaurantPlaceId,
+  type PlacesProfile,
   type PlacesProfileResponse,
   type PlacesSelectResponse,
 } from '@/lib/google-places';
 import { ownerGoogleMessage } from '@/lib/google-owner-copy';
 import { PlacesBusinessPicker } from './PlacesBusinessPicker';
-import { PlacesProfileSkeleton } from './GoogleReviewsSkeleton';
-import { ProfileChecklist, RatingCard, RatingStrip, SampleReviews } from './PlacesProfileCards';
+import { BusinessProfileSkeleton, RatingStripSkeleton } from './GoogleReviewsSkeleton';
+import { BusinessCard, ProfileChecklist, RatingStrip } from './PlacesProfileCards';
 import {
   BANNER_TOUCH_CLS,
   fetchPlacesProfile,
@@ -50,7 +50,7 @@ const COPY = {
   tr: {
     connectTitle: "İşletmenizi Google'da bulun",
     connectBody:
-      'Adını yazın, listeden seçin. Puanınız ve yorumlarınız hemen gelir; Google hesabına giriş gerekmez.',
+      'Adını yazın, listeden seçin. Puanınız hemen gelir, yüksek puan veren müşteriye bu işletmenin yorum sayfası açılır. Google hesabına giriş gerekmez.',
     unmatched:
       "Google yorum linkiniz kayıtlı ama Google'daki işletmeyle eşleşmedi. İşletmenizi seçerseniz link otomatik güncellenir ve puanınızı hemen görürsünüz.",
     manualTitle: 'Google yorum linki',
@@ -73,7 +73,7 @@ const COPY = {
   en: {
     connectTitle: 'Find your business on Google',
     connectBody:
-      'Type its name and pick it from the list. Your rating and reviews appear right away. No Google sign-in needed.',
+      'Type its name and pick it from the list. Your rating appears right away, and customers who rate you highly get this listing’s review page. No Google sign-in needed.',
     unmatched:
       'Your Google review link is saved but not matched to a Google listing. Pick your business and the link updates automatically.',
     manualTitle: 'Google review link',
@@ -124,10 +124,7 @@ export interface PlacesProfileSectionProps {
   /** Every business of the owner (duplicate warning + the "next business" button). */
   restaurants: PlacesPickerRestaurant[];
   locale: UiLocale;
-  /** The reply feature is fully set up (`status.connected && status.selectedLocation`). */
-  oauthActive: boolean;
-  /** The reply section's status request finished (no compact/full flicker before that). */
-  statusLoaded: boolean;
+  view: 'profile' | 'reviews';
   /** A listing was picked: the parent updates its copy of the business row. */
   onLinked: (result: PlacesSelectResponse, name: string) => void;
   /** What Google said about the saved listing (flips the switcher's state word). */
@@ -136,8 +133,12 @@ export interface PlacesProfileSectionProps {
   onSwitchBusiness?: (restaurantId: string) => void;
   /** Move focus into the search field when the picker appears. */
   focusSearch?: boolean;
-  /** Anchor id of the reply section (link from the sample reviews). */
-  replyAnchorId?: string | null;
+  /** What Google returned, or null while there is nothing to show. */
+  onProfile?: (profile: PlacesProfile | null) => void;
+  /** `profile` view: the Google account row at the bottom of the business card. */
+  accountRow?: ReactNode;
+  /** `profile` view: one more card under the business card, beside the checklist. */
+  below?: ReactNode;
   /**
    * What the server already knows (undefined = learn it from the requests):
    * `canWrite` false → read-only card at once; `placesConfigured` false →
@@ -250,13 +251,14 @@ export function PlacesProfileSection({
   restaurant,
   restaurants,
   locale,
-  oauthActive,
-  statusLoaded,
+  view,
   onLinked,
   onProfileState,
   onSwitchBusiness,
   focusSearch = false,
-  replyAnchorId = 'google-reply',
+  onProfile,
+  accountRow,
+  below,
   canWrite: serverCanWrite,
   placesConfigured,
 }: PlacesProfileSectionProps) {
@@ -344,7 +346,15 @@ export function PlacesProfileSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response]);
 
-  const gridReady = Boolean(okProfile) && statusLoaded;
+  const gridReady = Boolean(okProfile);
+
+  const onProfileRef = useRef(onProfile);
+  useEffect(() => {
+    onProfileRef.current = onProfile;
+  }, [onProfile]);
+  useEffect(() => {
+    onProfileRef.current?.(okProfile ?? null);
+  }, [okProfile]);
 
   // After a pick: move focus to the profile heading once the card exists.
   useEffect(() => {
@@ -505,12 +515,13 @@ export function PlacesProfileSection({
 
   // ── body ──────────────────────────────────────────────────────────────
 
+  const skeleton = view === 'reviews' ? <RatingStripSkeleton /> : <BusinessProfileSkeleton />;
   let body: ReactNode;
 
   if (!placeId || current.phase === 'idle' || response?.state === 'not_linked' || response?.state === 'not_found') {
     body = connectCard();
   } else if (current.phase === 'loading') {
-    body = <PlacesProfileSkeleton />;
+    body = skeleton;
   } else if (current.phase === 'failed') {
     body = (
       <ErrorState
@@ -556,62 +567,53 @@ export function PlacesProfileSection({
       );
     }
   } else if (okProfile && okFetchedAt) {
-    if (!statusLoaded) {
-      body = <PlacesProfileSkeleton />;
-    } else {
-      const compact = oauthActive;
-      const refreshBanner =
-        refreshProblem === null ? null : (
-          <AlertBanner kind="warn">
-            {refreshProblem === 'limit_restaurant'
-              ? ownerGoogleMessage('profile_limit_restaurant', locale)
-              : refreshProblem === 'limit_global'
-                ? ownerGoogleMessage('profile_limit_global', locale)
-                : copy.staleWarn}
-          </AlertBanner>
-        );
-      body = (
+    body =
+      view === 'reviews' ? (
+        <RatingStrip
+          profile={okProfile}
+          fallbackName={restaurant.name}
+          locale={locale}
+          headingRef={headingRef}
+          profileHref={`/${locale}/dashboard/google-profile?restaurantId=${encodeURIComponent(restaurant.id)}`}
+        />
+      ) : (
         <div className="space-y-4">
           {changing && connectCard(() => setChanging(false))}
-          {refreshBanner}
-          {compact ? (
-            <div className="grid grid-cols-1 items-start gap-4">
-              <RatingStrip profile={okProfile} locale={locale} headingRef={headingRef} />
-              <ProfileChecklist profile={okProfile} locale={locale} wide />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <RatingCard
-                profile={okProfile}
-                fallbackName={restaurant.name}
-                fetchedAt={okFetchedAt}
-                locale={locale}
-                headingRef={headingRef}
-                className="lg:col-start-1 lg:row-start-1"
-                onChange={canWrite === false ? undefined : () => setChanging(true)}
-                onRefresh={() => void refresh()}
-                refreshing={refreshing}
-                refreshWait={refreshWait.left}
-                refreshBlocked={refreshBlocked}
-              />
-              <ProfileChecklist
-                profile={okProfile}
-                locale={locale}
-                className="lg:col-start-2 lg:row-start-1 lg:row-span-2"
-              />
-              <SampleReviews
-                profile={okProfile}
-                locale={locale}
-                className="lg:col-start-1 lg:row-start-2"
-                replyAnchorId={replyAnchorId}
-              />
-            </div>
+          {refreshProblem !== null && (
+            <AlertBanner kind="warn">
+              {refreshProblem === 'limit_restaurant'
+                ? ownerGoogleMessage('profile_limit_restaurant', locale)
+                : refreshProblem === 'limit_global'
+                  ? ownerGoogleMessage('profile_limit_global', locale)
+                  : copy.staleWarn}
+            </AlertBanner>
           )}
+          {/* Phone: business, checklist, then `below`. Desktop: the checklist
+              stands beside both. */}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
+            <BusinessCard
+              profile={okProfile}
+              fallbackName={restaurant.name}
+              fetchedAt={okFetchedAt}
+              locale={locale}
+              headingRef={headingRef}
+              onChange={canWrite === false ? undefined : () => setChanging(true)}
+              onRefresh={() => void refresh()}
+              refreshing={refreshing}
+              refreshWait={refreshWait.left}
+              refreshBlocked={refreshBlocked}
+            >
+              {accountRow}
+            </BusinessCard>
+            <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <ProfileChecklist profile={okProfile} locale={locale} />
+            </div>
+            <div className="min-w-0 empty:hidden">{below}</div>
+          </div>
         </div>
       );
-    }
   } else {
-    body = <PlacesProfileSkeleton />;
+    body = skeleton;
   }
 
   return (

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Building2, RefreshCw } from 'lucide-react';
-import { AlertBanner, Badge, EmptyState, PageHeader } from '@/components/ui';
+import { AlertBanner, EmptyState, PageHeader } from '@/components/ui';
 import { ReviewSourceSwitch } from '@/components/dashboard/feedbacks/ReviewSourceSwitch';
 import type { Locale } from '@/lib/translations';
 import type { InboxPage } from '@/components/dashboard/google/inbox/inbox-client';
@@ -12,14 +12,22 @@ import { GoogleConnectFlashBanner } from '@/components/dashboard/google/GoogleCo
 import { GoogleHealthCard } from '@/components/dashboard/google/GoogleHealthCard';
 import { GoogleGoalCard } from '@/components/dashboard/google/GoogleGoalCard';
 import { GoogleCompetitorsCard } from '@/components/dashboard/google/GoogleCompetitorsCard';
-import { GoogleReplySection } from '@/components/dashboard/google/GoogleReplySection';
-import { GoogleReviewsBodySkeleton, PlacesProfileSkeleton } from '@/components/dashboard/google/GoogleReviewsSkeleton';
+import { GoogleReplySection, type GoogleReplyState } from '@/components/dashboard/google/GoogleReplySection';
+import { GoogleAccountRow, type GoogleStatusView } from '@/components/dashboard/google/GoogleAccountRow';
+import {
+  GoogleProfileBodySkeleton,
+  GoogleReviewsBodySkeleton,
+  RatingStripSkeleton,
+} from '@/components/dashboard/google/GoogleReviewsSkeleton';
 import { PlacesProfileSection } from '@/components/dashboard/google/PlacesProfileSection';
+import { SampleReviews } from '@/components/dashboard/google/PlacesProfileCards';
 import { formatBusinessSummary } from '@/components/dashboard/google/places-client';
+import { googleAccountState } from '@/lib/google-account-state';
 import {
   placesOptionState,
-  placesOptionStateLabel,
+  resolveRestaurantPlaceId,
   type PlacesOptionState,
+  type PlacesProfile,
   type PlacesSelectResponse,
 } from '@/lib/google-places';
 
@@ -44,16 +52,15 @@ export interface InitialGoogleData {
 }
 
 /**
- * `reviews` (default): Yorumlar → Google yorumları — the reply inbox is the
- * main view and the profile moves into its "Analiz" once replies are set up.
- * `profile`: Google İşletme Profili — "Google işletme sağlığı" first, then the
- * full profile (always shown in place) and the reply section; no review
- * source switch.
+ * One job per page:
+ * - `profile` — Google İşletme Profili: find the business on Google, its
+ *   rating, what its profile lacks, its health, goal and neighbours. Works
+ *   without a Google sign-in.
+ * - `reviews` (default) — Yorumlar → Google yorumları: the reviews. Connect the
+ *   Google account here and answer them; until then the rating and the few
+ *   sample reviews Google shares.
  */
 export type GooglePageVariant = 'reviews' | 'profile';
-
-/** Anchor of the profile section on the profile page (the health card links to its picker). */
-const PROFILE_ANCHOR_ID = 'google-profile';
 
 export interface GoogleReviewsClientProps {
   variant?: GooglePageVariant;
@@ -70,13 +77,6 @@ export interface GoogleReviewsClientProps {
   placesConfigured?: boolean;
   initialGoogle?: InitialGoogleData | null;
 }
-
-/** Badge tone of a business's Google state in the status line. */
-const STATE_BADGE: Record<PlacesOptionState, 'ok' | 'warn' | 'off'> = {
-  found: 'ok',
-  unmatched: 'warn',
-  'not-selected': 'off',
-};
 
 export function GoogleReviewsClient({
   variant = 'reviews',
@@ -120,15 +120,17 @@ export function GoogleReviewsClient({
     setFocusSearchFor((prev) => (prev && prev !== activeRestaurantId ? null : prev));
   }, [activeRestaurantId]);
 
-  // The reply region reports whether its first status request has settled and
-  // whether the reply feature is fully set up. Keyed by business so a stale
-  // report of the previous business never reaches the next one.
-  const [replyState, setReplyState] = useState<{ id: string | null; settled: boolean; active: boolean; offered: boolean }>({
-    id: null,
-    settled: false,
-    active: false,
-    offered: false,
+  // The account section reports whether its first status request has settled
+  // and where the account stands. Keyed by business so a stale report of the
+  // previous business never reaches the next one.
+  const [reply, setReply] = useState<GoogleReplyState & { id: string | null }>(() => {
+    const status = initialGoogle?.status as GoogleStatusView | null | undefined;
+    return status
+      ? { id: initialGoogle!.restaurantId, settled: true, account: googleAccountState(status) }
+      : { id: null, settled: false, account: null };
   });
+  // The listing's live details (reviews page: the sample reviews under the account card).
+  const [listing, setListing] = useState<{ id: string; profile: PlacesProfile | null } | null>(null);
 
   // The first run of the list effect below skips the request when the server
   // already sent the list.
@@ -192,11 +194,12 @@ export function GoogleReviewsClient({
     return base === 'found' && notFoundIds.has(r.id) ? 'unmatched' : base;
   };
   const matchedCount = restaurants.filter((r) => optionStateOf(r) === 'found').length;
-  // "X işletmeden …" asks the owner to pick Google profiles; when Google
-  // search is known to be off that is impossible, so the line keeps only the
-  // business name and its state.
-  const showMatchSummary = placesConfigured !== false;
-  const activeState = activeRestaurant ? optionStateOf(activeRestaurant) : null;
+  // The next business without a Google listing, after the one on screen.
+  const activeIndex = restaurants.findIndex((r) => r.id === activeRestaurantId);
+  const nextUnmatched =
+    [...restaurants.slice(activeIndex + 1), ...restaurants.slice(0, Math.max(0, activeIndex))].find(
+      (r) => optionStateOf(r) !== 'found',
+    ) ?? null;
 
   const handleLinked = (restaurantId: string, result: PlacesSelectResponse) => {
     setRestaurants((prev) =>
@@ -228,30 +231,53 @@ export function GoogleReviewsClient({
     });
   };
 
-  const replySettled = Boolean(activeRestaurant && replyState.id === activeRestaurant.id && replyState.settled);
-  const inboxActive = replySettled && replyState.active;
-  // The profile page always shows the full profile in place: no compact
-  // strip, and no waiting for the reply status (the profile never moves).
-  const profileSection = activeRestaurant ? (
-    <PlacesProfileSection
-      key={`profile-${activeRestaurant.id}`}
-      restaurant={activeRestaurant}
-      restaurants={restaurants}
-      locale={locale}
-      oauthActive={isProfilePage ? false : inboxActive}
-      statusLoaded={isProfilePage ? true : replySettled}
-      canWrite={canWrite}
-      placesConfigured={placesConfigured}
-      onLinked={(result) => handleLinked(activeRestaurant.id, result)}
-      onProfileState={handleProfileState}
-      onSwitchBusiness={(id) => {
-        setFocusSearchFor(id);
-        selectRestaurant(id);
-      }}
-      focusSearch={focusSearchFor === activeRestaurant.id}
-      replyAnchorId={replyState.offered ? 'google-reply' : null}
-    />
-  ) : null;
+  const lang = isTr ? 'tr' : 'en';
+  const openBusiness = (id: string) => {
+    setFocusSearchFor(id);
+    selectRestaurant(id);
+  };
+  const serverStatus =
+    activeRestaurant && initialGoogle?.restaurantId === activeRestaurant.id
+      ? (initialGoogle.status as GoogleStatusView | null)
+      : null;
+
+  const replySettled = Boolean(activeRestaurant && reply.id === activeRestaurant.id && reply.settled);
+  const account = replySettled ? reply.account : null;
+  const matched = Boolean(activeRestaurant && optionStateOf(activeRestaurant) === 'found');
+  const profile = activeRestaurant && listing?.id === activeRestaurant.id ? listing.profile : null;
+  // First things first: without a listing the page only asks for it. The
+  // account card follows once it is picked, or right away when search is off
+  // or the owner has already signed in (choosing the location also sets it).
+  const findFirst =
+    !matched && placesConfigured !== false && account !== 'ready' && account !== 'pick_location';
+
+  const profileSection = (view: GooglePageVariant) =>
+    activeRestaurant ? (
+      <PlacesProfileSection
+        key={`profile-${activeRestaurant.id}`}
+        view={view}
+        restaurant={activeRestaurant}
+        restaurants={restaurants}
+        locale={locale}
+        canWrite={canWrite}
+        placesConfigured={placesConfigured}
+        onLinked={(result) => handleLinked(activeRestaurant.id, result)}
+        onProfileState={handleProfileState}
+        onSwitchBusiness={openBusiness}
+        focusSearch={focusSearchFor === activeRestaurant.id}
+        onProfile={(next) => setListing({ id: activeRestaurant.id, profile: next })}
+        accountRow={
+          view === 'profile' ? (
+            <GoogleAccountRow initialStatus={serverStatus} restaurantId={activeRestaurant.id} locale={lang} />
+          ) : undefined
+        }
+        below={
+          view === 'profile' ? (
+            <GoogleGoalCard restaurant={activeRestaurant} locale={lang} canWrite={canWrite !== false} />
+          ) : undefined
+        }
+      />
+    ) : null;
 
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
@@ -264,8 +290,8 @@ export function GoogleReviewsClient({
           title={isTr ? 'Google İşletme Profili' : 'Google Business Profile'}
           description={
             isTr
-              ? 'Google profilinizi, yorumlarınızı ve işletme sağlığınızı tek yerde görün.'
-              : 'See your Google profile, your reviews and your business health in one place.'
+              ? "İşletmeniz Google'da nasıl görünüyor, profilinizde ne eksik."
+              : 'How your business looks on Google, and what your profile is missing.'
           }
         />
       ) : (
@@ -276,8 +302,8 @@ export function GoogleReviewsClient({
             title={isTr ? 'Yorumlar' : 'Reviews'}
             description={
               isTr
-                ? 'Google puanınızı, yorumlarınızı ve profil eksiklerinizi tek yerde görün.'
-                : 'See your Google rating, reviews and profile gaps in one place.'
+                ? 'Google yorumlarınızı okuyun ve yanıtlayın.'
+                : 'Read and answer your Google reviews.'
             }
           />
           <ReviewSourceSwitch locale={isTr ? 'tr' : 'en'} active="google" restaurantId={activeRestaurantId} />
@@ -302,11 +328,7 @@ export function GoogleReviewsClient({
       ) : loadingInitial || (restaurants.length > 0 && (!selectionReady || !activeRestaurant)) ? (
         // Same flat skeleton as `loading.tsx` (identical geometry, no spinner):
         // the route fallback → client transition is not a second skeleton.
-        <GoogleReviewsBodySkeleton
-          withSwitcher={loadingInitial || restaurants.length > 1}
-          withSummary={showMatchSummary}
-          withHealth={isProfilePage}
-        />
+        isProfilePage ? <GoogleProfileBodySkeleton /> : <GoogleReviewsBodySkeleton />
       ) : restaurants.length === 0 ? (
         <EmptyState
           icon={<Building2 size={22} aria-hidden="true" />}
@@ -324,81 +346,67 @@ export function GoogleReviewsClient({
         />
       ) : (
         <>
-          {/* §49 — no page-level business picker: the shell's switcher
-              (sidebar / mobile top bar) picks the business. For owners with
-              several businesses one line says which business is on screen,
-              its Google state and how many are matched overall. */}
-          {restaurants.length > 1 && activeRestaurant && activeState && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-[1.5] text-pn-muted">
-              <span className="min-w-0 break-words font-medium text-pn-ink">{activeRestaurant.name}</span>
-              <Badge kind={STATE_BADGE[activeState]}>{placesOptionStateLabel(activeState, locale)}</Badge>
-              {showMatchSummary && (
-                <span className="w-full sm:w-auto">
-                  {formatBusinessSummary(matchedCount, restaurants.length, locale)}
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* The profile section is mounted ONLY once the active business is
-              resolved (never for a provisional one: each Details call is
-              billed) and is keyed by it. §54 — once the reply inbox is set up
-              the profile moves into the inbox's collapsible "Analiz" (mounted
-              only when opened), so the inbox is the main view. Until the reply
-              status settles a skeleton holds its place, so no billed call is
-              made for a profile that would move a moment later. */}
           {isProfilePage && activeRestaurant && (
             <>
-              <GoogleHealthCard
-                key={`health-${activeRestaurant.id}`}
-                restaurant={activeRestaurant}
-                locale={locale === 'en' ? 'en' : 'tr'}
-                pickerAnchorId={PROFILE_ANCHOR_ID}
-              />
-              <GoogleGoalCard
-                key={`goal-${activeRestaurant.id}`}
-                restaurant={activeRestaurant}
-                locale={locale === 'en' ? 'en' : 'tr'}
-                canWrite={canWrite !== false}
-              />
-              <div id={PROFILE_ANCHOR_ID} className="scroll-mt-24">
-                {profileSection}
-              </div>
-              {/* Same-kind places within 1.5 km (§66): button-only, live, never stored. */}
-              <GoogleCompetitorsCard
-                key={`competitors-${activeRestaurant.id}`}
-                restaurant={activeRestaurant}
-                locale={locale === 'en' ? 'en' : 'tr'}
-              />
+              {/* Owners with several businesses, only while one still has no
+                  Google listing (§49: the shell's switcher picks the business). */}
+              {placesConfigured !== false && matchedCount < restaurants.length && restaurants.length > 1 && (
+                <p className="flex flex-wrap items-center gap-x-3 text-[14px] text-pn-muted">
+                  {formatBusinessSummary(matchedCount, restaurants.length, locale)}
+                  {nextUnmatched && nextUnmatched.id !== activeRestaurant.id && (
+                    <button
+                      type="button"
+                      onClick={() => openBusiness(nextUnmatched.id)}
+                      className="inline-flex min-h-11 items-center font-medium text-pn-ink underline underline-offset-2"
+                    >
+                      {isTr ? `Sıradaki: ${nextUnmatched.name}` : `Next: ${nextUnmatched.name}`}
+                    </button>
+                  )}
+                </p>
+              )}
+              {profileSection('profile')}
+              {/* Until a listing is picked the page only asks for it. */}
+              {matched && (
+                <>
+                  <GoogleHealthCard key={`health-${activeRestaurant.id}`} restaurant={activeRestaurant} locale={lang} />
+                  {/* Same-kind places within 1.5 km (§66): button-only, live, never stored. */}
+                  <GoogleCompetitorsCard
+                    key={`competitors-${activeRestaurant.id}`}
+                    restaurant={activeRestaurant}
+                    locale={lang}
+                  />
+                </>
+              )}
             </>
           )}
-          {!isProfilePage && activeRestaurant && !replySettled && <PlacesProfileSkeleton />}
-          {!isProfilePage && activeRestaurant && replySettled && !inboxActive && profileSection}
 
-          {activeRestaurant && (
-            <GoogleReplySection
-              key={`reply-${activeRestaurant.id}`}
-              restaurantId={activeRestaurant.id}
-              restaurantName={activeRestaurant.name}
-              locale={locale}
-              canWrite={canWrite}
-              profileSlot={!isProfilePage && inboxActive ? profileSection : null}
-              returnPath={`/${locale}/dashboard/${isProfilePage ? 'google-profile' : 'google-reviews'}`}
-              showHealthCard={!isProfilePage}
-              initialData={
-                initialGoogle && initialGoogle.restaurantId === activeRestaurant.id ? initialGoogle : null
-              }
-              onReplyState={(id, state) => {
-                setReplyState((prev) =>
-                  prev.id === id &&
-                  prev.settled === state.settled &&
-                  prev.active === state.active &&
-                  prev.offered === state.offered
-                    ? prev
-                    : { id, settled: state.settled, active: state.active, offered: state.offered },
-                );
-              }}
-            />
+          {/* Reviews: the listing's rating until the inbox is open (it carries
+              its own summary), the account, then Google's few sample reviews.
+              Until the account state settles a skeleton holds the strip's
+              place, so no billed Places call is made for something the inbox
+              would replace a moment later. */}
+          {!isProfilePage && activeRestaurant && (
+            <>
+              {!replySettled ? <RatingStripSkeleton /> : account !== 'ready' && profileSection('reviews')}
+              <GoogleReplySection
+                key={`reply-${activeRestaurant.id}`}
+                restaurantId={activeRestaurant.id}
+                restaurantName={activeRestaurant.name}
+                placeId={resolveRestaurantPlaceId(activeRestaurant)}
+                locale={lang}
+                canWrite={canWrite}
+                hidden={replySettled && findFirst}
+                initialData={
+                  initialGoogle && initialGoogle.restaurantId === activeRestaurant.id ? initialGoogle : null
+                }
+                onReplyState={(id, next) =>
+                  setReply((prev) =>
+                    prev.id === id && prev.settled === next.settled && prev.account === next.account ? prev : { id, ...next },
+                  )
+                }
+              />
+              {replySettled && account !== 'ready' && profile && <SampleReviews profile={profile} locale={lang} />}
+            </>
           )}
         </>
       )}

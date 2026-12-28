@@ -48,6 +48,8 @@ const EMPTY: GooglePageData = {
 export async function loadGooglePageData(
   searchParams: Record<string, string | string[] | undefined>,
   logTag: string,
+  /** The reviews page also gets the first inbox page; the profile page only the account status. */
+  { withInbox }: { withInbox: boolean },
 ): Promise<GooglePageData> {
   const requestedId = typeof searchParams.restaurantId === 'string' ? searchParams.restaurantId : null;
 
@@ -92,7 +94,7 @@ export async function loadGooglePageData(
     const actor = actorFromUserPayload(tokenPayload);
     if (target && (await canAccessRestaurant(actor, target.id))) {
       const status = await loadGoogleBusinessStatus(actor, target.id);
-      const inbox = replyInboxReady(status)
+      const inbox = withInbox && replyInboxReady(status)
         ? await loadGoogleInboxPage(target.id, DEFAULT_INBOX_FILTER, { limit: 20 })
         : null;
       initialGoogle = { restaurantId: target.id, status, inbox };

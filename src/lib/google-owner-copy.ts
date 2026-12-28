@@ -160,7 +160,6 @@ const MESSAGES: Record<string, Copy> = {
   },
 
   // — Reply section status rows —
-  reply_badge_unavailable: { tr: 'Henüz açık değil', en: 'Not available yet' },
   reply_badge_coming_soon: { tr: 'Yakında', en: 'Coming soon' },
   reply_coming_soon: {
     tr: 'Google yorumları yakında. Google hesabı bağlama bu hesap için henüz açık değil; profil analiziniz bundan etkilenmez.',
@@ -174,10 +173,6 @@ const MESSAGES: Record<string, Copy> = {
     tr: 'Google bağlantınız koptu (erişim geri alınmış olabilir). Google hesabınızı yeniden bağlayın. Son alınan yorumlar görünmeye devam eder.',
     en: 'Your Google connection broke (access may have been revoked). Reconnect your Google account. The last fetched reviews stay visible.',
   },
-  reply_unavailable: {
-    tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Erişim açıldığında bu bölümden Google hesabınızı bağlayabileceksiniz; profil analiziniz bundan etkilenmez.',
-    en: "Google hasn't enabled review replies for Buaze yet. Once it does, you'll be able to connect your Google account from this section; your profile check isn't affected.",
-  },
   reply_plan_off: {
     tr: 'Yanıt özelliği bu işletmede kapalı.',
     en: "Replying is off for this business.",
@@ -186,10 +181,6 @@ const MESSAGES: Record<string, Copy> = {
   reply_feature_off: {
     tr: 'Bu özellik şu an kullanılamıyor.',
     en: "This feature isn't available right now.",
-  },
-  reply_connect_hint: {
-    tr: 'Google ile güvenli giriş yapacaksınız; bu sayfaya geri döneceksiniz.',
-    en: "You'll sign in securely with Google and come back to this page.",
   },
   reply_connected_not_provisioned: NOT_PROVISIONED,
   reply_busy: {

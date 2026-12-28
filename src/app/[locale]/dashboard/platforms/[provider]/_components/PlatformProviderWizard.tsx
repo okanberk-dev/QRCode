@@ -611,8 +611,7 @@ export default function PlatformProviderWizard({
           restaurant={selectedRestaurant}
           locale={locale}
           dirty={dirty}
-          returnTo={`/${locale}/dashboard/platforms/google?restaurantId=${selectedRestaurant.id}`}
-          profileHref={`/${locale}/dashboard/google-reviews?restaurantId=${encodeURIComponent(selectedRestaurant.id)}`}
+          profileHref={`/${locale}/dashboard/google-profile?restaurantId=${encodeURIComponent(selectedRestaurant.id)}`}
           onGoogleLinkSelected={(next) => {
             updateSelectedRestaurant({
               googlePlaceId: next.googlePlaceId,

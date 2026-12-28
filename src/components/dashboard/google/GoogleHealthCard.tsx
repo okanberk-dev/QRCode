@@ -17,7 +17,6 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowUpRight,
   Check,
   ExternalLink,
@@ -63,7 +62,7 @@ interface HealthResponse {
 
 type Phase =
   | { kind: 'loading' }
-  | { kind: 'unlinked'; notFound: boolean }
+  | { kind: 'unlinked' }
   | { kind: 'error' }
   | { kind: 'ready'; data: HealthResponse; places: PlacesHealthFacts | null };
 
@@ -83,10 +82,6 @@ const COPY = {
     recsEmpty: 'Şu an öne çıkan bir eksik yok. Profilinizi ve yorumlarınızı düzenli kontrol etmeye devam edin.',
     severity: { critical: 'Önemli', warn: 'Uyarı', tip: 'Öneri' } as Record<RecommendationSeverity, string>,
     newTab: '(yeni sekmede açılır)',
-    unlinkedTitle: 'Önce Google’daki işletmenizi seçin',
-    unlinkedBody: 'Sağlık puanı, Google profiliniz seçildikten sonra hesaplanır.',
-    notFoundBody: 'Kayıtlı Google profiliniz artık bulunamıyor. Aşağıdan işletmenizi yeniden seçin.',
-    pick: 'İşletmenizi seçin',
     error: 'Sağlık puanı şu an hesaplanamadı.',
     retry: 'Tekrar dene',
     aiTitle: 'AI analizi',
@@ -121,10 +116,6 @@ const COPY = {
     recsEmpty: 'Nothing stands out right now. Keep checking your profile and reviews regularly.',
     severity: { critical: 'Important', warn: 'Warning', tip: 'Tip' } as Record<RecommendationSeverity, string>,
     newTab: '(opens in a new tab)',
-    unlinkedTitle: 'Pick your business on Google first',
-    unlinkedBody: 'The health score is calculated once your Google profile is selected.',
-    notFoundBody: "Your saved Google profile can't be found anymore. Pick your business again below.",
-    pick: 'Pick your business',
     error: "The health score couldn't be calculated right now.",
     retry: 'Try again',
     aiTitle: 'AI analysis',
@@ -308,11 +299,9 @@ function AnalysisBlock({
 export interface GoogleHealthCardProps {
   restaurant: PlacesPickerRestaurant;
   locale: UiLocale;
-  /** Anchor of the profile section below (the picker lives there). */
-  pickerAnchorId: string;
 }
 
-export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleHealthCardProps) {
+export function GoogleHealthCard({ restaurant, locale }: GoogleHealthCardProps) {
   const copy = COPY[locale === 'en' ? 'en' : 'tr'];
   const titleId = useId();
   const placeId = resolveRestaurantPlaceId(restaurant);
@@ -333,7 +322,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
     setAnalysis(null);
     setAiError(false);
     if (!placeId) {
-      setPhase({ kind: 'unlinked', notFound: false });
+      setPhase({ kind: 'unlinked' });
       return;
     }
     setPhase({ kind: 'loading' });
@@ -349,11 +338,11 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
       if (result.kind === 'response') {
         const response = result.response;
         if (response.state === 'not_found' || response.state === 'not_linked') {
-          setPhase({ kind: 'unlinked', notFound: response.state === 'not_found' });
+          setPhase({ kind: 'unlinked' });
           return;
         }
         // `unavailable` / `error`: the score is still calculated, without the
-        // profile pillar (the section below explains the Google problem).
+        // profile pillar (the section above explains the Google problem).
         if (response.state === 'ok' && response.profile) places = placesFactsFromProfile(response.profile);
       }
       const data = await postHealth(restaurant.id, locale, { places });
@@ -393,25 +382,8 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
     );
   }
 
-  if (phase.kind === 'unlinked') {
-    return (
-      <section aria-labelledby={titleId} className="bz-card space-y-4 p-5 sm:p-6">
-        <CardHeader titleId={titleId} copy={copy} />
-        <div className="flex flex-col gap-3 rounded-[16px] bg-pn-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[14px] font-medium text-pn-ink">{copy.unlinkedTitle}</p>
-            <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">
-              {phase.notFound ? copy.notFoundBody : copy.unlinkedBody}
-            </p>
-          </div>
-          <a href={`#${pickerAnchorId}`} className="bz-btn min-h-11 shrink-0 self-start bg-white sm:self-center">
-            {copy.pick}
-            <ArrowDown size={14} aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-    );
-  }
+  // No listing (or Google no longer knows it): the picker above asks for it.
+  if (phase.kind === 'unlinked') return null;
 
   if (phase.kind === 'error') {
     return (
