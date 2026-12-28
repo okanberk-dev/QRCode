@@ -144,8 +144,8 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
         title={isTr ? "Müşteri akışı" : "Customer flow"}
         description={
           isTr
-            ? "Düşük puan formunu dolduran müşteriden KVKK aydınlatma metni ve açık rıza onayı alınır. Her onay, metnin sürüm numarasıyla birlikte kaydedilir."
-            : "Customers who fill in the low-rating form accept the KVKK privacy notice and explicit consent. Each consent is recorded together with the document version."
+            ? "Size not yazan müşteriden KVKK aydınlatma metni ve açık rıza onayı alınır. Her onay, metnin sürüm numarasıyla birlikte kaydedilir."
+            : "Customers who write you a note accept the KVKK privacy notice and explicit consent. Each consent is recorded together with the document version."
         }
       >
         <ul className="space-y-2 text-[13px] leading-[1.6] text-pn-muted">

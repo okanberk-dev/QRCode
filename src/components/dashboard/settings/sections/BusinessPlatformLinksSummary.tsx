@@ -9,7 +9,7 @@ import { useFocusClearance } from '@/components/dashboard/platforms/useFocusClea
 import {
   computePlatformLinkStatuses,
   describeLinkSummary,
-  describeRouting,
+  describeReviewButton,
   sortPlatformLinkStatuses,
   summarizePlatformLinks,
   type LatestCheckLite,
@@ -27,7 +27,6 @@ const FOCUS_CLEARANCE =
 
 export type PlatformLinksSummaryRestaurant = PlatformLinkRow & {
   id: string;
-  redirectMinRating?: number | null;
 };
 
 interface BusinessPlatformLinksSummaryProps {
@@ -105,27 +104,27 @@ export function BusinessPlatformLinksSummary({
         ) : (
           <p className="text-[14px] leading-[1.6] text-pn-muted">
             {isTr
-              ? 'Yüksek puan veren müşterinin geçeceği bir yorum sayfası yok. Google ile başlayın.'
-              : 'There is no review page for customers with a high rating yet. Start with Google.'}
+              ? 'Müşterinin puan verdikten sonra açabileceği bir yorum sayfası yok. Google ile başlayın.'
+              : 'There is no review page for customers to open after rating yet. Start with Google.'}
           </p>
         )}
       </PlatformCard>
 
       <PlatformCard
         titleId="bpls-routing-title"
-        title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}
+        title={isTr ? 'Müşterinin gördüğü yorum düğmesi' : 'The review button customers see'}
         headingLevel={3}
         actions={
           <Link
             href={`${overviewHref}#yonlendirme`}
-            aria-label={isTr ? 'Müşteri yönlendirmesini değiştir' : 'Change customer routing'}
+            aria-label={isTr ? 'Yorum düğmesini değiştir' : 'Change the review button'}
             className={`bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center text-[14px] sm:w-auto ${FOCUS_RING}`}
           >
             {isTr ? 'Değiştir' : 'Change'}
           </Link>
         }
       >
-        <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(restaurant, checks, locale)}</p>
+        <p className="text-[14px] leading-[1.6] text-pn-muted">{describeReviewButton(restaurant, checks, locale)}</p>
       </PlatformCard>
     </div>
   );

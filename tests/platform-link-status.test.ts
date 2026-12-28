@@ -8,7 +8,7 @@ import {
   describePlatformLinkStatus,
   formatRelativeTime,
   isPlatformLinkVisible,
-  describeRouting,
+  describeReviewButton,
   sortPlatformLinkStatuses,
   summarizePlatformLinks,
   type LatestCheckLite,
@@ -318,22 +318,22 @@ test('platform-link-status: the summary sentence says only what applies', () => 
   assert.equal(describeLinkSummary(sum(0, 2, 1), 'en'), '2 platforms connected, all links need fixing. 1 platform switched off.');
 });
 
-test('platform-link-status: the routing rule in words', () => {
+test('platform-link-status: which page the review button opens, in words', () => {
   assert.equal(
-    describeRouting(row({ googleReviewUrl: GOOGLE_URL }), {}, 'tr'),
-    'Yorum sayfası yalnız 5 yıldız verene açılır. Hangi platformun açılacağı otomatik seçilir.',
+    describeReviewButton(row({ googleReviewUrl: GOOGLE_URL }), {}, 'tr'),
+    'Yorum düğmesinin hangi platformu açacağı otomatik seçilir.',
   );
   assert.equal(
-    describeRouting({ ...row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), redirectMinRating: 4 }, {}, 'tr'),
-    'Yorum sayfası 4 ve 5 yıldız verene açılır. Önce Google açılır.',
+    describeReviewButton(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), {}, 'tr'),
+    'Her müşteri, puan verdikten sonra Google yorum düğmesini görür.',
   );
   assert.equal(
-    describeRouting({ ...row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), redirectMinRating: 4 }, {}, 'en'),
-    'The review page opens after 4 or 5 stars. Google opens first.',
+    describeReviewButton(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), {}, 'en'),
+    'After rating, every customer sees the Google review button.',
   );
   // Default whose link is gone: the resolver skips it.
   assert.match(
-    describeRouting(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'yemeksepeti' }), {}, 'tr'),
+    describeReviewButton(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'yemeksepeti' }), {}, 'tr'),
     /Seçtiğiniz Yemeksepeti şu an kullanılamıyor/,
   );
 });

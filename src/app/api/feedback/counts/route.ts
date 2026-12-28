@@ -5,7 +5,7 @@ import { getScopedRestaurantIds } from '@/lib/panel-access';
 import { normalizeRestaurantParam } from '@/lib/active-business';
 import { NextRequest, NextResponse } from 'next/server';
 import { withServerTiming } from '@/lib/server-timing';
-import { NEEDS_REPLY } from '@/lib/feedback-metrics';
+import { NEEDS_REPLY, OPENED_REVIEW_PAGE } from '@/lib/feedback-metrics';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +71,7 @@ async function handleGET(req: NextRequest) {
       // one page, where the loaded rows cannot count them.
       prisma.feedback.count({ where: { ...baseWhere, isRead: false } }),
       prisma.feedback.count({ where: { ...baseWhere, isPending: true } }),
-      prisma.feedback.count({ where: { ...scopeWhere, redirected: true } }),
+      prisma.feedback.count({ where: { ...scopeWhere, ...OPENED_REVIEW_PAGE } }),
     ]);
 
     // Replied count joins the FeedbackReply table which may not exist on

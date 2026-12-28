@@ -46,8 +46,8 @@ export const MODULE_ADDON_COPY: Record<PlanModuleKey, { name: Record<Locale, str
   externalPlatforms: {
     name: { tr: 'Google dışı yorum platformları', en: 'Review platforms other than Google' },
     body: {
-      tr: 'Müşterilerinizi Google dışında Yemeksepeti, Tripadvisor ya da Booking.com gibi platformlardaki yorum sayfanıza da yönlendirirsiniz.',
-      en: 'Send customers to your review page on platforms other than Google, such as Tripadvisor or Booking.com.',
+      tr: 'Müşterileriniz Google dışında Yemeksepeti, Tripadvisor ya da Booking.com gibi platformlardaki yorum sayfanızı da açabilir.',
+      en: 'Customers can also open your review page on platforms other than Google, such as Tripadvisor or Booking.com.',
     },
   },
   attendance: {

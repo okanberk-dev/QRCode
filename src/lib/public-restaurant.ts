@@ -26,9 +26,6 @@ const PUBLIC_RESTAURANT_SELECT = {
   // filtresi buna bakar). Public surface bunu görmediği için elle
   // kaydedilen Google linki yönlendirmede sessizce yok sayılıyordu.
   googleReviewUrl: true,
-  // Owner'ın seçtiği "herkese açık platforma yönlendirme" eşiği
-  // (4 | 5, default 5). Public akış bunu okumazsa eşik hep 5 sanılır.
-  redirectMinRating: true,
   getirYemekUrl: true,
   yemekSepetiUrl: true,
   trendyolYemekUrl: true,
@@ -59,8 +56,7 @@ const PUBLIC_RESTAURANT_SELECT = {
   externalPlatformsEnabled: true,
   primaryColor: true,
   isActive: true,
-  // `defaultRedirectPlatform` powers the public review surface's
-  // auto-redirect behaviour for high ratings — public-safe.
+  // Which platform the review button of /r/[slug] opens — public-safe.
   defaultRedirectPlatform: true,
   // Stage 57 §38.138 — public review surface "Menüye geri dön" CTA
   // (thanks screen bottom action grid). `menuEnabled` admin master

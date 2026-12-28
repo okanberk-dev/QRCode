@@ -4,8 +4,8 @@
  * Recharts body of VolumeChart, loaded on demand (next/dynamic) so the
  * chart library is not in the page's first JS (CLAUDE.md §56, §58).
  *
- * docs/design/DASHBOARD_DESIGN.md §5.9: thin round bars, redirects lime and
- * feedback black, in the colours the legend shows. Pointing at a day keeps
+ * docs/design/DASHBOARD_DESIGN.md §5.9: thin round bars, notes black, opened
+ * review pages lime and ratings alone grey, in the colours the legend shows. Pointing at a day keeps
  * that day in colour and fades the others; hairline grid, 12px grey
  * axis labels, a black tooltip with a coloured dot per series.
  */
@@ -13,10 +13,10 @@ import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis } from 'recharts';
 import type { VolumePoint } from '@/lib/volume-series';
 import { formatQrRating } from '@/lib/qr-performance';
-import { VOLUME_SERIES_COLOR } from './volume-colors';
+import { VOLUME_SERIES, VOLUME_SERIES_COLOR, VOLUME_SERIES_LABEL } from './volume-colors';
 
 /** Same hues, faded: the days that are not under the pointer. */
-const FADED = { feedback: '#C4C4C8', redirects: '#E3F4A6' } as const;
+const FADED = { feedback: '#C4C4C8', redirects: '#E3F4A6', ratingOnly: '#E4E4E7' } as const;
 
 interface TipProps {
   active?: boolean;
@@ -35,20 +35,20 @@ function VolumeTooltip({ active, payload, isTr }: TipProps) {
           <span className="pn-chart-tip-muted">{isTr ? 'Puan' : 'Ratings'}</span>
           <span className="font-medium tabular-nums">{p.total}</span>
         </div>
-        <div className="flex justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="pn-legend-dot" style={{ background: VOLUME_SERIES_COLOR.redirects }} />
-            {isTr ? 'Platforma yönlendirme' : 'Sent to a platform'}
-          </span>
-          <span className="tabular-nums">{p.redirects}</span>
-        </div>
-        <div className="flex justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="pn-legend-dot bg-white" />
-            {isTr ? 'Geri bildirim' : 'Feedback'}
-          </span>
-          <span className="tabular-nums">{p.feedback}</span>
-        </div>
+        {VOLUME_SERIES.filter((key) => key !== 'ratingOnly' || p.ratingOnly > 0).map((key) => (
+          <div key={key} className="flex justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              {/* The tooltip is black: the black series gets a white dot. */}
+              <span
+                aria-hidden="true"
+                className="pn-legend-dot"
+                style={{ background: key === 'feedback' ? '#FFFFFF' : VOLUME_SERIES_COLOR[key] }}
+              />
+              {isTr ? VOLUME_SERIES_LABEL[key].tr : VOLUME_SERIES_LABEL[key].en}
+            </span>
+            <span className="tabular-nums">{p[key]}</span>
+          </div>
+        ))}
         {p.avgRating !== null && (
           <div className="mt-0.5 flex justify-between gap-4 border-t border-white/15 pt-1.5">
             <span className="pn-chart-tip-muted">{isTr ? 'Ortalama puan' : 'Average rating'}</span>
@@ -133,16 +133,13 @@ export default function VolumeChartCanvas({
           <VolumeTooltip active={active} payload={payload as unknown as TipProps['payload']} isTr={isTr} />
         )}
       />
-      <Bar dataKey="feedback" stackId="v" barSize={barSize} radius={[999, 999, 999, 999]} isAnimationActive={false}>
-        {points.map((p, i) => (
-          <Cell key={`f-${p.isoDate}`} fill={hoverIndex === null || i === hoverIndex ? VOLUME_SERIES_COLOR.feedback : FADED.feedback} />
-        ))}
-      </Bar>
-      <Bar dataKey="redirects" stackId="v" barSize={barSize} radius={[999, 999, 999, 999]} isAnimationActive={false}>
-        {points.map((p, i) => (
-          <Cell key={`r-${p.isoDate}`} fill={hoverIndex === null || i === hoverIndex ? VOLUME_SERIES_COLOR.redirects : FADED.redirects} />
-        ))}
-      </Bar>
+      {VOLUME_SERIES.map((key) => (
+        <Bar key={key} dataKey={key} stackId="v" barSize={barSize} radius={[999, 999, 999, 999]} isAnimationActive={false}>
+          {points.map((p, i) => (
+            <Cell key={`${key}-${p.isoDate}`} fill={hoverIndex === null || i === hoverIndex ? VOLUME_SERIES_COLOR[key] : FADED[key]} />
+          ))}
+        </Bar>
+      ))}
     </BarChart>
   );
 }

@@ -4,6 +4,7 @@
  * worked out from the rating rows the page already reads for the chart — no
  * extra query. Pure, tested in tests/home-overview.test.ts.
  */
+import { openedReviewPage } from './feedback-metrics';
 import { normalizeQrLabel } from './qr-performance';
 
 /** Period of the owner home (`?scope=`). Rolling windows, except the year. */
@@ -35,19 +36,21 @@ export interface HomeRatingRow {
   tableNumber: string | null;
 }
 
-/** How many ratings, their average and how many went on to a review page. */
+/** How many ratings, their average, how many opened a review page and how many left a note. */
 export function periodTotals(rows: HomeRatingRow[]): { ratings: number; average: number | null; redirects: number; feedback: number } {
   let sum = 0;
   let scored = 0;
   let redirects = 0;
+  let feedback = 0;
   for (const r of rows) {
     if (r.rating && r.rating >= 1) {
       sum += r.rating;
       scored += 1;
     }
-    if (r.redirected) redirects += 1;
+    if (openedReviewPage(r)) redirects += 1;
+    if (!r.redirected) feedback += 1;
   }
-  return { ratings: rows.length, average: scored > 0 ? sum / scored : null, redirects, feedback: rows.length - redirects };
+  return { ratings: rows.length, average: scored > 0 ? sum / scored : null, redirects, feedback };
 }
 
 export interface StarBucket {
@@ -106,15 +109,15 @@ export interface PlatformOpen {
   share: number;
 }
 
-/** Review pages opened after a high rating, most opened first. */
+/** Review pages opened after rating, most opened first. */
 export function platformOpens(rows: HomeRatingRow[]): { total: number; items: PlatformOpen[] } {
   const map = new Map<string, number>();
   let total = 0;
   for (const r of rows) {
-    if (!r.redirected) continue;
+    if (!openedReviewPage(r)) continue;
     total += 1;
     const key = (r.platform ?? '').trim().toLowerCase();
-    if (key) map.set(key, (map.get(key) ?? 0) + 1);
+    map.set(key, (map.get(key) ?? 0) + 1);
   }
   const items = [...map.entries()]
     .map(([platform, count]) => ({ platform, count, share: pct(count, total) }))

@@ -331,35 +331,35 @@ export function describePlatformLinkStatus(
 }
 
 /**
- * The routing rule in one or two sentences: which rating opens the review
- * page, and which platform. A chosen default whose link is missing, off or
- * locked is skipped by the public resolver, so it says that.
+ * Which platform the review button on the customer's screen opens, in one
+ * sentence. A chosen default whose link is missing, off or locked is skipped
+ * by the public resolver, so it says that.
  */
-export function describeRouting(
-  row: PlatformLinkRow & { redirectMinRating?: number | null },
+export function describeReviewButton(
+  row: PlatformLinkRow,
   checks: Record<string, LatestCheckLite> | null | undefined,
   locale: 'tr' | 'en',
 ): string {
   const isTr = locale === 'tr';
-  const both = row.redirectMinRating === 4;
-  const who = isTr
-    ? `Yorum sayfası ${both ? '4 ve 5' : 'yalnız 5'} yıldız verene açılır.`
-    : `The review page opens after ${both ? '4 or 5' : '5'} stars.`;
   const provider = row.defaultRedirectPlatform ?? null;
   if (!provider) {
-    return `${who} ${isTr ? 'Hangi platformun açılacağı otomatik seçilir.' : 'The platform is chosen automatically.'}`;
+    return isTr
+      ? 'Yorum düğmesinin hangi platformu açacağı otomatik seçilir.'
+      : 'The platform the review button opens is chosen automatically.';
   }
   const status = computePlatformLinkStatuses(row, checks, { categories: ['review'] }).find(
     (item) => item.platform.provider === provider,
   );
   const name = status?.platform.name ?? provider;
   const usable = status?.state === 'connected' || status?.state === 'issue';
-  if (usable) return `${who} ${isTr ? `Önce ${name} açılır.` : `${name} opens first.`}`;
-  return `${who} ${
-    isTr
-      ? `Seçtiğiniz ${name} şu an kullanılamıyor; sıradaki bağlı platform açılır.`
-      : `Your choice, ${name}, cannot be used right now; the next connected platform opens.`
-  }`;
+  if (usable) {
+    return isTr
+      ? `Her müşteri, puan verdikten sonra ${name} yorum düğmesini görür.`
+      : `After rating, every customer sees the ${name} review button.`;
+  }
+  return isTr
+    ? `Seçtiğiniz ${name} şu an kullanılamıyor; yorum düğmesi sıradaki bağlı platformu açar.`
+    : `Your choice, ${name}, cannot be used right now; the review button opens the next connected platform.`;
 }
 
 /**

@@ -30,6 +30,7 @@ import { lastDaysWindow, yearToDateWindow } from '@/lib/period-window';
 import { buildVolumeSeries } from '@/lib/volume-series';
 import {
   NEEDS_REPLY,
+  OPENED_REVIEW_PAGE,
   describeChange,
   describeRatingChange,
   metricInfo,
@@ -255,6 +256,7 @@ async function renderDashboardPage({
     ratingCounts,
     prevAggregate,
     prevRedirects,
+    prevFeedback,
     homeStatsRows,
     periodRows,
     waitingRows,
@@ -292,7 +294,10 @@ async function renderDashboardPage({
       _count: { _all: true },
     }),
     prisma.feedback.count({
-      where: { restaurantId: restIdIn, redirected: true, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
+      where: { restaurantId: restIdIn, ...OPENED_REVIEW_PAGE, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
+    }),
+    prisma.feedback.count({
+      where: { restaurantId: restIdIn, redirected: false, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
     }),
     homeStatsQuery,
     // Every rating of the selected window: today's line, the average, the
@@ -458,12 +463,12 @@ async function renderDashboardPage({
           }>
         >(Prisma.sql`
           WITH f AS (
-            SELECT rating, redirected, created_at FROM feedback
+            SELECT rating, redirected AND platform IS NOT NULL AS opened, created_at FROM feedback
             WHERE restaurant_id = ${sinceBusinessId} AND rating BETWEEN 1 AND 5
           ), s AS (SELECT min(created_at) AS first_at FROM f)
           SELECT s.first_at,
             count(f.*)::int AS total,
-            count(f.*) FILTER (WHERE f.redirected)::int AS redirects,
+            count(f.*) FILTER (WHERE f.opened)::int AS redirects,
             avg(f.rating) FILTER (WHERE f.created_at < s.first_at + interval '30 days')::float AS first_avg,
             count(f.*) FILTER (WHERE f.created_at < s.first_at + interval '30 days')::int AS first_count,
             avg(f.rating) FILTER (WHERE f.created_at >= ${lastWindowStart})::float AS last_avg,
@@ -602,7 +607,6 @@ async function renderDashboardPage({
   const fmtRating = (n: number) => (isTr ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
   const scopeText = DASHBOARD_SCOPE_TEXT[scope];
   const prevRatings = prevAggregate._count._all;
-  const prevFeedback = prevRatings - prevRedirects;
   const ratingChange = describeRatingChange(totals.average, prevAggregate._avg.rating ?? null, isTr);
   const customerName = (name: string | null, consent: boolean | null) => {
     const [first, last] = consent === false ? [] : (name ?? '').trim().split(/\s+/);
@@ -723,7 +727,7 @@ async function renderDashboardPage({
                   },
                   {
                     key: 'redirects',
-                    label: isTr ? 'Yönlendirme' : 'Sent on',
+                    label: isTr ? 'Açılan sayfa' : 'Page opened',
                     info: metricInfo('redirects', isTr),
                     series: 'redirects',
                     value: fmtNum(totals.redirects),

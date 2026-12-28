@@ -55,13 +55,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'redirect-threshold',
         tr: {
           title: 'Yorum sayfalarını bağlayın',
-          body: 'Google, Yemeksepeti, Tripadvisor… hangilerini kullanıyorsanız ekleyin. Yüksek puan verene hangisinin açılacağını da burada seçersiniz.',
-          words: 'link bağlantı getir trendyol booking airbnb yönlendirme eşik yıldız',
+          body: 'Google, Yemeksepeti, Tripadvisor… hangilerini kullanıyorsanız ekleyin. Müşterinin gördüğü yorum düğmesinin hangisini açacağını da burada seçersiniz.',
+          words: 'link bağlantı getir trendyol booking airbnb yorum düğmesi yönlendirme',
         },
         en: {
           title: 'Connect your review pages',
-          body: 'Add the ones you use: Google, Yemeksepeti, Tripadvisor and more. Here you also choose which one opens after a high rating.',
-          words: 'link getir trendyol booking airbnb redirect threshold stars',
+          body: 'Add the ones you use: Google, Yemeksepeti, Tripadvisor and more. Here you also choose which one the review button opens.',
+          words: 'link getir trendyol booking airbnb review button redirect',
         },
       },
       {

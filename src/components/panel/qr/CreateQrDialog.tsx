@@ -221,11 +221,11 @@ export function CreateQrDialog({
       caption={
         opens
           ? tr
-            ? `Okutan müşteri puan verir. Yüksek puanda ${QR_PLATFORM_LABELS[opens]} yorum sayfası açılır.`
-            : `Customers who scan it give a rating. A high rating opens the ${QR_PLATFORM_LABELS[opens]} review page.`
+            ? `Okutan müşteri puan verir, sonra ${QR_PLATFORM_LABELS[opens]} yorum düğmesini ve size özel not alanını görür.`
+            : `Customers who scan it give a rating, then see the ${QR_PLATFORM_LABELS[opens]} review button and a private note to you.`
           : tr
-            ? 'Okutan müşteri puan verir. Yüksek puanda açılacak bir yorum sayfası henüz bağlı değil.'
-            : 'Customers who scan it give a rating. No review page is connected for high ratings yet.'
+            ? 'Okutan müşteri puan verir ve size not yazabilir. Bağlı bir yorum sayfası henüz yok.'
+            : 'Customers who scan it give a rating and can write to you. No review page is connected yet.'
       }
       tr={tr}
     />
@@ -422,7 +422,7 @@ export function CreateQrDialog({
           </Note>
 
           {providers.length > 1 && (
-            <Field label={tr ? 'Yüksek puanda açılacak yorum sayfası' : 'Review page a high rating opens'}>
+            <Field label={tr ? 'Yorum düğmesinin açacağı sayfa' : 'Page the review button opens'}>
               <PulseSelect
                 className="w-full"
                 value={pinned ?? ''}
@@ -445,7 +445,7 @@ export function CreateQrDialog({
           )}
           {business && providers.length === 0 && (
             <Note tone="warn">
-              {tr ? 'Yüksek puan veren müşteriye açılacak yorum sayfanız yok. ' : 'There is no review page to open after a high rating. '}
+              {tr ? 'Bağlı bir yorum sayfanız yok; müşteri yalnız size not yazabilir. ' : 'No review page is connected; customers can only write to you. '}
               <Link href={platformsHref(business.id)} className="font-medium text-pn-ink underline underline-offset-2">
                 {tr ? 'Google bağlantısını ekle' : 'Add your Google link'}
               </Link>

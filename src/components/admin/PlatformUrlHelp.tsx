@@ -21,7 +21,7 @@ const GUIDE: Record<HelpPlatform, { title: string; steps: string[]; hint?: strin
       'Sağ üstte "Paylaş" → "Kısa URL Kopyala"yı seçin.',
       'Linki bu alana yapıştırın (veya Place ID\'yi — ChIJ... ile başlar).',
     ],
-    hint: '4+ yıldız verenler otomatik olarak bu linke yönlendirilir.',
+    hint: 'Müşteri puan verdikten sonra yorum düğmesiyle bu linki açar.',
   },
   yemeksepeti: {
     title: 'Yemeksepeti Restoran Linki',
@@ -54,7 +54,7 @@ const GUIDE: Record<HelpPlatform, { title: string; steps: string[]; hint?: strin
       'Tarayıcının adres çubuğundaki tam URL\'yi kopyalayın.',
       'Bu alana yapıştırın. URL "tripadvisor.com/..." ile başlamalı.',
     ],
-    hint: 'Otel ve konaklama işletmelerinde 4+ yıldız verenler buraya yönlendirilebilir.',
+    hint: 'Otel ve konaklama işletmeleri için. Yorum düğmesi bu sayfayı açabilir.',
   },
   airbnb: {
     title: 'Airbnb İlan Linki',
@@ -72,7 +72,7 @@ const GUIDE: Record<HelpPlatform, { title: string; steps: string[]; hint?: strin
       'Tarayıcının adres çubuğundaki tam URL\'yi kopyalayın.',
       'Bu alana yapıştırın. URL "booking.com/hotel/..." ile başlamalı.',
     ],
-    hint: 'Otel ve konaklama işletmeleri için. 4+ yıldız verenler buraya yönlendirilebilir.',
+    hint: 'Otel ve konaklama işletmeleri için. Yorum düğmesi bu sayfayı açabilir.',
   },
   yandex: {
     title: 'Yandex Haritalar İşletme Linki',

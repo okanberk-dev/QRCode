@@ -23,7 +23,6 @@ import { Loader2, Plug, RefreshCw } from 'lucide-react';
 import { AlertBanner, EmptyState, PageHeader, Tabs } from '@/components/ui';
 import { PlatformsPortfolio } from '@/components/dashboard/platforms/PlatformsPortfolio';
 import DefaultRedirectPicker from '@/components/dashboard/DefaultRedirectPicker';
-import RedirectThresholdPicker from '@/components/dashboard/RedirectThresholdPicker';
 import { AddPlatformTiles } from '@/components/dashboard/platforms/AddPlatformTiles';
 import { ConnectedPlatformRow } from '@/components/dashboard/platforms/ConnectedPlatformRow';
 import { ContactChannels } from '@/components/dashboard/platforms/ContactChannels';
@@ -59,7 +58,6 @@ export type PlatformsRestaurant = {
   category: string;
   externalPlatformsEnabled: boolean;
   defaultRedirectPlatform: string | null;
-  redirectMinRating: number | null;
 } & Record<PlatformUrlField, string | null> &
   Record<PlatformEnabledField, boolean>;
 
@@ -299,8 +297,8 @@ export default function PlatformsClient({
       title={title}
       description={
         isTr
-          ? 'Yüksek puan veren müşterilerinizin geçtiği yorum sayfaları ve müşteri sayfanızdaki iletişim linkleri.'
-          : 'The review pages customers go on to after a high rating, and the contact links on your customer page.'
+          ? 'Müşterinizin puan verdikten sonra açabileceği yorum sayfaları ve müşteri sayfanızdaki iletişim linkleri.'
+          : 'The review pages your customer can open after rating, and the contact links on your customer page.'
       }
     />
   );
@@ -496,20 +494,16 @@ export default function PlatformsClient({
               <div id="yonlendirme" className="scroll-mt-24">
                 <PlatformCard
                   titleId="pl-routing-title"
-                  title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}
+                  title={isTr ? 'Müşterinin gördüğü yorum düğmesi' : 'The review button customers see'}
                 >
-                  <h3 id="pl-threshold-label" className="mb-2.5 text-[14px] font-medium text-pn-ink">
-                    {isTr ? 'Yorum sayfası kime açılsın?' : 'Who gets the review page?'}
-                  </h3>
-                  <RedirectThresholdPicker
-                    key={`threshold-${restaurant.id}`}
-                    restaurantId={restaurant.id}
-                    initialValue={restaurant.redirectMinRating}
-                    locale={locale}
-                    labelId="pl-threshold-label"
-                    onSaved={(next) => updateRow(restaurant.id, { redirectMinRating: next })}
-                  />
-                  <h3 id="pl-default-label" className="mb-2.5 mt-6 text-[14px] font-medium text-pn-ink">
+                  {/* Same screen at every rating (§51 D1): the owner picks the
+                      platform, never who sees it. */}
+                  <p className="text-[14px] leading-[1.6] text-pn-muted">
+                    {isTr
+                      ? 'Puanı ne olursa olsun her müşteri aynı ekranı görür: yorum düğmesi ve size özel not alanı.'
+                      : 'Every customer sees the same screen, whatever the rating: a review button and a private note to you.'}
+                  </p>
+                  <h3 id="pl-default-label" className="mb-2.5 mt-5 text-[14px] font-medium text-pn-ink">
                     {isTr ? 'Hangi platform açılsın?' : 'Which platform opens?'}
                   </h3>
                   <DefaultRedirectPicker

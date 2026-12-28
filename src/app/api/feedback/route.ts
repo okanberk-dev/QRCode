@@ -18,6 +18,7 @@ import { recordConsentBatch } from '@/lib/legal/consent';
 import { isSupportedLegalLocale, type LegalLocale } from '@/lib/legal/keys';
 import { isExternalReviewProvider } from '@/lib/restaurant-features';
 import { withServerTiming } from '@/lib/server-timing';
+import { FEEDBACK_RESUME_HEADER, issueFeedbackResumeKey, readFeedbackResumeKey } from '@/lib/feedback-resume';
 
 function parseAspectRating(value: unknown): number | null {
   const n = typeof value === 'number' ? value : Number(value);
@@ -57,30 +58,49 @@ export async function POST(req: NextRequest) {
     // pivot the rate-limit / DB-count key by stuffing extra hops into XFF.
     const ip = getClientIp(req.headers);
 
-    // Layered defense:
-    // 1) Upstash rate limit (fast, distributed) — short-circuits abuse
-    //    before we hit Postgres. 5 submissions / IP / minute.
-    const fastLimit = await rateLimit(`feedback:ip:${ip}`, 5, 60 * 1000);
-    if (!fastLimit.allowed) {
-      return ApiErrors.tooManyRequests(
-        'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.',
-        'RATE_LIMIT_EXCEEDED',
-        fastLimit.retryAfterSeconds || 60,
-      );
-    }
+    // The rating this visit already saved (§58): a note or an opened review
+    // page completes that row. The key is signed, so a request that carries
+    // one is limited per rating instead of per IP (a café's Wi-Fi is one IP).
+    const resumeId = readFeedbackResumeKey(req.headers.get(FEEDBACK_RESUME_HEADER));
+    const resumed = resumeId
+      ? await prisma.feedback.findUnique({ where: { id: resumeId }, select: { id: true, redirected: true, restaurantId: true } })
+      : null;
 
-    // 2) DB rate limit (final hard cap, persistent across instances even
-    //    when Upstash is misconfigured). 3 submissions / IP / 10 minutes.
-    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
-    const recentSubmissions = await prisma.feedback.count({
-      where: {
-        ipAddress: ip,
-        createdAt: { gte: tenMinutesAgo }
+    if (resumed) {
+      const visitLimit = await rateLimit(`feedback:resume:${resumed.id}`, 15, 10 * 60 * 1000);
+      if (!visitLimit.allowed) {
+        return ApiErrors.tooManyRequests(
+          'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.',
+          'RATE_LIMIT_EXCEEDED',
+          visitLimit.retryAfterSeconds || 60,
+        );
       }
-    });
+    } else {
+      // Layered defense:
+      // 1) Upstash rate limit (fast, distributed) — short-circuits abuse
+      //    before we hit Postgres. 5 submissions / IP / minute.
+      const fastLimit = await rateLimit(`feedback:ip:${ip}`, 5, 60 * 1000);
+      if (!fastLimit.allowed) {
+        return ApiErrors.tooManyRequests(
+          'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.',
+          'RATE_LIMIT_EXCEEDED',
+          fastLimit.retryAfterSeconds || 60,
+        );
+      }
 
-    if (recentSubmissions >= 3) {
-      return ApiErrors.tooManyRequests('Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.', 'RATE_LIMIT_EXCEEDED', 600);
+      // 2) DB rate limit (final hard cap, persistent across instances even
+      //    when Upstash is misconfigured). 3 submissions / IP / 10 minutes.
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const recentSubmissions = await prisma.feedback.count({
+        where: {
+          ipAddress: ip,
+          createdAt: { gte: tenMinutesAgo }
+        }
+      });
+
+      if (recentSubmissions >= 3) {
+        return ApiErrors.tooManyRequests('Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.', 'RATE_LIMIT_EXCEEDED', 600);
+      }
     }
 
     // Malformed JSON → 400, not 500 (audit §38.B). Dedicated catch so a bad
@@ -99,9 +119,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Feedback received' }, { status: 201 });
     }
 
-    const captcha = await verifyRecaptchaToken(req, body.recaptchaToken, 'feedback_submit');
-    if (!captcha.ok) {
-      return ApiErrors.badRequest(captcha.error, 'RECAPTCHA_FAILED');
+    // A rating without a note (§58). `platform` then says whether the customer
+    // opened that review page; the marker comment comes from cached clients.
+    const isRatingOnly = body.redirected === true || comment === SYSTEM_FEEDBACK.HIGH_RATING_REDIRECT;
+
+    // The first save was checked; "opened the page" on the same rating is not
+    // worth a second check.
+    if (!(resumed && isRatingOnly)) {
+      const captcha = await verifyRecaptchaToken(req, body.recaptchaToken, 'feedback_submit');
+      if (!captcha.ok) {
+        return ApiErrors.badRequest(captcha.error, 'RECAPTCHA_FAILED');
+      }
     }
 
     // Validate platform value if provided. Falsy / unknown → null so the
@@ -168,42 +196,58 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const isRedirect = body.redirected === true || comment === SYSTEM_FEEDBACK.HIGH_RATING_REDIRECT;
+    if (resumed && resumed.restaurantId !== restaurantId) {
+      return ApiErrors.badRequest('Geçersiz istek gövdesi', 'INVALID_BODY');
+    }
+    // The note is already in: a repeated request (lost answer, late "opened
+    // the page") changes nothing.
+    if (resumed && !resumed.redirected) {
+      return NextResponse.json({ success: true, id: resumed.id }, { status: 200 });
+    }
 
-    // Save to DB
-    const feedback = await prisma.feedback.create({
-      data: {
-        rating: Number(rating),
-        name: sanitizeText(name, 100),
-        email: sanitizeText(email, 100),
-        phone: sanitizeText(phone, 20),
-        // The /r page used to send a marker comment for high-rating
-        // redirects (cached clients still may): store the event as a
-        // textless rating instead (CLAUDE.md §58).
-        comment: isRedirect ? null : sanitizeText(comment, 2000),
-        redirected: isRedirect,
-        source: sanitizeText(source, 50),
-        branch: sanitizeText(branch, 50),
-        tableNumber: sanitizeText(tableNumber, 20),
-        ipAddress: ip,
-        userAgent: req.headers.get('user-agent'),
-        hasKvkkConsent: body.hasKvkkConsent ?? true,
-        hasMarketingConsent: body.hasMarketingConsent ?? false,
-        restaurantId,
-        platform: feedbackPlatform,
-        // Rich Feedback Additions — coerce safely; non-1..5 inputs become null.
-        foodRating: parseAspectRating(aspects?.food),
-        serviceRating: parseAspectRating(aspects?.service),
-        atmosphereRating: parseAspectRating(aspects?.atmosphere),
-        // §38.130 Stage 49 — public review surface tag chip picker.
-        // Whitelist-filtered ENUM key array. null dönerse field hiç set
-        // edilmez (default null kalır) — Prisma.DbNull / JsonNull ayrımı
-        // gereksiz (kolon zaten nullable).
-        ...(sanitizedAspectTags && {
-          aspectsJson: sanitizedAspectTags as Prisma.InputJsonValue,
-        }),
-      },
-    });
+    const data = {
+      rating: Number(rating),
+      name: isRatingOnly ? null : sanitizeText(name, 100),
+      email: isRatingOnly ? null : sanitizeText(email, 100),
+      phone: isRatingOnly ? null : sanitizeText(phone, 20),
+      comment: isRatingOnly ? null : sanitizeText(comment, 2000),
+      redirected: isRatingOnly,
+      source: sanitizeText(source, 50),
+      branch: sanitizeText(branch, 50),
+      tableNumber: sanitizeText(tableNumber, 20),
+      ipAddress: ip,
+      userAgent: req.headers.get('user-agent'),
+      // Consent belongs to the note form; a tap on a star gives none.
+      hasKvkkConsent: isRatingOnly ? false : (body.hasKvkkConsent ?? true),
+      hasMarketingConsent: isRatingOnly ? false : (body.hasMarketingConsent ?? false),
+      restaurantId,
+      platform: feedbackPlatform,
+      // Rich Feedback Additions — coerce safely; non-1..5 inputs become null.
+      foodRating: parseAspectRating(aspects?.food),
+      serviceRating: parseAspectRating(aspects?.service),
+      atmosphereRating: parseAspectRating(aspects?.atmosphere),
+      // §38.130 Stage 49 — public review surface tag chip picker.
+      // Whitelist-filtered ENUM key array. null dönerse field hiç set
+      // edilmez (default null kalır) — Prisma.DbNull / JsonNull ayrımı
+      // gereksiz (kolon zaten nullable).
+      ...(sanitizedAspectTags && {
+        aspectsJson: sanitizedAspectTags as Prisma.InputJsonValue,
+      }),
+    };
+
+    // Save to DB. `redirected: true` in the update: two requests of one visit
+    // cannot overwrite a note that got in first (P2025 → handled below).
+    let feedback;
+    try {
+      feedback = resumed
+        ? await prisma.feedback.update({ where: { id: resumed.id, redirected: true }, data })
+        : await prisma.feedback.create({ data });
+    } catch (err) {
+      if (resumed && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+        return NextResponse.json({ success: true, id: resumed.id }, { status: 200 });
+      }
+      throw err;
+    }
 
     // Owner dashboard live feed (CLAUDE.md §55): only the fields the feed
     // shows, delivered over /api/realtime/activity.
@@ -212,7 +256,8 @@ export async function POST(req: NextRequest) {
     // KVKK / marketing onay log — fire-and-forget. Hata feedback yazımını
     // bozmamalı (CLAUDE.md §32). Açıkça reddedilen marketing onay'ı da
     // granted=false ile yazılır → admin "kullanıcı reddetti" raporu çekebilir.
-    {
+    // A rating without a note showed no consent text, so it logs none.
+    if (!isRatingOnly) {
       const ua = req.headers.get('user-agent');
       const localeRaw = typeof body.locale === 'string' ? body.locale.toLowerCase() : 'tr';
       const consentLocale: LegalLocale = isSupportedLegalLocale(localeRaw) ? localeRaw : 'tr';
@@ -231,6 +276,13 @@ export async function POST(req: NextRequest) {
           userAgent: ua,
         },
         items,
+      );
+    }
+
+    if (isRatingOnly) {
+      return NextResponse.json(
+        { success: true, id: feedback.id, resumeKey: issueFeedbackResumeKey(feedback.id) },
+        { status: resumed ? 200 : 201 },
       );
     }
 
@@ -371,8 +423,8 @@ async function handleGET(req: NextRequest) {
   // → okundu. Geçersiz değer ignore (filter yok). Frontend mark-as-read
   // PATCH /api/feedback/[id] (CLAUDE.md §38.83 Stage 13) ile sync.
   const isReadParam = searchParams.get('isRead'); // 'true' | 'false'
-  // §58: high-rating redirects are events, not reviews. Default list hides
-  // them; ?kind=redirects shows only them, ?kind=all both.
+  // §58: a rating without a note is an event, not a review. The default list
+  // hides them; ?kind=redirects shows only them, ?kind=all both.
   const kindParam = searchParams.get('kind');
   const sortOrder: 'asc' | 'desc' = sortOrderParam === 'asc' ? 'asc' : 'desc';
 

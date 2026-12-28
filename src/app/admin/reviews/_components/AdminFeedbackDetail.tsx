@@ -353,13 +353,9 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Yanıt gerekmiyor.' : 'No reply needed.'}
                 </strong>
-                {active.platform
-                  ? isTr
-                    ? `Yüksek puanlı geri bildirim; müşteriye ${platformLabel(active.platform, isTr)} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.`
-                    : `High-rated feedback; the customer was shown the ${platformLabel(active.platform, isTr)} review page. You can still flag or assign it to follow up.`
-                  : isTr
-                    ? 'Yüksek puanlı bir QR geri bildirimi. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.'
-                    : 'This is high-rated QR feedback. You can still flag or assign it to follow up.'}
+                {isTr
+                  ? 'Müşteri 4 ya da 5 yıldız verdi. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.'
+                  : 'The customer gave 4 or 5 stars. You can still flag or assign it to follow up.'}
               </p>
             </div>
           ) : noReplyChannel ? (

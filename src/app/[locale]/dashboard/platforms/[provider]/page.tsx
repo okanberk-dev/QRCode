@@ -62,7 +62,6 @@ type RestaurantProviderRow = {
   googlePlaceId: string | null;
   externalPlatformsEnabled: boolean;
   defaultRedirectPlatform: string | null;
-  redirectMinRating: number | null;
   // Stage 97 — opt-in WhatsApp channel for low-rating customers on the
   // public review surface (CLAUDE.md §19.1). Owner toggles via the
   // wizard mounted on this page when `platform.slug === 'whatsapp'`.
@@ -131,7 +130,6 @@ export default async function PlatformProviderPage({ params, searchParams }: Pag
         googlePlaceId: true,
         externalPlatformsEnabled: true,
         defaultRedirectPlatform: true,
-        redirectMinRating: true,
         googleReviewUrl: true,
         yemekSepetiUrl: true,
         getirYemekUrl: true,

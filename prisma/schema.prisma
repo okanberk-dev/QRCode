@@ -289,9 +289,9 @@ model Restaurant {
   // query string. NULL → Google fallback (legacy default). Values mirror
   // Feedback.platform: google | yemeksepeti | getir | trendyol_go.
   defaultRedirectPlatform String?   @map("default_redirect_platform")
-  // Minimum yıldız — bu değer ve üstünü veren müşteriye herkese açık platform
-  // bağlantısı sunulur; altındakiler önce işletmeye özel forma düşer. Owner
-  // panelden 4 veya 5 seçebilir. Varsayılan 5 (yalnız 5 yıldız aktarılır).
+  // DEPRECATED (2026-12-28): the review page used to open only at this rating
+  // and above. Every rating now gets the same screen; nothing reads or writes
+  // this column, it stays so old data is not lost.
   redirectMinRating       Int       @default(5) @map("redirect_min_rating")
   notificationEmail       String?   @map("notification_email")
   primaryColor            String    @default("#1a73e8")
@@ -618,9 +618,10 @@ model Feedback {
   hasKvkkConsent      Boolean @default(true) @map("has_kvkk_consent")
   hasMarketingConsent Boolean @default(false) @map("has_marketing_consent")
   platform            String? @map("platform") // google | yemeksepeti | getir | trendyol_go
-  // High-rating redirect event (CLAUDE.md §58): the customer rated and was
-  // sent to the platform; no text. Not a review: kept out of the inbox, review
-  // counters and AI analysis, still counted as a rating.
+  // Rating without a note (CLAUDE.md §58; the name is older than the meaning).
+  // `platform` = the review page the customer opened, NULL = rated and left.
+  // Not a review: kept out of the inbox, review counters and AI analysis,
+  // still counted as a rating.
   redirected          Boolean @default(false) @map("redirected")
 
   // Rich Feedback Additions

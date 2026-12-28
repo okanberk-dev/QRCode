@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { NOTES_PRIVATE_SINCE } from '@/lib/feedback-metrics';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,8 +109,8 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
 
   // Puan özeti işletmenin TÜM QR puanlarından (yönlendirmeler dahil,
   // CLAUDE.md §58 "Puan"): yalnız yüksek puanları saymak seçici gösterim olur.
-  // Yorum listesi aynı kalır: müşterinin yazdığı 4-5 yıldızlı geri bildirimler;
-  // yönlendirme kayıtlarının metni yok (`redirected = true`).
+  // Yorum listesi yalnız NOTES_PRIVATE_SINCE'ten önce yazılan 4-5 yıldızlı
+  // notlar; sonrakiler müşteriye "yalnız işletme okur" denerek alındı.
   // Badge variant ihtiyaç duymadığı için recent listesini tamamen atlıyor.
   const recentTake = variant === 'badge' ? 0 : variant === 'spotlight' ? 1 : 3;
 
@@ -123,6 +124,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
       ? prisma.feedback.findMany({
           where: {
             restaurantId: restaurant.id,
+            createdAt: { lt: NOTES_PRIVATE_SINCE },
             rating: { gte: 4 },
             redirected: false,
             comment: { not: null },

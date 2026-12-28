@@ -29,8 +29,8 @@ export interface BufferActivityEventsInput {
 
 /**
  * Merge incoming events with existing buffer:
- *  - dedupe by `id` (existing wins — preserves stable react keys + scroll
- *    position in case of websocket replay)
+ *  - one line per `id`; a replay keeps the line as it is, a changed event
+ *    (the customer rated, then wrote a note) replaces it
  *  - sort by timestamp DESC (newest first)
  *  - slice top maxSize (oldest dropped)
  */
@@ -39,11 +39,16 @@ export function bufferActivityEvents({
   incoming,
   maxSize = 50,
 }: BufferActivityEventsInput): ActivityEvent[] {
-  const ids = new Set(existing.map((e) => e.id));
-  const newOnes = incoming.filter((e) => !ids.has(e.id));
-  if (newOnes.length === 0) return existing;
+  const known = new Map(existing.map((e) => [e.id, e]));
+  // The last one wins when the same event arrives twice in one flush.
+  const fresh = new Map(incoming.map((e) => [e.id, e]));
+  for (const [id, e] of fresh) {
+    const before = known.get(id);
+    if (before && before.action === e.action && before.target === e.target && before.actor === e.actor) fresh.delete(id);
+  }
+  if (fresh.size === 0) return existing;
 
-  const merged = [...newOnes, ...existing];
+  const merged = [...fresh.values(), ...existing.filter((e) => !fresh.has(e.id))];
   merged.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   return merged.slice(0, maxSize);
 }
@@ -63,7 +68,7 @@ export interface FeedbackInsertRow {
   created_at: string;
   restaurant_id: string | null;
   has_kvkk_consent: boolean | null;
-  /** §58 high-rating redirect event. */
+  /** §58 rating without a note. */
   redirected?: boolean | null;
 }
 

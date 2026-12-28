@@ -50,7 +50,7 @@ test('topPoints: most ratings first, label normalised, unlabelled kept as its ow
   assert.equal(topPoints([row({ tableNumber: '1' }), row({ tableNumber: '2' })], 1).length, 1);
 });
 
-test('platformOpens: only redirects, share of every opened page', () => {
+test('platformOpens: only opened pages, share of all of them', () => {
   const { total, items } = platformOpens([
     row({ redirected: true, platform: 'google' }),
     row({ redirected: true, platform: 'Google' }),
@@ -58,20 +58,21 @@ test('platformOpens: only redirects, share of every opened page', () => {
     row({ redirected: true, platform: null }),
     row({ redirected: false, platform: 'google' }),
   ]);
-  assert.equal(total, 4);
+  assert.equal(total, 3);
   assert.deepEqual(items, [
-    { platform: 'google', count: 2, share: 50 },
-    { platform: 'yemeksepeti', count: 1, share: 25 },
+    { platform: 'google', count: 2, share: 67 },
+    { platform: 'yemeksepeti', count: 1, share: 33 },
   ]);
 });
 
-test('periodTotals: average over real star ratings, redirects and private feedback add up', () => {
+test('periodTotals: average over real star ratings; a rating alone is neither a page nor a note', () => {
   const totals = periodTotals([
     row({ rating: 5, redirected: true, platform: 'google' }),
     row({ rating: 2 }),
     row({ rating: null }),
+    row({ rating: 2, redirected: true, platform: null }),
   ]);
-  assert.deepEqual(totals, { ratings: 3, average: 3.5, redirects: 1, feedback: 2 });
+  assert.deepEqual(totals, { ratings: 4, average: 3, redirects: 1, feedback: 2 });
   assert.deepEqual(periodTotals([]), { ratings: 0, average: null, redirects: 0, feedback: 0 });
 });
 

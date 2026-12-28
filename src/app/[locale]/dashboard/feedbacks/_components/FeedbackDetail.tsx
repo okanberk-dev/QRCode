@@ -276,8 +276,12 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
               </span>
               <p>
                 {isTr
-                  ? 'Bu bir yorum değil, yönlendirme kaydı: müşteri puan verdi ve platformun yorum sayfası açıldı. Yazdığı yorum (yazdıysa) o platformda görünür.'
-                  : 'This is a redirect record, not a review: the customer rated and the platform review page opened. Any review they wrote appears on that platform.'}
+                  ? active.platform
+                    ? 'Müşteri puan verdi ve yorum sayfanızı açtı, size not bırakmadı. Yorum yazdıysa o platformda görünür.'
+                    : 'Müşteri yalnızca puan verdi, size not bırakmadı.'
+                  : active.platform
+                    ? 'The customer rated and opened your review page without leaving you a note. If they wrote a review, it appears on that platform.'
+                    : 'The customer only rated and left no note.'}
               </p>
             </div>
           ) : (
@@ -446,13 +450,9 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Yanıt gerekmiyor.' : 'No reply needed.'}
                 </strong>
-                {active.platform
-                  ? isTr
-                    ? `Yüksek puanlı geri bildirim; müşteriye ${platformLabel(active.platform, isTr)} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilirsiniz.`
-                    : `High-rated feedback; the customer was shown the ${platformLabel(active.platform, isTr)} review page. You can still flag it to follow up.`
-                  : isTr
-                    ? 'Yüksek puanlı bir QR geri bildirimi. Takip etmek isterseniz işaretleyebilirsiniz.'
-                    : 'This is high-rated QR feedback. You can still flag it to follow up.'}
+                {isTr
+                  ? 'Müşteri 4 ya da 5 yıldız verdi. Takip etmek isterseniz işaretleyebilirsiniz.'
+                  : 'The customer gave 4 or 5 stars. You can still flag it to follow up.'}
               </p>
             </div>
           ) : noReplyChannel ? (

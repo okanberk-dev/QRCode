@@ -761,8 +761,8 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
             title={isTr ? 'Yorum linkleriniz' : 'Your review links'}
             description={
               isTr
-                ? 'Yüksek puan veren müşteriniz bu sayfalardan birine yönlenir. Hepsi isteğe bağlı, sonradan da ekleyebilirsiniz.'
-                : 'A customer who rates you highly is sent to one of these pages. All optional; you can add them later too.'
+                ? 'Müşteriniz puan verdikten sonra bu sayfalardan birinde yorum yazabilir. Hepsi isteğe bağlı, sonradan da ekleyebilirsiniz.'
+                : 'After rating, your customer can write a review on one of these pages. All optional; you can add them later too.'
             }
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

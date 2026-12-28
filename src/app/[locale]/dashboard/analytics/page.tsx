@@ -41,6 +41,7 @@ import {
   hasReplyChannel,
   metricInfo,
   metricLabel,
+  openedReviewPage,
   ratingTargetText,
 } from '@/lib/feedback-metrics';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
@@ -231,13 +232,13 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
     `/${locale}/dashboard/${path}${selectedRestaurantId ? `?restaurantId=${encodeURIComponent(selectedRestaurantId)}` : ''}`;
 
   // ---- Headline numbers (definitions: lib/feedback-metrics.ts, §58) ----
-  // Ratings = every QR rating (redirects included); feedback = private form.
+  // Ratings = every QR rating; feedback = the ones with a private note.
   const total = rows.length;
   const prevCounts = prevRatings.map((g) => ({ rating: g.rating ?? 0, count: g._count._all }));
   const prevTotal = prevCounts.reduce((n, g) => n + g.count, 0);
   const prevAverage = prevTotal > 0 ? prevCounts.reduce((s, g) => s + g.rating * g.count, 0) / prevTotal : null;
   const feedbackRows = rows.filter((f) => !f.redirected);
-  const redirects = total - feedbackRows.length;
+  const redirects = rows.filter(openedReviewPage).length;
   const average = total > 0 ? rows.reduce((s, f) => s + (f.rating ?? 0), 0) / total : 0;
   const dec = (v: number, digits: number) => v.toFixed(digits).replace('.', isTr ? ',' : '.');
   const happiness = calculateNPS(rows.map((f) => ({ rating: f.rating ?? 0 })));
@@ -282,8 +283,8 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
             ? 'Önceki dönemde puan yok'
             : 'No ratings in the period before',
       subtitle: isTr
-        ? `${fmt(redirects)} yönlendirme, ${fmt(feedbackRows.length)} geri bildirim`
-        : `${fmt(redirects)} redirects, ${fmt(feedbackRows.length)} feedback`,
+        ? `${fmt(feedbackRows.length)} not, ${fmt(redirects)} açılan yorum sayfası`
+        : `${fmt(feedbackRows.length)} notes, ${fmt(redirects)} review pages opened`,
     },
     {
       label: metricLabel('avgRating', isTr),

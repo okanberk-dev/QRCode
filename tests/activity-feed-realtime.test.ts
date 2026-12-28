@@ -55,16 +55,17 @@ describe('bufferActivityEvents', () => {
     );
   });
 
-  it('dedupes by id (existing wins)', () => {
+  it('a changed event replaces its line, a replay does not', () => {
     const existing = [makeEvent('a', '2026-05-01T10:00:00Z')];
+    // The customer rated ("a"), then wrote a note on the same rating.
     const incoming = [
-      { ...makeEvent('a', '2026-05-01T10:00:00Z'), actor: 'Different' },
+      { ...makeEvent('a', '2026-05-01T10:00:00Z'), action: 'wrote a note' },
       makeEvent('b', '2026-05-01T11:00:00Z'),
     ];
     const result = bufferActivityEvents({ existing, incoming });
-    assert.equal(result.length, 2);
-    const aEvent = result.find((e) => e.id === 'a');
-    assert.equal(aEvent?.actor, 'Test', 'existing instance preserved');
+    assert.deepEqual(result.map((e) => e.id), ['b', 'a']);
+    assert.equal(result[1].action, 'wrote a note');
+    assert.equal(bufferActivityEvents({ existing: result, incoming }), result);
   });
 
   it('caps total length at maxSize, dropping oldest', () => {
@@ -164,9 +165,9 @@ describe('feedbackInsertToActivity', () => {
     assert.equal(result?.sentiment, 'neu');
   });
 
-  it('redirect event reads "Google\'a yönlendirildi" (§58)', () => {
+  it('a rating without a note names the page it opened (§58)', () => {
     const result = feedbackInsertToActivity(makeRow({ platform: 'google', rating: 5, redirected: true }));
-    assert.equal(result?.action, "Google'a yönlendirildi");
+    assert.equal(result?.action, 'Google yorum sayfasını açtı');
   });
 
   it('handles null name + consent given → "İsimsiz" fallback (shortName)', () => {

@@ -355,8 +355,8 @@ export function GoogleBusinessIntegrationPanel({
               <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-pn-positive" aria-hidden="true" />
               <span>
                 {isTr
-                  ? "Google'daki işletmeniz seçili. Yüksek puan veren müşteriye onun yorum yazma sayfası açılır."
-                  : "Your business on Google is selected. After a high rating its review page opens for the customer."}
+                  ? "Google'daki işletmeniz seçili. Müşterinin gördüğü yorum düğmesi onun yorum yazma sayfasını açar."
+                  : "Your business on Google is selected. The review button customers see opens its review page."}
               </span>
             </p>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">

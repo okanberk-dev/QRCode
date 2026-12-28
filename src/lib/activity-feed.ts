@@ -44,7 +44,7 @@ export interface FeedbackInput {
   restaurant?: { name: string } | null;
   /** §38.32 — KVKK consent flag. false → name expose etmez, "Müşteri" fallback. */
   hasKvkkConsent?: boolean | null;
-  /** High-rating redirect event (§58): "Google'a yönlendirildi". */
+  /** Rating without a note (§58): "Google yorum sayfasını açtı". */
   redirected?: boolean;
   /** Private feedback text. The panel only: never sent over the live stream. */
   comment?: string | null;
@@ -233,7 +233,7 @@ export function buildActivityFeed({
       timestamp: f.createdAt,
       actor: consentGiven ? shortName(f.name, isTr) : c.customerFallback,
       action: f.redirected ? redirectBadgeLabel(f.platform, isTr) : c.feedbackAction,
-      // Stars only; the platform is in the action for redirects (§58).
+      // Stars only; the action names the review page that was opened (§58).
       target: f.rating && f.rating > 0 ? '★'.repeat(Math.round(f.rating)) : undefined,
       sentiment: ratingToSentiment(f.rating),
       href: `${dashboardPrefix}/feedbacks?id=${f.id}`,

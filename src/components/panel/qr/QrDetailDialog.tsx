@@ -104,11 +104,11 @@ export function QrDetailDialog({
           <p className="text-[14px] leading-[1.55] text-pn-muted">
             {platform
               ? tr
-                ? `Yüksek puanda ${platform} yorum sayfasını önerir.`
-                : `After a high rating it suggests the ${platform} review page.`
+                ? `Puandan sonra ${platform} yorum düğmesini gösterir.`
+                : `After rating it shows the ${platform} review button.`
               : tr
-                ? 'Yüksek puanda işletmenin varsayılan yorum sayfasını önerir.'
-                : "After a high rating it suggests the business's default review page."}
+                ? 'Puandan sonra işletmenin varsayılan yorum düğmesini gösterir.'
+                : "After rating it shows the business's default review button."}
           </p>
 
           <h3 className="mt-5 text-[13px] font-normal text-pn-muted">{tr ? `Son ${days} gün` : `Last ${days} days`}</h3>
