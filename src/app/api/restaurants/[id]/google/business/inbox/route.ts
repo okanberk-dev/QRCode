@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { gateGoogleReviewRoute } from '@/lib/google-review-route';
-import { buildInboxWhere, parseInboxFilter } from '@/lib/google-review-inbox';
-import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { parseInboxFilter } from '@/lib/google-review-inbox';
 import { MAX_BULK_ITEMS } from '@/lib/google-reply-jobs';
-import { loadGoogleInboxPage } from '@/lib/google-inbox-page';
+import { googleInboxWhere, loadGoogleInboxPage } from '@/lib/google-inbox-page';
 import { withServerTiming } from '@/lib/server-timing';
 
 export const dynamic = 'force-dynamic';
@@ -22,9 +21,9 @@ async function handleGET(req: NextRequest, { params }: { params: Promise<{ id: s
 
   const sp = req.nextUrl.searchParams;
   const filter = parseInboxFilter(sp);
-  const where = buildInboxWhere(id, filter, resolveDisplayTimeZone());
 
   if (sp.get('mode') === 'bulk-ids') {
+    const where = await googleInboxWhere(id, filter);
     const queued = await prisma.googleReplyJobItem.findMany({
       where: { status: { in: ['pending', 'sending'] }, job: { restaurantId: id } },
       select: { reviewId: true },

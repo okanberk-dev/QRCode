@@ -7,6 +7,7 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { buildInboxWhere, type InboxFilter } from '@/lib/google-review-inbox';
+import { searchGoogleReviewIds } from '@/lib/text-search';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 const ITEM_SELECT = {
@@ -31,12 +32,18 @@ const ITEM_SELECT = {
 
 export type GoogleInboxPage = Awaited<ReturnType<typeof loadGoogleInboxPage>>;
 
+/** The filter as a Prisma `where`; typed text is looked up first (src/lib/text-search.ts). */
+export async function googleInboxWhere(id: string, filter: InboxFilter): Promise<Prisma.GoogleReviewWhereInput> {
+  const textMatches = filter.q ? await searchGoogleReviewIds(id, filter.q) : null;
+  return buildInboxWhere(id, filter, resolveDisplayTimeZone(), textMatches);
+}
+
 export async function loadGoogleInboxPage(
   id: string,
   filter: InboxFilter,
   opts: { limit: number; cursor?: string | null },
 ) {
-  const where = buildInboxWhere(id, filter, resolveDisplayTimeZone());
+  const where = await googleInboxWhere(id, filter);
   const { limit } = opts;
   const cursor = opts.cursor ?? null;
 

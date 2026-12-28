@@ -11,6 +11,7 @@ import { useUrlFilter } from '@/hooks/useUrlFilter';
 import { InboxToolbar } from '@/components/dashboard/feedbacks/InboxToolbar';
 import { useInboxWheelForward } from '@/components/dashboard/feedbacks/inbox-wheel';
 import { needsReply } from '@/lib/feedback-metrics';
+import { foldedIncludes } from '@/lib/search-fold';
 import type { InboxTab } from '@/components/dashboard/feedbacks/InboxStatusTabs';
 
 import type {
@@ -69,21 +70,12 @@ function applyClientFilters(
   tab: AdminTab,
   search: string,
   keptInNewTab: ReadonlySet<string>,
-  isTr: boolean,
 ): FeedbackRow[] {
   let out = rows;
   if (tab === 'new') out = out.filter((r) => needsReply(r) || keptInNewTab.has(r.id));
   else if (tab === 'attention') out = out.filter((r) => r.rating <= 3);
   else if (tab === 'replied') out = out.filter((r) => r.isReplied);
-  const q = search.trim().toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US');
-  if (q) {
-    out = out.filter(
-      (r) =>
-        (r.customerName ?? '').toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US').includes(q) ||
-        (r.comment ?? '').toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US').includes(q),
-    );
-  }
-  return out;
+  return out.filter((r) => foldedIncludes([r.customerName, r.comment], search));
 }
 
 function AdminReviewsContent() {
@@ -296,7 +288,7 @@ function AdminReviewsContent() {
             // search) list. Below lg nothing is auto-selected; an explicitly
             // opened mobile detail keeps its id.
             if (isLgUp()) {
-              const visible = applyClientFilters(list, tabRef.current, searchRef.current, new Set(), isTr);
+              const visible = applyClientFilters(list, tabRef.current, searchRef.current, new Set());
               return visible[0]?.id ?? null;
             }
             return isMobileDetailViewRef.current ? curr : null;
@@ -369,8 +361,8 @@ function AdminReviewsContent() {
   // Filtered list (client-side: tab + search)
   // ============================================================
   const filtered = useMemo(
-    () => applyClientFilters(rows, tab, search, keptInNewTab, isTr),
-    [rows, tab, search, keptInNewTab, isTr],
+    () => applyClientFilters(rows, tab, search, keptInNewTab),
+    [rows, tab, search, keptInNewTab],
   );
 
   // `tab` and `search` filter purely client-side (they are absent from

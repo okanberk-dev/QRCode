@@ -7,45 +7,25 @@
  * No React here, so the helpers can be unit tested on their own.
  */
 
+import { foldForSearch, foldQuery } from '@/lib/search-fold';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export type SearchLocale = 'tr' | 'en';
 
 // ── Matching ───────────────────────────────────────────────────────────────
 
-/**
- * Folds one character for matching: Turkish lower case, accents removed,
- * dotless ı treated as i (so "isletme" finds "İşletme" and "ığdır" finds
- * "Iğdır").
- */
-function foldChar(ch: string): string {
-  return ch
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ı/g, 'i');
-}
-
 /** Folded text plus, for every folded char, the index of its source char. */
 function foldWithMap(text: string): { folded: string; map: number[] } {
   let folded = '';
   const map: number[] = [];
   for (let i = 0; i < text.length; i += 1) {
-    const f = foldChar(text[i]);
+    const f = foldForSearch(text[i]);
     for (let k = 0; k < f.length; k += 1) {
       folded += f[k];
       map.push(i);
     }
   }
   return { folded, map };
-}
-
-export function foldForSearch(text: string): string {
-  return foldWithMap(text).folded;
-}
-
-function foldQuery(query: string): string {
-  return foldForSearch(query.trim().replace(/\s+/g, ' '));
 }
 
 /** `[start, end)` of the first match in the original text, or null. */

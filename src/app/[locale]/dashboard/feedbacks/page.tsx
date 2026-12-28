@@ -3,6 +3,7 @@
 import { ReviewSourceSwitch } from '@/components/dashboard/feedbacks/ReviewSourceSwitch';
 import { useInboxWheelForward } from '@/components/dashboard/feedbacks/inbox-wheel';
 import { hasReplyChannel, needsReply } from '@/lib/feedback-metrics';
+import { foldedIncludes } from '@/lib/search-fold';
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, use, type ReactNode, useLayoutEffect } from 'react';
 import { replyErrorMessage } from '@/components/reply/reply-errors';
 import { useSearchParams, usePathname } from 'next/navigation';
@@ -181,15 +182,14 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   const lastOpenedIdRef = useRef<string | null>(null);
   const focusDetailOnOpenRef = useRef(false);
 
-  // Auto mark-read: one automatic attempt per id, so a failing PATCH (which
+  // Mark-read from a link: one attempt per id, so a failing PATCH (which
   // reverts isRead) cannot loop the effect.
   const autoReadTriedRef = useRef<Set<string>>(new Set());
 
   // Reviews read while the "Okunmamış" tab is open stay listed (now shown as
   // read) until the owner leaves the tab or the list reloads — the Gmail
   // pattern. Without it, opening an unread review made it vanish from under
-  // the cursor, and the desktop auto-selection on entering the tab silently
-  // consumed the first unread review (detail showed it, the list did not).
+  // the cursor.
   const [keptInUnreadTab, setKeptInUnreadTab] = useState<ReadonlySet<string>>(() => new Set());
 
   // §38.58 — "AI taslakları" (bulk_ai_reply): prepares drafts, sends nothing.
@@ -384,15 +384,10 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       rows = rows.filter((r) => r.hasPendingAiDraft === true);
     }
     if (searchTerm) {
-      const q = searchTerm.toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US');
-      rows = rows.filter(
-        (r) =>
-          (r.customerName ?? '').toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US').includes(q) ||
-          (r.comment ?? '').toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US').includes(q),
-      );
+      rows = rows.filter((r) => foldedIncludes([r.customerName, r.comment], searchTerm));
     }
     return rows;
-  }, [feedbacks, tab, searchTerm, isTr, keptInUnreadTab]);
+  }, [feedbacks, tab, searchTerm, keptInUnreadTab]);
 
   // Desktop: when the owner changes the tab or the search so the selected
   // review is no longer in the list, move the selection to the first visible
@@ -529,15 +524,17 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     });
   }, [focusId, loading, feedbacks, markFeedbackRead]);
 
-  // Auto mark-read only for a review that is actually on screen: desktop
-  // split view, or the mobile detail view (§0.4).
+  // Only a review the person opens becomes read (2026-12-28): a click, the
+  // arrow keys (onSelectFeedback), a notification (above) or a link to that
+  // review (`?id=`). The desktop view shows the first row of a list, a tab or
+  // a search by itself; that used to mark it read without anyone opening it.
   useEffect(() => {
-    if (loading || !activeId || !feedbacks.some((r) => r.id === activeId)) return;
+    if (loading || !idParam || activeId !== idParam || !feedbacks.some((r) => r.id === idParam)) return;
     if (!isDesktop && !isMobileDetailView) return;
-    if (autoReadTriedRef.current.has(activeId)) return;
-    autoReadTriedRef.current.add(activeId);
-    void markFeedbackRead(activeId);
-  }, [activeId, feedbacks, loading, markFeedbackRead, isDesktop, isMobileDetailView]);
+    if (autoReadTriedRef.current.has(idParam)) return;
+    autoReadTriedRef.current.add(idParam);
+    void markFeedbackRead(idParam);
+  }, [idParam, activeId, feedbacks, loading, markFeedbackRead, isDesktop, isMobileDetailView]);
 
   // The list row already says whether the selected review has replies
   // (`isReplied` from the replies join). Read through a ref so the thread

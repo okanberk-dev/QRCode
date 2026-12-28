@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useParams, useSearchParams, notFound } from 'next/navigation';
 import { Star, Check, Loader2, Copy, MessageCircle, Share2, Utensils, ExternalLink } from 'lucide-react';
-import { getTranslations, Locale, locales } from '@/lib/translations';
+import { getTranslations, Locale } from '@/lib/translations';
 import { randomId } from '@/lib/random-id';
 import { normalizeRedirectMinRating } from '@/lib/constants';
 import { buildGoogleReviewUrl } from '@/lib/google-review';
@@ -18,6 +18,7 @@ import {
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { PlatformChip, PLATFORMS } from '@/components/ui';
 import { initialOf } from '@/lib/initial';
+import { parseReviewLocale, submitErrorMessage } from './review-locale';
 
 // Yüksek puan akışında reCAPTCHA token'ı için üst sınır. Redirect timeout'u
 // 1500 ms; token bu süre içinde gelmezse feedback POST'u token'sız (backend
@@ -137,15 +138,21 @@ function ReviewContent() {
   const tableParam = searchParams.get('table') || '';
 
   const [locale, setLocale] = useState<Locale>('tr');
+  const hlParam = searchParams.get('hl');
   useEffect(() => {
-    const hl = searchParams.get('hl') as Locale;
-    if (hl && locales.includes(hl)) {
-      setLocale(hl);
-      return;
-    }
-    const browserLang = navigator.language.split('-')[0] as Locale;
-    if (locales.includes(browserLang)) setLocale(browserLang);
-  }, [searchParams]);
+    const next = parseReviewLocale(hlParam) ?? parseReviewLocale(navigator.language);
+    if (next) setLocale(next);
+  }, [hlParam]);
+
+  // The TR / EN buttons. The choice also goes into the address (`?hl=`), so
+  // it survives a reload; rating, text and step stay as they are.
+  const chooseLocale = (next: Locale) => {
+    setLocale(next);
+    setError('');
+    const url = new URL(window.location.href);
+    url.searchParams.set('hl', next);
+    window.history.replaceState(null, '', url);
+  };
 
   // The /r root layout serves lang="tr"; this page picks its language on the
   // client, so keep <html lang> in step (screen readers, CSS uppercase).
@@ -467,7 +474,9 @@ function ReviewContent() {
   // sınırlı. Fallback: link clipboard'a kopyalanır + alert göster.
   const shareReview = async () => {
     if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}/${locale}/r/${slug}`;
+    // `/r` has no language prefix (`/tr/r/…` is a 404). The link carries no
+    // `?hl=` either: whoever opens it sees their own language.
+    const url = `${window.location.origin}/r/${slug}`;
     const title = restaurant?.name
       ? `${restaurant.name} · ${locale === 'tr' ? 'Görüşünü paylaş' : 'Share your review'}`
       : 'Buaze';
@@ -535,9 +544,9 @@ function ReviewContent() {
           locale,
         }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setError(result.error || t('feedback_error_comment'));
+        setError(submitErrorMessage(result?.code, locale));
         setSubmitting(false);
         return;
       }
@@ -572,7 +581,13 @@ function ReviewContent() {
         />
       )}
 
-      <ReviewHeader initial={initial} name={restaurant.name} meta={headerMeta} />
+      <ReviewHeader
+        initial={initial}
+        name={restaurant.name}
+        meta={headerMeta}
+        locale={locale}
+        onLocaleChange={chooseLocale}
+      />
 
       <ReviewSheet>
         {/* Owner's "temporarily closed" switch (business settings → Çalışma
@@ -1221,10 +1236,14 @@ function ReviewHeader({
   initial,
   name,
   meta,
+  locale,
+  onLocaleChange,
 }: {
   initial: string;
   name: string;
   meta: string;
+  locale: Locale;
+  onLocaleChange: (next: Locale) => void;
 }) {
   return (
     <header
@@ -1244,14 +1263,54 @@ function ReviewHeader({
           </h1>
           <p className="mt-1 truncate text-[13px] leading-tight text-white/80">{meta}</p>
         </div>
-        <span
-          className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-medium text-white"
-          aria-hidden
-        >
-          TR · EN
-        </span>
+        <LanguageSwitch locale={locale} onChange={onLocaleChange} />
       </div>
     </header>
+  );
+}
+
+const LANGUAGES: { locale: Locale; short: string; name: string }[] = [
+  { locale: 'tr', short: 'TR', name: 'Türkçe' },
+  { locale: 'en', short: 'EN', name: 'English' },
+];
+
+function LanguageSwitch({
+  locale,
+  onChange,
+}: {
+  locale: Locale;
+  onChange: (next: Locale) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={locale === 'tr' ? 'Dil' : 'Language'}
+      className="-mr-1.5 flex shrink-0 items-center"
+    >
+      {LANGUAGES.map((option) => {
+        const active = option.locale === locale;
+        return (
+          // 44 px tap target around a smaller visible pill.
+          <button
+            key={option.locale}
+            type="button"
+            lang={option.locale}
+            aria-label={option.name}
+            aria-pressed={active}
+            onClick={() => onChange(option.locale)}
+            className="group flex h-11 min-w-[44px] items-center justify-center focus:outline-none"
+          >
+            <span
+              className={`rounded-full px-3 py-1.5 text-[13px] font-semibold leading-none transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#111110] ${
+                active ? 'bg-white text-[#111110]' : 'text-white/80 group-hover:bg-white/15 group-hover:text-white'
+              }`}
+            >
+              {option.short}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -1384,7 +1443,7 @@ function RedirectingOverlay({
         </div>
         <div className="mt-2.5 flex items-center justify-between text-[12px] text-white/80">
           <span>{locale === 'tr' ? 'Hazırlanıyor' : 'Preparing'}</span>
-          <span className="tabular-nums">1.5sn</span>
+          <span className="tabular-nums">{locale === 'tr' ? '1,5 sn' : '1.5 s'}</span>
         </div>
       </div>
 

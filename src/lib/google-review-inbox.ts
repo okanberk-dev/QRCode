@@ -86,6 +86,8 @@ export function buildInboxWhere(
   restaurantId: string,
   filter: InboxFilter,
   timeZone: string,
+  /** Reviews holding `filter.q` (searchGoogleReviewIds, src/lib/text-search.ts). */
+  textMatches: readonly string[] | null = null,
 ): Prisma.GoogleReviewWhereInput {
   const and: Prisma.GoogleReviewWhereInput[] = [{ restaurantId }];
   if (filter.status === 'unreplied') and.push({ hasReply: false });
@@ -102,17 +104,7 @@ export function buildInboxWhere(
     }
     and.push({ createTime: range });
   }
-  if (filter.q) {
-    const contains = { contains: filter.q, mode: 'insensitive' as const };
-    and.push({
-      OR: [
-        { reviewerName: contains },
-        { originalText: contains },
-        { translatedText: contains },
-        { replyComment: contains },
-      ],
-    });
-  }
+  if (filter.q) and.push({ id: { in: [...(textMatches ?? [])] } });
   return and.length === 1 ? and[0] : { AND: and };
 }
 

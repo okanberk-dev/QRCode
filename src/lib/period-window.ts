@@ -17,9 +17,10 @@ export interface PeriodWindow {
   /** Now, or the last moment of the last day of a period in the past. */
   end: Date;
   /**
-   * The same length just before: starts on a day boundary too and stops at
-   * the same time of day, so a day that is still running is compared with the
-   * same part of an earlier day.
+   * As many whole days just before, up to the moment this period starts. The
+   * number is the one the calendar shows for the same days (2026-12-28): it
+   * used to stop at the current time of day, so an afternoon was missing from
+   * it until the evening and it could not be checked against anything.
    */
   prevStart: Date;
   prevEnd: Date;
@@ -86,12 +87,17 @@ export function countDays(fromKey: string, toKey: string): number {
   return Math.round((Date.parse(`${toKey}T00:00:00Z`) - Date.parse(`${fromKey}T00:00:00Z`)) / DAY_MS) + 1;
 }
 
+/** Last moment of the day before the given one. */
+function lastMomentBefore(dayKey: string, timeZone: string): Date {
+  return new Date(zonedDayStart(dayKey, timeZone).getTime() - 1);
+}
+
 function build(startKey: string, end: Date, days: number, timeZone: string): PeriodWindow {
   return {
     start: zonedDayStart(startKey, timeZone),
     end,
     prevStart: zonedDayStart(shiftDayKey(startKey, -days), timeZone),
-    prevEnd: new Date(end.getTime() - days * DAY_MS),
+    prevEnd: lastMomentBefore(startKey, timeZone),
     days,
   };
 }
@@ -123,8 +129,7 @@ export function customWindow(
   if (!isDayKey(startKey) || !isDayKey(endKey) || endKey < startKey) return null;
   const days = countDays(startKey, endKey);
   if (days > MAX_CUSTOM_DAYS) return null;
-  const lastMoment = new Date(zonedDayStart(shiftDayKey(endKey, 1), timeZone).getTime() - 1);
-  return build(startKey, lastMoment, days, timeZone);
+  return build(startKey, lastMomentBefore(shiftDayKey(endKey, 1), timeZone), days, timeZone);
 }
 
 /** This year so far, compared with the same part of last year. */
@@ -132,15 +137,15 @@ export function yearToDateWindow(now: Date, timeZone: string): PeriodWindow {
   const today = dayKeyInZone(now, timeZone);
   const year = Number(today.slice(0, 4));
   const firstDay = `${year}-01-01`;
-  const start = zonedDayStart(firstDay, timeZone);
-  const prevStart = zonedDayStart(`${year - 1}-01-01`, timeZone);
+  const prevFirstDay = `${year - 1}-01-01`;
+  const days = countDays(firstDay, today);
   return {
-    start,
+    start: zonedDayStart(firstDay, timeZone),
     end: now,
-    prevStart,
-    // Same number of days in, same time of day (a leap day does not shift it).
-    prevEnd: new Date(prevStart.getTime() + (now.getTime() - start.getTime())),
-    days: countDays(firstDay, today),
+    prevStart: zonedDayStart(prevFirstDay, timeZone),
+    // The same number of whole days (a leap day does not shift it).
+    prevEnd: lastMomentBefore(shiftDayKey(prevFirstDay, days), timeZone),
+    days,
   };
 }
 

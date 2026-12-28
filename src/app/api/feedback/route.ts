@@ -6,6 +6,7 @@ import { HAS_EMAIL, LOW_RATING_MAX, hasReplyChannel } from '@/lib/feedback-metri
 import { publishFeedbackCreated, toLiveFeedbackRow } from '@/lib/live-events';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { getScopedRestaurantIds } from '@/lib/panel-access';
+import { restaurantIdsOf, searchFeedbackIds } from '@/lib/text-search';
 import { isValidRating, isValidEmail, isValidPhone, sanitizeText } from '@/lib/validations';
 import { ApiErrors } from '@/lib/api-errors';
 import { verifyRecaptchaToken } from '@/lib/recaptcha';
@@ -491,12 +492,10 @@ async function handleGET(req: NextRequest) {
     baseWhere.branch = branchFilter;
   }
 
-  // Search filter (comment or name, case-insensitive)
+  // Search filter: comment, name or e-mail, whatever the Turkish letters and
+  // case (src/lib/text-search.ts). Reads only the businesses scoped above.
   if (searchParam) {
-    baseWhere.OR = [
-      { comment: { contains: searchParam, mode: 'insensitive' } },
-      { name: { contains: searchParam, mode: 'insensitive' } },
-    ];
+    baseWhere.id = { in: await searchFeedbackIds(restaurantIdsOf(baseWhere.restaurantId), searchParam) };
   }
 
   // PR3 — JOIN-based filter'lar joinWhere'da. Tier 3 fallback bunları drop

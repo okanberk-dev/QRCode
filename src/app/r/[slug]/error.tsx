@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { RefreshCw, AlertTriangle } from 'lucide-react';
 import { reportBoundaryError, scheduleTransientRetry } from '@/lib/error-boundary';
+import type { Locale } from '@/lib/translations';
+import { parseReviewLocale } from './review-locale';
 
 export default function QrLandingError({
   error,
@@ -16,8 +18,16 @@ export default function QrLandingError({
     return scheduleTransientRetry('qr-landing', error, reset);
   }, [error, reset]);
 
+  const [locale, setLocale] = useState<Locale>('tr');
+  useEffect(() => {
+    const hl = new URLSearchParams(window.location.search).get('hl');
+    const next = parseReviewLocale(hl) ?? parseReviewLocale(navigator.language);
+    if (next) setLocale(next);
+  }, []);
+  const isTr = locale === 'tr';
+
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F6F6F6]">
+    <div lang={locale} className="flex min-h-[100dvh] flex-col bg-[#F6F6F6]">
       <div
         className="shrink-0 bg-[#111110]"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', height: 'calc(96px + env(safe-area-inset-top, 0px))' }}
@@ -31,10 +41,12 @@ export default function QrLandingError({
           className="text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111110]"
           style={{ fontFamily: 'var(--font-body)' }}
         >
-          Sayfa yüklenemedi.
+          {isTr ? 'Sayfa yüklenemedi' : 'The page could not load'}
         </h1>
         <p className="mt-3 max-w-[320px] text-[14px] leading-relaxed text-[#737373]">
-          Geri bildirim sayfası şu an hizmet dışı. Lütfen biraz sonra tekrar deneyin.
+          {isTr
+            ? 'Şu anda bu sayfayı açamıyoruz. Lütfen biraz sonra tekrar dene.'
+            : 'We cannot open this page right now. Please try again shortly.'}
         </p>
         <button
           type="button"
@@ -42,7 +54,7 @@ export default function QrLandingError({
           className="mt-7 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-6 text-[16px] font-semibold text-white transition-colors duration-200 hover:bg-[#2B2B2A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2"
         >
           <RefreshCw size={16} strokeWidth={2} aria-hidden />
-          Tekrar dene
+          {isTr ? 'Tekrar dene' : 'Try again'}
         </button>
       </div>
     </div>

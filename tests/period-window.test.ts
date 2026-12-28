@@ -28,10 +28,59 @@ test('the last 30 days are 30 calendar days, today included', () => {
   assert.equal(iso(w.start), '2026-11-22T21:00:00.000Z');
   assert.equal(iso(w.end), iso(NOW));
   assert.equal(w.days, 30);
-  // The period before is as long and stops at the same time of day.
+  // The period before is 30 whole days, up to the moment this one starts.
   assert.equal(iso(w.prevStart), '2026-10-23T21:00:00.000Z');
-  assert.equal(iso(w.prevEnd), '2026-11-22T14:30:00.000Z');
-  assert.equal(w.prevEnd.getTime() - w.prevStart.getTime(), w.end.getTime() - w.start.getTime());
+  assert.equal(iso(w.prevEnd), '2026-11-22T20:59:59.999Z');
+});
+
+test('the period before equals the same days picked in the calendar, at any time of day', () => {
+  // Checked live on 28 December 2026 at noon: "last 90 days" said 174 for the
+  // period before, the calendar 179 for the same days (five ratings came in
+  // on the afternoon of 29 September).
+  const cases: Array<[number, string, string]> = [
+    [90, '2026-07-02', '2026-09-29'],
+    [30, '2026-10-30', '2026-11-28'],
+    [7, '2026-12-15', '2026-12-21'],
+    [1, '2026-12-27', '2026-12-27'],
+  ];
+  const moments = [
+    '2026-12-27T21:00:00.000Z', // first moment of the day in Istanbul
+    '2026-12-28T09:00:00.000Z', // noon
+    '2026-12-28T20:59:59.999Z', // last moment of the day
+  ];
+  for (const [days, first, last] of cases) {
+    const picked = customWindow(first, last, TZ);
+    assert.ok(picked);
+    for (const moment of moments) {
+      const w = lastDaysWindow(days, new Date(moment), TZ);
+      assert.equal(iso(w.prevStart), iso(picked.start), `${days} days at ${moment}`);
+      assert.equal(iso(w.prevEnd), iso(picked.end), `${days} days at ${moment}`);
+      assert.equal(w.prevEnd.getTime() + 1, w.start.getTime());
+    }
+  }
+});
+
+test('a rating at midnight belongs to one period only', () => {
+  const w = lastDaysWindow(7, new Date('2026-12-28T09:00:00Z'), TZ);
+  const midnight = new Date('2026-12-21T21:00:00.000Z'); // 22 December, 00:00 in Istanbul
+  const inside = (at: Date, from: Date, to: Date) => at >= from && at <= to;
+  assert.equal(inside(midnight, w.start, w.end), true);
+  assert.equal(inside(midnight, w.prevStart, w.prevEnd), false);
+  const before = new Date(midnight.getTime() - 1);
+  assert.equal(inside(before, w.start, w.end), false);
+  assert.equal(inside(before, w.prevStart, w.prevEnd), true);
+});
+
+test('a single day is compared with the whole day before, also across a clock change', () => {
+  const day = customWindow('2026-12-28', '2026-12-28', TZ);
+  assert.ok(day);
+  assert.equal(iso(day.prevStart), '2026-12-26T21:00:00.000Z');
+  assert.equal(iso(day.prevEnd), '2026-12-27T20:59:59.999Z');
+  // Berlin: 29 March 2026 has 23 hours.
+  const after = customWindow('2026-03-30', '2026-03-30', 'Europe/Berlin');
+  assert.ok(after);
+  assert.equal(iso(after.prevStart), '2026-03-28T23:00:00.000Z');
+  assert.equal(iso(after.prevEnd), '2026-03-29T21:59:59.999Z');
 });
 
 test('late in the evening the day is the business day, not the UTC day', () => {
@@ -74,7 +123,8 @@ test('this year is compared with the same part of last year', () => {
   assert.equal(iso(w.start), '2025-12-31T21:00:00.000Z');
   assert.equal(iso(w.prevStart), '2024-12-31T21:00:00.000Z');
   assert.equal(w.days, 356);
-  assert.equal(w.prevEnd.getTime() - w.prevStart.getTime(), NOW.getTime() - w.start.getTime());
+  // 356 whole days, like the days counted this year.
+  assert.equal(iso(w.prevEnd), '2025-12-22T20:59:59.999Z');
 });
 
 test('the analytics address falls back to 30 days', () => {

@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { getScopedRestaurantIds } from '@/lib/panel-access';
+import { restaurantIdsOf, searchFeedbackIds } from '@/lib/text-search';
 import { SYSTEM_FEEDBACK } from '@/lib/constants';
 import { csvCell } from '@/lib/csv-safe';
 import { withServerTiming } from '@/lib/server-timing';
@@ -122,10 +123,7 @@ async function handleGET(req: NextRequest) {
 
     // Search filter
     if (searchParam) {
-      where.OR = [
-        { comment: { contains: searchParam, mode: 'insensitive' } },
-        { name: { contains: searchParam, mode: 'insensitive' } },
-      ];
+      where.id = { in: await searchFeedbackIds(restaurantIdsOf(where.restaurantId), searchParam) };
     }
 
     const feedbacks = await prisma.feedback.findMany({
